@@ -56,6 +56,7 @@ import {
   X,
   CalendarPlus,
   Clock,
+  KeyRound,
 } from "lucide-react";
 import { 
   collection, 
@@ -68,6 +69,7 @@ import {
   writeBatch,
 } from "firebase/firestore";
 import { db, auth } from "@/lib/firebase";
+import { sendPasswordResetEmail } from "firebase/auth";
 import { COLLECTIONS, type TeamMemberDoc, type OneToOneQueueItemDoc } from "@/lib/schema";
 import { logTeamMemberAdded, logActivity } from "@/lib/activity-logger";
 import Link from "next/link";
@@ -451,6 +453,43 @@ export default function TeamMembersPage() {
       isCRO: member.isCRO || false,
     });
     setDialogOpen(true);
+  };
+
+  // Send a Firebase password-reset email to the member's primary email
+  const handleResetPassword = async (member: TeamMemberDoc) => {
+    if (!canEditUser(currentUserRole, member.role)) {
+      toast.error("You don't have permission to reset this user's password.");
+      return;
+    }
+    if (!auth) {
+      toast.error("Authentication service unavailable.");
+      return;
+    }
+    if (!member.emailPrimary || !member.emailPrimary.includes("@")) {
+      toast.error(`${member.firstName} ${member.lastName} has no primary email on record.`);
+      return;
+    }
+    try {
+      await sendPasswordResetEmail(auth, member.emailPrimary);
+      toast.success(`Password reset email sent to ${member.emailPrimary}.`);
+      logActivity({
+        type: "update",
+        entityType: "team-member",
+        entityId: member.id,
+        entityName: `${member.firstName} ${member.lastName}`,
+        description: `Password reset email sent to ${member.emailPrimary}`,
+      });
+    } catch (error) {
+      const code = (error as { code?: string }).code;
+      if (code === "auth/user-not-found") {
+        toast.error("No sign-in account exists for this email yet — create their auth account first.");
+      } else if (code === "auth/too-many-requests") {
+        toast.error("Too many reset attempts — try again later.");
+      } else {
+        console.error("Password reset error:", error);
+        toast.error("Could not send the password reset email.");
+      }
+    }
   };
 
   const resetForm = () => {
@@ -1285,6 +1324,14 @@ export default function TeamMembersPage() {
                           <Button
                             variant="ghost"
                             size="icon"
+                            title="Send password reset email"
+                            onClick={() => handleResetPassword(member)}
+                          >
+                            <KeyRound className="h-4 w-4" />
+                          </Button>
+                          <Button
+                            variant="ghost"
+                            size="icon"
                             onClick={() => handleEditMember(member)}
                           >
                             <Pencil className="h-4 w-4" />
@@ -1389,6 +1436,14 @@ export default function TeamMembersPage() {
                       title={isInSchedulingList(member.id) ? "Remove from 1-to-1 list" : "Add to 1-to-1 list"}
                     >
                       <CalendarPlus className={`h-4 w-4 ${isInSchedulingList(member.id) ? "text-primary" : ""}`} />
+                    </Button>
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      title="Send password reset email"
+                      onClick={() => handleResetPassword(member)}
+                    >
+                      <KeyRound className="h-4 w-4" />
                     </Button>
                     <Button
                       variant="outline"
