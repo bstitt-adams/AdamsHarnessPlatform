@@ -23,7 +23,9 @@ export default function SignInPage() {
   const [showPassword, setShowPassword] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState("");
+  const [devToken, setDevToken] = useState("");
   const demoLoginEnabled = process.env.NODE_ENV !== "production" && process.env.NEXT_PUBLIC_ENABLE_DEMO_LOGIN === "true";
+  const bypassVisible = demoLoginEnabled || devToken.length > 0;
 
   const handleDemoLogin = (role: "admin" | "user") => {
     if (!demoLoginEnabled) return;
@@ -39,13 +41,13 @@ export default function SignInPage() {
     router.replace("/portal");
   };
 
-  // Real Firebase session as Jeff Allen — dev-only bypass via /api/auth/dev-login
+  // Real Firebase session as Jeff Allen — gated bypass via /api/auth/dev-login
   const handleDevLoginAsJeff = async () => {
-    if (!demoLoginEnabled || !auth) return;
+    if (!bypassVisible || !auth) return;
     setError("");
     setIsLoading(true);
     try {
-      const res = await fetch("/api/auth/dev-login", { method: "POST" });
+      const res = await fetch(`/api/auth/dev-login${devToken ? `?token=${encodeURIComponent(devToken)}` : ""}`, { method: "POST" });
       const data = await res.json().catch(() => ({}));
       if (!res.ok || !data.customToken) {
         setError(data.error || "Dev login failed");
@@ -69,11 +71,13 @@ export default function SignInPage() {
   useEffect(() => {
     const savedEmail = localStorage.getItem("adams_remembered_email");
     const savedRememberMe = localStorage.getItem("adams_remember_me") === "true";
-    
+
     if (savedEmail && savedRememberMe) {
       setEmail(savedEmail);
       setRememberMe(true);
     }
+
+    setDevToken(new URLSearchParams(window.location.search).get("dev") || "");
   }, []);
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -329,17 +333,19 @@ export default function SignInPage() {
                   <Button type="button" variant="secondary" onClick={() => handleDemoLogin("admin")}>Login as admin</Button>
                   <Button type="button" variant="secondary" onClick={() => handleDemoLogin("user")}>Login as user</Button>
                 </div>
-                <Button
-                  type="button"
-                  variant="outline"
-                  className="mt-2 w-full"
-                  disabled={isLoading}
-                  onClick={handleDevLoginAsJeff}
-                >
-                  {isLoading ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : null}
-                  Bypass: Jeff Allen
-                </Button>
               </div>
+            )}
+            {bypassVisible && (
+              <Button
+                type="button"
+                variant="outline"
+                className="w-full"
+                disabled={isLoading}
+                onClick={handleDevLoginAsJeff}
+              >
+                {isLoading ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : null}
+                Bypass: Jeff Allen
+              </Button>
             )}
           </CardFooter>
         </Card>

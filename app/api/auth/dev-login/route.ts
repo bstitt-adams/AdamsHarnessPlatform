@@ -1,11 +1,17 @@
-import { NextResponse } from "next/server";
+import { NextRequest, NextResponse } from "next/server";
 import { adminAuth } from "@/lib/firebase-admin";
 
-// Development-only login bypass. Hard-disabled in production builds.
-// Mints a Firebase custom token so the client gets a REAL authenticated
-// session (unlike the sessionStorage demo login, which cannot read Firestore).
-export async function POST() {
-  if (process.env.NODE_ENV === "production" || process.env.ENABLE_DEV_LOGIN !== "true") {
+// Login bypass minting a REAL Firebase session via custom token.
+// Allowed when either:
+//   - development build with ENABLE_DEV_LOGIN=true, or
+//   - caller supplies ?token= matching the DEV_LOGIN_TOKEN secret
+export async function POST(req: NextRequest) {
+  const devEnabled = process.env.NODE_ENV !== "production" && process.env.ENABLE_DEV_LOGIN === "true";
+  const secret = process.env.DEV_LOGIN_TOKEN || "";
+  const provided = req.nextUrl.searchParams.get("token") || req.headers.get("x-dev-token") || "";
+  const tokenOk = secret.length >= 16 && provided === secret;
+
+  if (!devEnabled && !tokenOk) {
     return NextResponse.json({ error: "Not found" }, { status: 404 });
   }
   if (!adminAuth) {
