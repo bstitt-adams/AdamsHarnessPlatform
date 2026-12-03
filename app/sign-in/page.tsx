@@ -12,7 +12,7 @@ import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle }
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Loader2, Eye, EyeOff, AlertCircle } from "lucide-react";
 import { auth, reconnectFirestore } from "@/lib/firebase";
-import { signInWithEmailAndPassword, signOut } from "firebase/auth";
+import { signInWithEmailAndPassword, signInWithCustomToken, signOut } from "firebase/auth";
 import { findAndLinkTeamMember } from "@/lib/auth-team-member-link";
 
 export default function SignInPage() {
@@ -37,6 +37,32 @@ export default function SignInPage() {
     sessionStorage.setItem("adams_user_role", demo.userRole);
     sessionStorage.setItem("adams_demo_role", demo.userRole);
     router.replace("/portal");
+  };
+
+  // Real Firebase session as Jeff Allen — dev-only bypass via /api/auth/dev-login
+  const handleDevLoginAsJeff = async () => {
+    if (!demoLoginEnabled || !auth) return;
+    setError("");
+    setIsLoading(true);
+    try {
+      const res = await fetch("/api/auth/dev-login", { method: "POST" });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok || !data.customToken) {
+        setError(data.error || "Dev login failed");
+        setIsLoading(false);
+        return;
+      }
+      await signInWithCustomToken(auth, data.customToken);
+      sessionStorage.setItem("adams_authenticated", "true");
+      sessionStorage.setItem("adams_user_email", data.email);
+      sessionStorage.setItem("adams_firebase_uid", data.uid);
+      sessionStorage.setItem("adams_user_name", "Jeffrey Allen");
+      sessionStorage.setItem("adams_team_member_id", "tm-jeffrey-allen");
+      router.replace("/portal");
+    } catch {
+      setError("Dev login failed");
+      setIsLoading(false);
+    }
   };
 
   // Load saved credentials on mount
@@ -303,6 +329,16 @@ export default function SignInPage() {
                   <Button type="button" variant="secondary" onClick={() => handleDemoLogin("admin")}>Login as admin</Button>
                   <Button type="button" variant="secondary" onClick={() => handleDemoLogin("user")}>Login as user</Button>
                 </div>
+                <Button
+                  type="button"
+                  variant="outline"
+                  className="mt-2 w-full"
+                  disabled={isLoading}
+                  onClick={handleDevLoginAsJeff}
+                >
+                  {isLoading ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : null}
+                  Bypass: Jeff Allen
+                </Button>
               </div>
             )}
           </CardFooter>
