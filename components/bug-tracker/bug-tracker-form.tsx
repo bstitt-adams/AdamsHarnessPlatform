@@ -35,7 +35,6 @@ const pageOptions = [
   { value: "/portal/documents", label: "Documents" },
   { value: "/portal/calendar", label: "Calendar" },
   { value: "/portal/meetings", label: "Meetings" },
-  { value: "/portal/rocks", label: "Rocks" },
   { value: "/portal/deals", label: "Deals" },
   { value: "/portal/linkedin-content", label: "LinkedIn Content" },
   { value: "/portal/traction", label: "Traction Dashboard" },

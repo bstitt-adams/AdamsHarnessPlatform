@@ -567,78 +567,28 @@ service cloud.firestore {
       allow delete: if true;
     }
 
+
     // =========================================================================
-    // Traction/EOS2 Collections
-    // TODO: Restrict to authenticated users in production
+    // Traction/EOS Collections (data layer for Tasks, Command Center, workspaces)
     // =========================================================================
 
-    // Traction Rocks - open for development
     match /tractionRocks/{rockId} {
-      allow read: if true;
-      allow create: if true;
-      allow update: if true;
-      allow delete: if true;
+      allow read, write: if isAuthenticated();
     }
-
-    // Traction Scorecard Metrics - open for development
     match /tractionScorecardMetrics/{metricId} {
-      allow read: if true;
-      allow create: if true;
-      allow update: if true;
-      allow delete: if true;
+      allow read, write: if isAuthenticated();
     }
-
-    // Traction Issues - open for development
     match /tractionIssues/{issueId} {
-      allow read: if true;
-      allow create: if true;
-      allow update: if true;
-      allow delete: if true;
+      allow read, write: if isAuthenticated();
     }
-
-    // Traction Todos - open for development
     match /tractionTodos/{todoId} {
-      allow read: if true;
-      allow create: if true;
-      allow update: if true;
-      allow delete: if true;
+      allow read, write: if isAuthenticated();
     }
-
-    // Traction Meetings - open for development
     match /tractionMeetings/{meetingId} {
-      allow read: if true;
-      allow create: if true;
-      allow update: if true;
-      allow delete: if true;
+      allow read, write: if isAuthenticated();
     }
-
-    // Traction Team Members - open for development
     match /tractionTeamMembers/{memberId} {
-      allow read: if true;
-      allow create: if true;
-      allow update: if true;
-      allow delete: if true;
-    }
-
-    // =========================================================================
-    // Mattermost Playbooks Collections
-    // TODO: Restrict to authenticated users in production
-    // =========================================================================
-
-    // Mattermost Playbooks - open for development
-    match /mattermostPlaybooks/{playbookId} {
-      allow read: if true;
-      allow create: if true;
-      allow update: if true;
-      allow delete: if true;
-    }
-
-    // Mattermost Playbook Runs - open for development
-    match /mattermostPlaybookRuns/{runId} {
-      allow read: if true;
-      allow create: if true;
-      allow update: if true;
-      allow delete: if true;
+      allow read, write: if isAuthenticated();
     }
 
     // =========================================================================

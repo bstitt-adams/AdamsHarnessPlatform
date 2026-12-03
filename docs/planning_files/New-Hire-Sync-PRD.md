@@ -15,15 +15,15 @@ Secondary problem: scheduled jobs (this sync, plus future ones like cert-expiry 
 ## 2. Goals & non-goals
 
 **Goals**
-- G1 — The platform holds a current, queryable copy of every new hire and their 19-step checklist state, refreshed on a schedule.
+- G1 — Every new hire becomes a **`teamMembers` record** — one people list, no separate new-hires silo. Their onboarding state lives on the member doc.
 - G2 — A **Cron Manager** admin section shows all scheduled jobs: next/last run, outcome, enable/disable, interval, and Run-now.
-- G3 — Sync is idempotent and never loses data; deletes/archival in Excel are handled deliberately (soft-archive, not silent deletion).
+- G3 — Sync is a **one-way push** (Excel → database): idempotent, never loses data; deletes/archival in Excel are handled deliberately (soft-archive, not silent deletion).
 - G4 — Sensitive fields (drug screen, background, MVR) are access-controlled, not broadly readable.
 
 **Non-goals (v1)**
-- Two-way write-back to Excel (read-only mirror first; write-back is a later decision — it risks clobbering formula columns).
-- Replacing the workbook. The Excel stays the system of record for HR data entry in v1.
-- Auto-creating portal accounts for new hires.
+- Bidirectional sync — explicitly deferred. v1 pushes spreadsheet → database only; platform→Excel write-back is a later exploration (it must respect formula columns and the "paste values only" discipline in HOW TO).
+- Replacing the workbook. The Excel stays the system of record for HR data entry.
+- Auto-creating portal sign-in accounts for new hires.
 
 ## 3. The workbook (as found)
 
@@ -56,24 +56,39 @@ Secondary problem: scheduled jobs (this sync, plus future ones like cert-expiry 
 | Safety/ops leadership | Read dashboards — stage counts, upcoming onboardings |
 | Everyone else | **No access** — this is HR data |
 
-⚠ **PII boundary:** phone, personal email, drug-screen, background, and MVR results are sensitive. `newHires` docs default to admin+HR-role read. A sanitized projection (name, position, jobsite, stage — no PII) can back public dashboards later; decide per-field visibility before exposing anything wider.
+⚠ **PII boundary:** phone, personal email, drug-screen, background, and MVR results are sensitive. the `onboarding` block on member docs carries drug-screen/background/MVR data. Default: admin/HR-only access via a guarded subcollection (see open-Q1); a sanitized projection (name, position, jobsite, stage — no PII) can back wider dashboards later.
 
 ## 5. Functional requirements
 
 ### 5.1 Data model
 
-**`newHires/{hireId}`** — one doc per person, keyed by EE CODE where present (else `ln_<last>_<first>_<hireDate>` surrogate):
+**`teamMembers/{memberId}`** — hires upsert into the existing member record. One people list: synced hires appear in Team Members, projects, and assignment pickers automatically.
+
+| teamMembers field | Spreadsheet source | Notes |
+|---|---|---|
+| `firstName`, `lastName`, `emailPrimary`, `mobile` | cols B, C, P, Q | direct map |
+| `title` | Position (col J) | e.g. "E-1 Electrician" |
+| `eeCode` *(new field)* | EE CODE (col I) | dedupe key when present; "Z"-prefixed contractor codes kept verbatim |
+| `onboarding` *(new sub-object)* | everything else | see below |
+| `status` | derived | `"onboarding"` until stage=complete → `"active"` (new status value; existing members untouched) |
+| `role` | | default `"team"` for synced hires |
+| `departmentIds`/location/jobsite | cols K, M | mapped to workforceDepartments/businessUnit names where they exist |
+
+**`onboarding` sub-object** (namespaced so it can't collide with member fields):
 
 | Field | Source | Notes |
 |---|---|---|
-| `eeCode`, `firstName`, `lastName`, `position`, `location`, `supervisor`, `jobsite`, `source`, `fee`, `phone`, `email` | cols B–Q | direct map |
-| `onboardingDate`, `hireDate`, `day60Date`, `day90Date`, `month6Date` | cols D–H | Excel serial → Date |
-| `sheet` | tab name | `mc` / `other` / `cpr` — provenance |
-| `checklist` | cols R–AQ | object: `{ stepKey: { value, done } }` — `done` computed per HOW TO rules (Y/REHIRE; any-entry for size/translator fields) |
+| `sheet` | tab | `mc` / `other` / `cpr` — provenance |
+| `onboardingDate`, `hireDate`, `day60`, `day90`, `month6` | cols D–H | Excel serial → Date |
+| `supervisor`, `jobsite`, `source`, `fee` | cols L–O | |
+| `checklist` | cols R–AQ | `{ stepKey: { value, done } }` — `done` computed per HOW TO rules (Y/REHIRE; any-entry for size/translator) |
 | `stage` | derived | `pre-hire` / `onboarding` / `post-hire` / `complete` — same gate logic as name colors |
 | `missing` | derived | `{preHire, onboarding, postHire}` counts — matches MASTER LIST "left" columns |
-| `archived` | | set when row disappears from Excel |
-| `syncedAt`, `rowHash` | | sync bookkeeping; rowHash skips no-change writes |
+| `itNeeds`, `vehicleNeeds`, `tshirt`, `gloves`, `translator` | cols AA–AG | structured extras also mirrored into `checklist` |
+| `archived` | | set when the row disappears from Excel (member doc itself is never deleted) |
+| `syncedAt`, `rowHash` | | bookkeeping; rowHash skips no-change writes |
+
+**Matching/dedupe:** upsert by `eeCode` → `emailPrimary` → surrogate key `ln_<last>_<first>_<hireDate>` stored in `onboarding.syncKey`. Existing members whose email matches a hire row get the `onboarding` block attached rather than a duplicate created — the merge keeps platform-entered fields the sheet doesn't own (avatar, auth uids, departmentIds, role).
 
 **`syncRuns/{runId}`** — `{ job, startedAt, finishedAt, status, created, updated, skipped, archived, errors[] }` — audit trail per run.
 
@@ -94,8 +109,8 @@ The sync *pipeline* (parse → diff → upsert → run record) is identical for 
 1. Fetch xlsx bytes (path A/B/C).
 2. Parse the three tracker tabs; skip formula tabs (MASTER LIST, REPORTING).
 3. For each data row: normalize → compute `done` flags + `stage` → hash.
-4. Upsert by `eeCode`/surrogate key; `rowHash` match = skip write.
-5. Rows in DB but absent from sheet → `archived: true` (never hard-delete).
+4. Upsert into `teamMembers` by `eeCode` → `emailPrimary` → `onboarding.syncKey`; `rowHash` match = skip write. Sheet-owned fields only — never touches avatar/auth/role/departments on an existing member.
+5. Member docs with `onboarding` whose row disappeared → `onboarding.archived: true` (never hard-delete).
 6. Write `syncRuns` record; update `cronJobs.last*` fields.
 7. Surface failures as job error + toast-style alert in Cron Manager.
 
@@ -110,14 +125,14 @@ The sync *pipeline* (parse → diff → upsert → run record) is identical for 
 
 ### 5.5 Presentation (v1, minimal)
 
-- Cron Manager shows sync results; a read-only **New Hires** view (admin/HR) lists stage, missing-counts, and checklist grid per person — the Spreadsheet-view component from Projects is reusable.
+- Cron Manager shows sync results; the Team Members directory gains an **Onboarding** filter/column (stage badge + missing-counts) and each member card shows the checklist grid — no separate list, it's the same people view.
 - Dashboard widgets/notifications ("X hires stuck in pre-hire >7 days") — v2, flagged in open questions.
 
 ## 6. Technical notes
 
 - Parser: jszip (already used by `import-planning.mts`), no new dependency. Extract it into `lib/xlsx.ts` shared by both.
 - All sync writes go server-side (Admin SDK now; Cosmos façade later — write through `lib/cosmos/store` when DATA_BACKEND flips).
-- Firestore rules: `newHires` + `syncRuns` + `cronJobs` = admin-read/write (HR role when it exists); mirrors `platformSettings` sensitivity.
+- Firestore rules: `syncRuns` + `cronJobs` = admin-read/write. `teamMembers` uses existing rules (authed read, admin write) — **but** the `onboarding` block carries sensitive data (drug screen, background, MVR) which member-read currently exposes to all portal users. Mitigation: move sensitive steps to a `teamMembers/{id}/onboarding` subcollection with admin-only rules, OR keep on-doc and accept portal visibility until field-level rules land. Decision needed (open-Q1).
 - Rate: 425 rows is tiny — full-file diff every run is fine; no delta needed.
 - Cron trigger today = Hermes container cron (already calls reconcile w/ CRON_SECRET). ACA scheduled jobs are the cleaner long-term trigger — note as an option.
 
@@ -125,25 +140,29 @@ The sync *pipeline* (parse → diff → upsert → run record) is identical for 
 
 | Phase | Scope |
 |---|---|
-| **P1** | `lib/xlsx.ts`, `newHires`/`syncRuns`/`cronJobs` schemas + rules, sync service, manual-upload path (C) |
+| **P1** | `lib/xlsx.ts`, `teamMembers.onboarding` + `syncRuns`/`cronJobs` schemas + rules, sync service, manual-upload path (C) |
 | **P2** | `/api/cron/dispatch`, Cron Manager UI, job registration, run-now, enable/disable |
 | **P3** | SharePoint fetch — delegated token (B) for live daily sync; Graph app path (A) when IT consents |
-| **P4** | New Hires read view, stage dashboard, optional notifications |
+| **P4** | Team Members onboarding view (filter, stage badges, checklist grid), optional notifications |
 
 ## 8. Open questions (for the chat)
 
-1. **Access:** who besides admins reads `newHires`? An `hr` role doesn't exist — create one, or keep it admin-only for now?
+**Answered:**
+- ~~teamMembers link~~ → hires upsert into `teamMembers` directly (per Brian); one people list.
+- ~~Write-back~~ → v1 is one-way push Excel → DB; bidirectional is a later exploration.
+
+**Open:**
+1. **PII exposure:** `teamMembers` is readable by every signed-in user, but drug-screen/background/MVR fields are sensitive. Options: (a) `teamMembers/{id}/onboarding` subcollection with admin-only rules — cleanest; (b) sensitive steps live on-doc but a sanitized public projection is what non-admin readers should see (needs per-field enforcement — rules can't do that); recommend **(a)**.
 2. **Graph:** is delegated-token (B) acceptable short-term, or is the app-consent (A) request already moving with Clay?
-3. **Keys:** EE CODE is the natural key but ~rows can be blank/Z-prefixed — is Name+OnboardingDate an acceptable fallback surrogate, or is there a better identifier (Arcoro ID)?
-4. **Deletes:** when a row leaves Excel (moved to Archive tabs or removed), should the platform archive or keep-as-history? I've assumed archive.
-5. **Write-back:** ever want checklist Y's pushed from platform → Excel? (v1 assumes never — read-only mirror.)
-6. **Frequency:** hourly default OK? The file only changes when HR edits.
-7. **teamMembers link:** should complete new hires auto-create/promote into `teamMembers`, or stay a separate staging collection?
-8. **Which existing jobs** should appear in Cron Manager v1? (I listed 4-5 candidates.)
+3. **Keys:** EE CODE is the natural key but ~rows can be blank/Z-prefixed — is `emailPrimary` → Name+OnboardingDate surrogate an acceptable fallback chain, or is there a better identifier (Arcoro ID)?
+4. **Deletes:** row leaves Excel → `onboarding.archived` flag on the member (assumed; the member record itself stays).
+5. **Frequency:** hourly default OK? The file only changes when HR edits.
+6. **Existing jobs in Cron Manager v1:** reconcile, eos2-checks (if kept), weekly-digest, cert-tracker — anything else?
+7. **Status field:** new `status: "onboarding"` on members → active when stage=complete. OK to add the status value?
 
 ## 9. Success metrics
 
 - Sync runs unattended ≥ daily with <1% failure
-- Platform `newHires` stage counts equal the sheet's REPORTING tab (spot-check weekly)
-- Zero PII leakage: `newHires` reads return 403 for non-admin/HR
+- Platform member `onboarding.stage` counts equal the sheet's REPORTING tab (spot-check weekly)
+- Zero PII leakage: onboarding detail reads return 403 for non-admin/HR
 - Cron Manager shows every scheduled job and its last outcome in one screen

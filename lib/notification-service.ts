@@ -398,7 +398,7 @@ export const NotificationHelpers = {
       priority: "high",
       action: {
         label: "View",
-        onClick: () => (window.location.href = "/portal/rocks"),
+        onClick: () => (window.location.href = "/portal/tasks"),
       },
     });
   },
@@ -415,7 +415,7 @@ export const NotificationHelpers = {
       priority: "urgent",
       action: {
         label: "Complete",
-        onClick: () => (window.location.href = "/portal/rocks"),
+        onClick: () => (window.location.href = "/portal/tasks"),
       },
     });
   },
@@ -501,3 +501,24 @@ export const NotificationHelpers = {
     });
   },
 };
+
+/**
+ * Browser Notification API helpers (extracted from the removed
+ * lib/notifications.ts Mattermost module — these are generic).
+ */
+export async function requestNotificationPermission(): Promise<NotificationPermission | "unsupported"> {
+  if (!("Notification" in window)) {
+    return "unsupported";
+  }
+  if (Notification.permission === "granted" || Notification.permission === "denied") {
+    return Notification.permission;
+  }
+  return await Notification.requestPermission();
+}
+
+export function getBrowserNotificationStatus(): "granted" | "denied" | "default" | "unsupported" {
+  if (!("Notification" in window)) {
+    return "unsupported";
+  }
+  return Notification.permission;
+}

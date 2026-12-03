@@ -5,10 +5,10 @@ Companion to `New-Hire-Sync-PRD.md`. Sequenced so each step lands working; P1 de
 ## P1 — Schema, parser, sync service, manual upload
 
 1. **`lib/xlsx.ts`** — extract the jszip worksheet parser from `scripts/import-planning.mts` into a shared lib (sheets, sharedStrings, serial-date → Date, header map).
-2. **`lib/schema.ts`** — add `NEW_HIRES`, `SYNC_RUNS`, `CRON_JOBS` collection names + `NewHireDoc`, `SyncRunDoc`, `CronJobDoc` types (fields per PRD §5.1).
-3. **`firestore.rules`** — `newHires`, `syncRuns`, `cronJobs`: `read, write: if isAdmin()` (HR role later per open-Q1).
-4. **`lib/new-hires/parse.ts`** — workbook → `ParsedHire[]`: the 3 tracker tabs, 43-col map, checklist `done` rules (Y/REHIRE; any-entry for AD/AE/AG), `stage` + `missing` counters (mirrors MASTER LIST logic), surrogate key when EE CODE blank/Z-prefixed.
-5. **`lib/new-hires/sync.ts`** — `syncHires(bytes)` → parse, diff by key+rowHash, upsert, absent→`archived`, write `syncRuns` + update `cronJobs.last*`. Returns run summary.
+2. **`lib/schema.ts`** — add `SYNC_RUNS`, `CRON_JOBS` collection names + `SyncRunDoc`, `CronJobDoc` types; extend `TeamMemberDoc` with `eeCode`, `status: "onboarding"`, and the `onboarding` sub-object (fields per PRD §5.1).
+3. **`firestore.rules`** — `syncRuns`, `cronJobs`: `read, write: if isAdmin()`. Sensitive onboarding steps live in `teamMembers/{id}/onboarding` subcollection — admin-only (per PRD open-Q1 option a).
+4. **`lib/new-hires/parse.ts`** — workbook → `ParsedHire[]`: the 3 tracker tabs, 43-col map, checklist `done` rules (Y/REHIRE; any-entry for AD/AE/AG), `stage` + `missing` counters (mirrors MASTER LIST logic), matching chain `eeCode` → `emailPrimary` → `onboarding.syncKey` surrogate; merge into existing member on email hit rather than duplicating.
+5. **`lib/new-hires/sync.ts`** — `syncHires(bytes)` → parse, match/merge into `teamMembers` (sheet-owned fields only — never touches avatar/auth/role/departments), absent→`onboarding.archived`, write `syncRuns` + update `cronJobs.last*`. One-way push only.
 6. **`app/api/admin/new-hires/sync/route.ts`** — `POST` (requireAdmin) accepts multipart upload → `syncHires(bytes)`. This is path C and the test harness for everything else.
 7. **Seed `cronJobs/new-hire-sync`** `{ enabled: true, intervalMinutes: 60, endpoint: "new-hire-sync" }` + register existing jobs (reconcile, eos2-checks, weekly-digest, cert-tracker) with `endpoint` URLs so the dispatcher can call them.
 

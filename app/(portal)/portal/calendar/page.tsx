@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { BuiltInCalendar, type CalendarEventData } from "@/components/eos2/built-in-calendar";
+import { BuiltInCalendar, type CalendarEventData } from "@/components/calendar/built-in-calendar";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";

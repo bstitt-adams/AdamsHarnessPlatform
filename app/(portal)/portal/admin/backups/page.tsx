@@ -93,10 +93,7 @@ const AVAILABLE_COLLECTIONS = [
   { id: "teamMembers", label: "Team Members" },
   { id: "calendarEvents", label: "Calendar Events" },
   { id: "meetings", label: "Meetings" },
-  { id: "rocks", label: "Rocks" },
-  { id: "tractionRocks", label: "Traction Rocks" },
-  { id: "tractionIssues", label: "Traction Issues" },
-  { id: "tractionTodos", label: "Traction Todos" },
+  { id: "rocks", label: "Rocks" },
   { id: "affiliateBiographies", label: "Affiliate Biographies" },
   { id: "gainsProfiles", label: "GAINS Profiles" },
   { id: "referrals", label: "Referrals" },

@@ -815,8 +815,6 @@ export interface TeamMemberDoc {
   isClient?: boolean; // Can this affiliate/team member also be served as a client?
   clientSince?: Timestamp; // When they became a client
   clientNotes?: string; // Notes about them as a client
-  // Mattermost integration
-  mattermostUserId?: string; // Links to Mattermost user ID for playbook assignments
   departmentIds?: string[]; // Reference IDs to departments
   supervisorId?: string; // Reference ID to supervising team member
   // Mission-critical pilot scoping — true for employees in the safety pilot cohort
@@ -1457,14 +1455,6 @@ export interface PlatformSettingsDoc {
   };
   // API Integrations
   integrations: {
-    mattermost?: {
-      apiKey?: string;
-      webhookUrl?: string;
-      serverUrl?: string;
-      teamId?: string;
-      status: "connected" | "disconnected" | "error";
-      lastTested?: Timestamp;
-    };
     apollo?: {
       apiKey?: string;
       accountId?: string;
@@ -1548,7 +1538,6 @@ export interface PlatformSettingsDoc {
   webhookEvents?: Record<string, boolean>;
   // Notification Settings
   notificationSettings?: {
-    syncWithMattermost: boolean;
     inAppEnabled: boolean;
     browserEnabled: boolean;
     soundEnabled: boolean;
@@ -2225,75 +2214,6 @@ export interface WhiteLabelDeploymentDoc {
   notes?: string;
 }
 
-/** Mattermost Playbook tracking document in Firestore */
-export interface MattermostPlaybookDoc {
-  id: string;
-  mattermostPlaybookId: string; // ID from Mattermost
-  title: string;
-  description?: string;
-  teamId: string;
-  teamName?: string;
-  type: "reminder" | "rock" | "level10" | "recurring" | "custom";
-  recurrence?: "daily" | "weekly" | "biweekly" | "monthly";
-  // Assigned team members (Adams Platform IDs)
-  assignedMemberIds: string[];
-  // Mattermost user IDs
-  mattermostMemberIds: string[];
-  // Checklist configuration
-  checklists: {
-    title: string;
-    items: { title: string; description?: string }[];
-  }[];
-  // Status
-  status: "active" | "archived" | "draft";
-  // Notification settings
-  notificationsEnabled: boolean;
-  broadcastChannelId?: string;
-  reminderIntervalSeconds?: number;
-  // Metadata
-  createdBy: string;
-  createdAt: Timestamp;
-  updatedAt: Timestamp;
-  lastDeployedAt?: Timestamp;
-}
-
-/** Mattermost Playbook Run tracking document in Firestore */
-export interface MattermostPlaybookRunDoc {
-  id: string;
-  mattermostRunId: string; // ID from Mattermost
-  playbookId: string; // Adams Platform playbook doc ID
-  mattermostPlaybookId: string; // Mattermost playbook ID
-  name: string;
-  description?: string;
-  teamId: string;
-  channelId?: string; // Mattermost channel created for the run
-  // Owner
-  ownerUserId: string; // Mattermost user ID
-  ownerMemberId?: string; // Adams Platform team member ID
-  // Status tracking
-  status: "in_progress" | "finished" | "archived";
-  currentStatus?: string;
-  // Checklist progress
-  checklistProgress: {
-    checklistIndex: number;
-    title: string;
-    totalItems: number;
-    completedItems: number;
-  }[];
-  totalTasks: number;
-  completedTasks: number;
-  completionPercentage: number;
-  // Assigned members
-  assignedMemberIds: string[];
-  mattermostMemberIds: string[];
-  // Timestamps
-  startedAt: Timestamp;
-  endedAt?: Timestamp;
-  lastStatusUpdate?: Timestamp;
-  createdAt: Timestamp;
-  updatedAt: Timestamp;
-}
-
 // ============================================================================
 // Adams IQ Quiz
 // ============================================================================
@@ -2676,9 +2596,6 @@ export const COLLECTIONS = {
   WHITE_LABEL_DEPLOYMENTS: "whiteLabelDeployments",
   DEPLOYMENT_ANALYTICS: "deploymentAnalytics",
   DEPLOYMENT_AUDIT_LOGS: "deploymentAuditLogs",
-  // Mattermost Playbooks
-  MATTERMOST_PLAYBOOKS: "mattermostPlaybooks",
-  MATTERMOST_PLAYBOOK_RUNS: "mattermostPlaybookRuns",
   // Events
   EVENTS: "events",
   EVENT_REGISTRATIONS: "eventRegistrations",
@@ -2800,6 +2717,7 @@ export const businessUnitsCollection = () => getCollection<BusinessUnitDoc>(COLL
 
 // Platform Settings collection reference
 export const platformSettingsCollection = () => getCollection<PlatformSettingsDoc>(COLLECTIONS.PLATFORM_SETTINGS);
+
 
 // Traction/EOS collection references
 export const tractionRocksCollection = () => getCollection<TractionRockDoc>(COLLECTIONS.TRACTION_ROCKS);

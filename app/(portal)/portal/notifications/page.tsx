@@ -42,12 +42,10 @@ import { toast } from "sonner";
 import {
   getCalendarReminderService,
   showPopupNotification,
-  type NotificationType,
-} from "@/lib/notification-service";
-import {
   requestNotificationPermission,
   getBrowserNotificationStatus,
-} from "@/lib/notifications";
+  type NotificationType,
+} from "@/lib/notification-service";
 
 interface NotificationItem {
   id: string;
