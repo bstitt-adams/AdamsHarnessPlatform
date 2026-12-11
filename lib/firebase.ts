@@ -27,10 +27,12 @@ if (hasValidConfig) {
 export const auth: Auth | null = app ? getAuth(app) : null;
 // When NEXT_PUBLIC_DATA_BACKEND=postgres, db is the Postgres sentinel —
 // all firestore calls route through lib/db/client-shim to /api/data.
-import { PG_DB } from "@/lib/db/client-shim";
+// Defined locally (not imported) to avoid a firebase.ts <-> client-shim
+// module cycle; client-shim only checks the __pgDb flag.
+const PG_DB_MARKER = { __pgDb: true as const };
 export const db: Firestore | null =
   process.env.NEXT_PUBLIC_DATA_BACKEND === "postgres"
-    ? (PG_DB as unknown as Firestore)
+    ? (PG_DB_MARKER as unknown as Firestore)
     : app
       ? getFirestore(app)
       : null;
