@@ -332,6 +332,12 @@ service cloud.firestore {
       allow delete: if isAdmin();
     }
 
+    // User Receipts (My Orders → Receipts)
+    match /userReceipts/{receiptId} {
+      allow read, create, update: if isAuthenticated();
+      allow delete: if isAdmin();
+    }
+
     // User Ideas (My Ideas)
     match /userIdeas/{ideaId} {
       allow read, create, update: if isAuthenticated();

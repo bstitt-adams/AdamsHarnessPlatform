@@ -41,6 +41,7 @@ export interface MSEmail {
   bccRecipients?: { emailAddress: { address: string; name?: string } }[];
   importance?: "low" | "normal" | "high";
   attachments?: MSAttachment[];
+  hasAttachments?: boolean;
   receivedDateTime?: string;
 }
 
@@ -235,6 +236,42 @@ export class MicrosoftGraphClient {
 
   async getEmail(messageId: string): Promise<MSGraphResponse<MSEmail>> {
     return this.request(`/me/messages/${messageId}`);
+  }
+
+  async getUserEmails(
+    userPrincipalName: string,
+    folder: string = "inbox",
+    top: number = 25,
+    filter?: string,
+    select?: string
+  ): Promise<MSGraphResponse<{ value: MSEmail[] }>> {
+    let endpoint = `/users/${encodeURIComponent(userPrincipalName)}/mailFolders/${folder}/messages?$top=${top}&$orderby=receivedDateTime desc`;
+    if (filter) {
+      endpoint += `&$filter=${encodeURIComponent(filter)}`;
+    }
+    if (select) {
+      endpoint += `&$select=${select}`;
+    }
+    return this.request(endpoint);
+  }
+
+  async getUserEmail(
+    userPrincipalName: string,
+    messageId: string
+  ): Promise<MSGraphResponse<MSEmail>> {
+    return this.request(
+      `/users/${encodeURIComponent(userPrincipalName)}/messages/${messageId}`
+    );
+  }
+
+  async getMessageAttachments(
+    messageId: string,
+    userPrincipalName?: string
+  ): Promise<MSGraphResponse<{ value: MSAttachment[] }>> {
+    const base = userPrincipalName
+      ? `/users/${encodeURIComponent(userPrincipalName)}`
+      : "/me";
+    return this.request(`${base}/messages/${messageId}/attachments`);
   }
 
   async createDraft(email: MSEmail): Promise<MSGraphResponse<MSEmail>> {

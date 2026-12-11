@@ -1226,6 +1226,37 @@ export interface UserOrderDoc {
   updatedAt: Timestamp;
 }
 
+export interface ReceiptAttachment {
+  name: string;
+  mimeType: string;
+  dataBase64: string;
+}
+
+/** Purchase Receipt tracked under a user (My Orders → Receipts) */
+export interface UserReceiptDoc {
+  id: string;
+  requesterTeamMemberId: string;
+  requesterName: string;
+  requesterEmail: string;
+  requesterUid?: string;
+  merchant: string;
+  amount: number;
+  purchaseDate: string;
+  category: string;
+  paymentMethod?: string;
+  jobsite?: string;
+  orderNumber?: string;
+  notes?: string;
+  tags: string[];
+  attachments: ReceiptAttachment[];
+  importedFrom?: "email" | "manual";
+  sourceMessageId?: string;
+  sourceEmailFrom?: string;
+  sourceEmailSubject?: string;
+  createdAt: Timestamp;
+  updatedAt: Timestamp;
+}
+
 /** User-submitted Idea / Process Improvement */
 export interface UserIdeaDoc {
   id: string;
@@ -2649,6 +2680,7 @@ export const COLLECTIONS = {
   PLATFORM_AUTOMATIONS: "platformAutomations",
   AUTOMATION_RUNS: "automationRuns",
   USER_ORDERS: "userOrders",
+  USER_RECEIPTS: "userReceipts",
   USER_IDEAS: "userIdeas",
   USER_TRAINING_CERTS: "userTrainingCerts",
   PLATFORM_FORMS: "platformForms",
