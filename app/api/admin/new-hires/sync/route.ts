@@ -1,6 +1,27 @@
 import { NextRequest, NextResponse } from "next/server";
 import { ApiAuthError, authErrorResponse, requireAdmin } from "@/lib/auth/server-auth";
+import { adminDb } from "@/lib/firebase-admin";
+import { COLLECTIONS } from "@/lib/schema";
 import { syncHires } from "@/lib/new-hires/sync";
+
+/** GET /api/admin/new-hires/sync — last syncRun for the new-hire-sync job. */
+export async function GET(request: NextRequest) {
+  try {
+    await requireAdmin(request);
+    if (!adminDb) return NextResponse.json({ error: "Database unavailable" }, { status: 503 });
+    const snap = await adminDb
+      .collection(COLLECTIONS.SYNC_RUNS)
+      .where("job", "==", "new-hire-sync")
+      .orderBy("finishedAt", "desc")
+      .limit(1)
+      .get();
+    const run = snap.docs[0]?.data() ?? null;
+    return NextResponse.json({ ok: true, lastRun: run ? { ...run, id: snap.docs[0].id } : null });
+  } catch (e) {
+    if (e instanceof ApiAuthError) return authErrorResponse(e);
+    return NextResponse.json({ error: e instanceof Error ? e.message : "Failed" }, { status: 500 });
+  }
+}
 
 /**
  * POST /api/admin/new-hires/sync — manual workbook upload.

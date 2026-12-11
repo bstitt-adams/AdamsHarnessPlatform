@@ -101,6 +101,7 @@ import {
   QrCode,
   Lightbulb,
   Timer,
+  UserPlus,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 
@@ -373,6 +374,12 @@ const adamsBusinessItems: { title: string; href: string; icon: React.ElementType
     href: "/portal/admin/team-members",
     icon: UserCog,
     featureKey: "teamMembers",
+  },
+  {
+    title: "New-Hire Pipeline",
+    href: "/portal/new-hires",
+    icon: UserPlus,
+    featureKey: "newHires",
   },
   {
     title: "Documents",
