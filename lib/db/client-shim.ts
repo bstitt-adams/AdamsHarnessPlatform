@@ -73,8 +73,15 @@ export function collection(first: unknown, ...rest: string[]): fs.CollectionRefe
   return fs.collection(first as fs.Firestore, rest[0], ...rest.slice(1));
 }
 
+const ID_CHARS = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789";
+const newDocId = () =>
+  Array.from({ length: 20 }, () => ID_CHARS[Math.floor(Math.random() * ID_CHARS.length)]).join("");
+
 export function doc(first: unknown, ...rest: string[]): fs.DocumentReference {
   if (usePg() || isPgRef(first)) {
+    // doc(collectionRef) with no id → auto-generate one (Firestore idiom)
+    if (isPgRef(first) && first.type === "collection" && rest.length === 0)
+      return toRef(first, [newDocId()]) as unknown as fs.DocumentReference;
     const r = toRef(first, rest);
     if (r.type !== "doc") throw new Error("doc() requires an even number of path segments");
     return r as unknown as fs.DocumentReference;
