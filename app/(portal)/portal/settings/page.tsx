@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect, Suspense } from "react";
+import { useState, useEffect, useCallback, Suspense } from "react";
 import { toast } from "sonner";
 import { useSearchParams } from "next/navigation";
 import { Button } from "@/components/ui/button";
@@ -72,6 +72,7 @@ import { TeamsUsersManager } from "@/components/portal/teams-users-manager";
 import { AdamsBrainConfigManager } from "@/components/portal/adams-brain-config-manager";
 import { useUserProfile } from "@/contexts/user-profile-context";
 import { isSuperAdmin } from "@/lib/permissions";
+import { API_KEY_PROVIDERS } from "@/lib/api-keys/providers";
 
 interface ApiKeyConfig {
   id: string;
@@ -101,7 +102,7 @@ const SETTINGS_DOC_ID = "global";
 function SettingsPageContent() {
   const searchParams = useSearchParams();
   const rawTab = searchParams.get("tab") || "integrations";
-  const isIntegrationSubTab = ["llm", "hermes", "gbrain", "telegram", "teams"].includes(rawTab);
+  const isIntegrationSubTab = ["llm", "hermes", "gbrain", "telegram", "teams", "apikeys"].includes(rawTab);
   const defaultTab = isIntegrationSubTab ? "integrations" : rawTab;
   const [activeTab, setActiveTab] = useState(defaultTab);
   const [integrationSubTab, setIntegrationSubTab] = useState(
@@ -168,6 +169,11 @@ function SettingsPageContent() {
   });
   const [sitedocsTesting, setSitedocsTesting] = useState(false);
   const [sitedocsSyncing, setSitedocsSyncing] = useState(false);
+
+  // API Keys vault (JamF, NinjaOne, SiteDocs) — secrets never returned from server
+  const [apiKeyVault, setApiKeyVault] = useState<Record<string, { values: Record<string, string>; stored: Record<string, boolean> }>>({});
+  const [apiKeyDrafts, setApiKeyDrafts] = useState<Record<string, Record<string, string>>>({});
+  const [apiKeyTesting, setApiKeyTesting] = useState<Record<string, boolean>>({});
 
   // Social links settings
   const [socialLinks, setSocialLinks] = useState({
@@ -607,6 +613,72 @@ function SettingsPageContent() {
     }
   };
 
+  // ---- API Keys vault (JamF, NinjaOne, SiteDocs) ----
+  const loadApiKeyVault = useCallback(async () => {
+    try {
+      const token = await auth?.currentUser?.getIdToken();
+      const res = await fetch("/api/admin/api-keys", {
+        headers: token ? { Authorization: `Bearer ${token}` } : {},
+      });
+      if (!res.ok) return;
+      setApiKeyVault(await res.json());
+    } catch {
+      // non-fatal — the section just shows empty fields
+    }
+  }, []);
+
+  useEffect(() => {
+    void loadApiKeyVault();
+  }, [loadApiKeyVault]);
+
+  const saveApiKeyProvider = async (provider: string) => {
+    setApiKeyTesting((p) => ({ ...p, [provider]: true }));
+    try {
+      const token = await auth?.currentUser?.getIdToken();
+      const res = await fetch("/api/admin/api-keys", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", ...(token ? { Authorization: `Bearer ${token}` } : {}) },
+        body: JSON.stringify({ provider, values: apiKeyDrafts[provider] || {} }),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || "Save failed");
+      toast.success(`${provider} credentials saved`);
+      setApiKeyDrafts((p) => ({ ...p, [provider]: {} }));
+      await loadApiKeyVault();
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : "Save failed");
+    } finally {
+      setApiKeyTesting((p) => ({ ...p, [provider]: false }));
+    }
+  };
+
+  const testApiKeyProvider = async (provider: string) => {
+    setApiKeyTesting((p) => ({ ...p, [provider]: true }));
+    try {
+      const token = await auth?.currentUser?.getIdToken();
+      const res = await fetch("/api/admin/api-keys/test", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", ...(token ? { Authorization: `Bearer ${token}` } : {}) },
+        body: JSON.stringify({ provider, values: apiKeyDrafts[provider] || {} }),
+      });
+      const data = await res.json();
+      if (!res.ok || !data.ok) throw new Error(data.error || "Connection failed");
+      toast.success(data.detail || `${provider} connection verified`);
+      // Persist the working values then refresh
+      await fetch("/api/admin/api-keys", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", ...(token ? { Authorization: `Bearer ${token}` } : {}) },
+        body: JSON.stringify({ provider, values: apiKeyDrafts[provider] || {} }),
+      });
+      setApiKeyDrafts((p) => ({ ...p, [provider]: {} }));
+      await loadApiKeyVault();
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : `${provider} connection failed`);
+    } finally {
+      setApiKeyTesting((p) => ({ ...p, [provider]: false }));
+    }
+  };
+
 
   // Show loading state
   if (loading) {
@@ -657,6 +729,7 @@ function SettingsPageContent() {
               <TabsTrigger value="telegram">Telegram</TabsTrigger>
               <TabsTrigger value="teams">Microsoft Teams</TabsTrigger>
               <TabsTrigger value="sitedocs">SiteDocs</TabsTrigger>
+              <TabsTrigger value="apikeys">API Keys</TabsTrigger>
             </TabsList>
 
             {/* LLM Configuration Sub-Tab */}
@@ -1118,6 +1191,64 @@ function SettingsPageContent() {
               </div>
             </CardContent>
           </Card>
+        </TabsContent>
+
+        {/* API Keys Vault Sub-Tab */}
+        <TabsContent value="apikeys" className="space-y-6">
+          <Card>
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2"><Key className="h-5 w-5" /> API Keys</CardTitle>
+              <CardDescription>Credentials for external services. Secret values are stored server-side in platformSecrets and never returned to the browser — fields show a stored indicator instead.</CardDescription>
+            </CardHeader>
+          </Card>
+          {Object.entries(API_KEY_PROVIDERS).map(([provider, def]) => (
+            <Card key={provider}>
+              <CardHeader>
+                <CardTitle className="flex items-center gap-2">{def.label}</CardTitle>
+                <CardDescription>{def.description}</CardDescription>
+              </CardHeader>
+              <CardContent className="space-y-5">
+                <div className="grid gap-4 md:grid-cols-2">
+                  {def.fields.map((f) => (
+                    <div className="space-y-2" key={f.key}>
+                      <Label htmlFor={`${provider}-${f.key}`}>
+                        {f.label}
+                        {f.secret && apiKeyVault[provider]?.stored?.[f.key] && (
+                          <Badge variant="secondary" className="ml-2 text-xs">stored</Badge>
+                        )}
+                      </Label>
+                      <Input
+                        id={`${provider}-${f.key}`}
+                        type={f.secret ? "password" : "text"}
+                        value={apiKeyDrafts[provider]?.[f.key] ?? apiKeyVault[provider]?.values?.[f.key] ?? ""}
+                        onChange={(e) =>
+                          setApiKeyDrafts((p) => ({
+                            ...p,
+                            [provider]: { ...(p[provider] || {}), [f.key]: e.target.value },
+                          }))
+                        }
+                        placeholder={
+                          f.secret && apiKeyVault[provider]?.stored?.[f.key]
+                            ? "•••••••• (stored — leave blank to keep)"
+                            : f.placeholder
+                        }
+                      />
+                    </div>
+                  ))}
+                </div>
+                <div className="flex flex-wrap items-center gap-3">
+                  <Button variant="outline" onClick={() => void saveApiKeyProvider(provider)} disabled={apiKeyTesting[provider]}>
+                    <Save className="mr-2 h-4 w-4" />
+                    Save
+                  </Button>
+                  <Button variant="outline" onClick={() => void testApiKeyProvider(provider)} disabled={apiKeyTesting[provider]}>
+                    {apiKeyTesting[provider] ? <RefreshCw className="mr-2 h-4 w-4 animate-spin" /> : <TestTube className="mr-2 h-4 w-4" />}
+                    Save &amp; Test Connection
+                  </Button>
+                </div>
+              </CardContent>
+            </Card>
+          ))}
         </TabsContent>
           </Tabs>
         </TabsContent>
