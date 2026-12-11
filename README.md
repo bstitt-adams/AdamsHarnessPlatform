@@ -58,6 +58,7 @@ Located at the top of the left portal navigation, automatically filtered to the 
 - **Role-Based Feature Visibility (`/portal/settings?tab=visibility`)**: Toggle any sidebar section or admin menu item on or off per role.
 - **Left Navigation Quick Search**: Real-time filter input at the top of the left sidebar that searches across all navigation items and auto-expands matching sections.
 - **Team Members & Auth Sync (`/portal/admin/team-members`)**: One-click synchronization between auth accounts (Microsoft Entra SSO + Firebase Authentication) and `teamMembers` records — Entra sign-ins auto-link to the member record via `entraOid` backfill on first login — plus direct creation of new users + Team Member profiles.
+- **New-Hire Pipeline (`/portal/new-hires`)**: Live view of the 2026 NEW HIRES workbook — every tracked hire as a `teamMembers` record with onboarding stage, open checklist items, and hire dates. Admins can upload the workbook manually, hit Sync Now (Graph pull), or rely on the 5-minute `new-hire-sync` cron job; PII checklist steps live in an admin-only subcollection. See [New-Hire Pipeline](#new-hire-pipeline--workbook--teammembers-sync).
 - **Platform Development Tracker (`/portal/admin/platform-development`)**: SuperAdmin module for logging platform engineering tasks, hours, connected systems, and AI capabilities, with on-demand and automated Friday 6:00 PM Base64 PDF executive reports stored in Postgres.
 - **Asset Manager (`/portal/admin/asset-manager`)**: Local equipment inventory and assignment lifecycle with OAuth-backed Jamf Pro and NinjaOne synchronization, provider CRUD capability tests, remote asset links, bidirectional sync, and actionable target-platform remediation errors.
 - **Unified Integrations Hub (`/portal/settings?tab=integrations`)**:
@@ -124,6 +125,35 @@ Two identity providers are accepted simultaneously; the server resolves either t
 - **Firebase email/password** — retained for accounts not yet on Entra; `verifyIdToken` as before.
 
 Client data requests carry whichever token is present (Firebase first, Entra fallback — `lib/db/client-shim.ts`); `lib/auth/server-auth.ts` (`requireUser`) resolves the actor's uid/email/role/teamMemberId/departmentIds used by the access-rules gateway.
+
+---
+
+## New-Hire Pipeline — Workbook → `teamMembers` Sync
+
+Keeps the `2026 NEW HIRES _.xlsx` tracker (OneDrive/SharePoint) mirrored into Postgres. **Strictly one-way** — the platform never writes back to the workbook; the sheet is the source of truth for tracked fields.
+
+**Parsing** (`lib/new-hires/parse.ts` + `lib/xlsx.ts`, zero-dependency xlsx reader): reads the three tracker tabs (`MC AEC New Hires`, `All Other AEC New Hires`, `CPR New Hires`) — computed tabs (MASTER LIST, REPORTING, archives) are skipped. Columns are matched by **header name** (layouts differ per tab; owner prefixes like `(Tangie)`/`(Holly)` are stripped). Any non-blank cell that isn't an explicit not-done marker (`N`, `REQUESTED`, `ORDERED`, `UNSENT`, …) counts as done — the tracker uses `Y`, `REHIRE`, `N/A`, `Complete`, `Sent`, confirmation numbers.
+
+**Stage** = the phase after the last fully-complete phase (`pre-hire → onboarding → post-hire → complete`). A blank gate cell in an earlier phase while a later phase is all-done is a **tracking gap** — surfaced as "open items" counts on the member, not their pipeline position. Duplicate workbook rows sharing an identity (eeCode or `last_first_hiredate` surrogate) are reported in `stats.duplicates`; last row wins.
+
+**Sync** (`lib/new-hires/sync.ts`): match chain `onboardingSyncKey → eeCode → emailPrimary → create`. Writes only whitelisted fields (`firstName`, `lastName`, `title`, `location`, `eeCode`, `mobile`, `emailPrimary`, status, `onboardingSummary`) — never touches role/avatar/departments, and never downgrades a member whose status was manually set to `active`. Status lands as `onboarding` (in-flight) or `pending` (all steps done). Rows that vanish from the workbook → `archived` on their detail doc. The full checklist + PII (drug screen, background, MVR, sizes, IT/vehicle needs) goes to `teamMembers/{id}/onboarding/detail` — **admin-only** per access rules; the member doc carries only a sanitized `onboardingSummary`. Everything is idempotent via `rowHash` — unchanged rows cause zero writes.
+
+**Triggers:**
+
+| Path | Route | How |
+|---|---|---|
+| Manual upload | `POST /api/admin/new-hires/sync` (admin, multipart `file`) | Upload button on `/portal/new-hires` — works today, no Graph dependency |
+| Sync Now | `POST /api/admin/new-hires/sync` (admin, no body) | Pulls the workbook via Graph `Files.Read.All`, runs the same sync |
+| Cron | `GET /api/cron/new-hire-sync` (`Bearer CRON_SECRET`) | `new-hire-sync` job in Cron Manager, **every 5 min**, `enabled` — logs Graph-fetch errors until consent lands, then self-heals |
+
+**Graph fetch** (`lib/new-hires/fetch.ts`): app-only token via `GRAPH_TENANT_ID`/`GRAPH_CLIENT_ID`/`GRAPH_CLIENT_SECRET` (the `AdamsPlatform-ReceiptImport` app reg). Locate the workbook by `NEW_HIRES_SHARE_URL` (share link → driveItem via the Graph `shares` API) or `NEW_HIRES_DRIVE_ITEM=driveId:itemId`.
+
+**Activating automated sync** (one-time):
+1. IT grants admin consent for `Files.Read.All` on `AdamsPlatform-ReceiptImport` (already declared alongside `Mail.Send`).
+2. Set `NEW_HIRES_SHARE_URL` (or `NEW_HIRES_DRIVE_ITEM`) as a Container App env var.
+3. Cron picks it up within 5 minutes; Sync Now works immediately.
+
+Pipeline UI (`/portal/new-hires`, featureKey `newHires` — admin-gated by default): stage summary cards, in-flight/completed/archived filters, search, open-item flags per phase, checklist detail drawer (admin), last-sync status line.
 
 ---
 

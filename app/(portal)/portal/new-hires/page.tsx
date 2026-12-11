@@ -155,12 +155,16 @@ export default function NewHiresPage() {
   );
 
   const upload = useCallback(
-    async (file: File) => {
+    async (file?: File) => {
       setUploading(true);
       try {
-        const form = new FormData();
-        form.append("file", file);
-        const res = await authedFetch("/api/admin/new-hires/sync", { method: "POST", body: form });
+        let body: BodyInit | undefined;
+        if (file) {
+          const form = new FormData();
+          form.append("file", file);
+          body = form;
+        }
+        const res = await authedFetch("/api/admin/new-hires/sync", { method: "POST", body });
         const data = await res.json();
         if (!res.ok) throw new Error(data.error || "Sync failed");
         const s = data.stats;
@@ -241,6 +245,16 @@ export default function NewHiresPage() {
                 className="hidden"
                 onChange={(e) => e.target.files?.[0] && upload(e.target.files[0])}
               />
+              <Button
+                size="sm"
+                variant="secondary"
+                onClick={() => upload()}
+                disabled={uploading}
+                title="Pull the latest workbook from OneDrive via Microsoft Graph (requires Files.Read.All consent)"
+              >
+                {uploading ? <Loader2 className="h-4 w-4 mr-1 animate-spin" /> : <RefreshCw className="h-4 w-4 mr-1" />}
+                Sync Now
+              </Button>
               <Button size="sm" onClick={() => fileRef.current?.click()} disabled={uploading}>
                 {uploading ? <Loader2 className="h-4 w-4 mr-1 animate-spin" /> : <Upload className="h-4 w-4 mr-1" />}
                 {uploading ? "Syncing…" : "Upload Workbook"}

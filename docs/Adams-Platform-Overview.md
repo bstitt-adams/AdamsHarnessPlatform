@@ -147,7 +147,7 @@ Built on the `garrytan/gbrain` knowledge architecture:
 ### 7. Workforce & Onboarding
 
 - **Team Members directory** — 200+ employee records with avatars, titles, departments, contact info, and auth account sync (Microsoft Entra SSO + Firebase)
-- **New-hire sync** (in development) — scheduled push from the 2026 New Hires Excel tracker into `teamMembers` records with an onboarding checklist (pre-hire → onboarding → post-hire), managed via the Cron Manager
+- **New-hire pipeline** (`/portal/new-hires`) — the 2026 NEW HIRES Excel tracker mirrored into `teamMembers` records: 400+ hires with live onboarding stage (pre-hire → onboarding → post-hire → complete), open checklist items, hire dates, and a per-hire checklist detail view. Syncs one-way from the workbook via manual upload, Sync Now, or a 5-minute cron job pulling through Microsoft Graph; sensitive steps (drug screen, background, MVR) live in an admin-only subcollection
 - **Availability & AI Workforce** — scheduling and agent-assistance surfaces
 - **Password management** — admins can trigger reset emails directly from member records
 
@@ -159,7 +159,7 @@ Built on the `garrytan/gbrain` knowledge architecture:
 - **Platform Development Tracker** — engineering hours, connected systems, weekly executive PDF reports
 - **Backups** — data export and restore tooling
 - **System Docs** — in-platform technical documentation
-- **Cron Manager** (planned) — central control for all scheduled syncs and jobs
+- **Cron Manager** (`/portal/admin/cron-manager`) — central control for all scheduled syncs and jobs: intervals, manual runs, failure tracking, and run history
 
 ### 9. AI Agent Layer (Hermes)
 
@@ -205,7 +205,7 @@ Roles are enforced server-side by the `/api/data` access-rules gateway (`lib/db/
 
 - **Azure-native data — live.** The platform runs on **Azure PostgreSQL Flexible Server** as a JSONB document store (a drop-in Firestore-API compatibility layer kept app code unchanged; `DATA_BACKEND` can still fall back to Firestore). **Microsoft Entra SSO is live** — "Sign in with Microsoft" links employees to their `teamMembers` record automatically.
 - **File storage to Azure Blob** — uploads currently on Firebase Storage migrate next, then Firebase dependencies are removed entirely.
-- **New-hire onboarding sync** — scheduled Excel → `teamMembers` pipeline with a Cron Manager UI
+- **Automated new-hire sync activation** — the pipeline is live via manual upload; the 5-minute cron job turns on automatically once IT grants `Files.Read.All` consent and the workbook share link is configured
 - **MCP integration** — a dedicated MCP server exposing platform tools to AI agents under the same authorization model
 - **Deeper Microsoft 365 integration** — Teams, SharePoint, and Graph-driven automations as Entra rollout completes
 

@@ -3,6 +3,7 @@ import { ApiAuthError, authErrorResponse, requireAdmin } from "@/lib/auth/server
 import { adminDb } from "@/lib/firebase-admin";
 import { COLLECTIONS } from "@/lib/schema";
 import { syncHires } from "@/lib/new-hires/sync";
+import { fetchWorkbook } from "@/lib/new-hires/fetch";
 
 /** GET /api/admin/new-hires/sync — last syncRun for the new-hire-sync job. */
 export async function GET(request: NextRequest) {
@@ -43,7 +44,18 @@ export async function POST(request: NextRequest) {
       const buf = await request.arrayBuffer();
       if (buf.byteLength) bytes = Buffer.from(buf);
     }
-    if (!bytes) return NextResponse.json({ error: "No .xlsx file provided" }, { status: 400 });
+    if (!bytes) {
+      // No file attached → "Sync Now": fetch the workbook via Microsoft Graph.
+      // Needs Files.Read.All consent + NEW_HIRES_SHARE_URL / NEW_HIRES_DRIVE_ITEM.
+      try {
+        bytes = await fetchWorkbook();
+      } catch (e) {
+        return NextResponse.json(
+          { error: `Graph fetch failed: ${e instanceof Error ? e.message : e}` },
+          { status: 502 },
+        );
+      }
+    }
     if (bytes.length > 25 * 1024 * 1024)
       return NextResponse.json({ error: "File too large (25MB max)" }, { status: 413 });
 
