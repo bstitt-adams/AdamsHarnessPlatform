@@ -120,33 +120,54 @@ function delAtPath(obj: DocData, path: string) {
   delete cur[segs[segs.length - 1]];
 }
 
-/** Apply encoded update payload (with __op markers) onto existing doc data. */
-export function applyUpdate(existing: DocData, patch: DocData): DocData {
-  const out = JSON.parse(JSON.stringify(existing));
-  for (const [key, raw] of Object.entries(patch)) {
+const DEL = Symbol("fieldDelete");
+
+/** Resolve a (possibly nested) encoded field value against the current stored value. */
+function resolveFieldValue(raw: unknown, cur: unknown): unknown {
+  if (raw && typeof raw === "object" && !Array.isArray(raw)) {
     const v = raw as Record<string, unknown>;
-    if (v && typeof v === "object" && typeof v.__op === "string") {
-      const cur = getAtPath(out, key);
+    if (typeof v.__op === "string") {
       switch (v.__op) {
-        case "serverTimestamp": setAtPath(out, key, { __ts: Date.now() }); break;
-        case "increment": setAtPath(out, key, (typeof cur === "number" ? cur : 0) + (v.by as number)); break;
+        case "serverTimestamp": return { __ts: Date.now() };
+        case "increment": return (typeof cur === "number" ? cur : 0) + (v.by as number);
         case "arrayUnion": {
           const arr = Array.isArray(cur) ? [...cur] : [];
           for (const item of (v.values as unknown[]) ?? [])
             if (!arr.some((x) => JSON.stringify(x) === JSON.stringify(item))) arr.push(item);
-          setAtPath(out, key, arr); break;
+          return arr;
         }
-        case "arrayRemove": {
-          const arr = (Array.isArray(cur) ? cur : []).filter(
+        case "arrayRemove":
+          return (Array.isArray(cur) ? cur : []).filter(
             (x) => !(v.values as unknown[])?.some((r) => JSON.stringify(x) === JSON.stringify(r)));
-          setAtPath(out, key, arr); break;
-        }
-        case "delete": delAtPath(out, key); break;
-        default: setAtPath(out, key, raw);
+        case "delete": return DEL;
       }
-    } else {
-      setAtPath(out, key, raw);
+      return v;
     }
+    if (typeof v.__ts === "number") return v;
+    const base = cur && typeof cur === "object" && !Array.isArray(cur) ? (cur as DocData) : {};
+    const out: DocData = {};
+    for (const [k, val] of Object.entries(v)) {
+      const r = resolveFieldValue(val, base[k]);
+      if (r !== DEL) out[k] = r;
+    }
+    return out;
+  }
+  if (Array.isArray(raw)) return raw.map((x) => resolveFieldValue(x, undefined));
+  return raw;
+}
+
+/** Resolve all sentinels in an encoded doc for a full set (base = {}). */
+export function resolveDoc(enc: DocData, base: DocData = {}): DocData {
+  return resolveFieldValue(enc, base) as DocData;
+}
+
+/** Apply encoded update payload (with __op markers) onto existing doc data. */
+export function applyUpdate(existing: DocData, patch: DocData): DocData {
+  const out = JSON.parse(JSON.stringify(existing));
+  for (const [key, raw] of Object.entries(patch)) {
+    const resolved = resolveFieldValue(raw, getAtPath(out, key));
+    if (resolved === DEL) delAtPath(out, key);
+    else setAtPath(out, key, resolved);
   }
   return out;
 }
@@ -161,10 +182,10 @@ export function deepMerge(base: DocData, patch: DocData): DocData {
       !("__op" in (v as object)) && !("__ts" in (v as object))
     ) {
       out[k] = deepMerge(out[k] as DocData, v as DocData);
-    } else if (v && typeof v === "object" && (v as Record<string, unknown>).__op === "serverTimestamp") {
-      out[k] = { __ts: Date.now() };
     } else {
-      out[k] = v;
+      const resolved = resolveFieldValue(v, out[k]);
+      if (resolved === DEL) delete out[k];
+      else out[k] = resolved;
     }
   }
   return out;
@@ -200,7 +221,7 @@ function makeTx(client: PoolClient, writes: (() => Promise<unknown>)[]): Transac
           await client.query(
             `INSERT INTO documents (collection, id, data) VALUES ($1,$2,$3::jsonb)
              ON CONFLICT (collection,id) DO UPDATE SET data=$3::jsonb, updated_at=now()`,
-            [collection, id, JSON.stringify(enc)]);
+            [collection, id, JSON.stringify(resolveDoc(enc))]);
         }
       });
     },
@@ -249,7 +270,7 @@ export const pgStore: DocumentStore = {
       await getPool().query(
         `INSERT INTO documents (collection,id,data) VALUES ($1,$2,$3::jsonb)
          ON CONFLICT (collection,id) DO UPDATE SET data=$3::jsonb, updated_at=now()`,
-        [collection, id, JSON.stringify(enc)]);
+        [collection, id, JSON.stringify(resolveDoc(enc))]);
     }
   },
 
