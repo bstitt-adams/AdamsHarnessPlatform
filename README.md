@@ -120,7 +120,7 @@ Schema: `database/schema-documents.sql` (applied to `adams-platform-pg.postgres.
 
 Two identity providers are accepted simultaneously; the server resolves either token type to a `teamMembers` record:
 
-- **"Sign in with Microsoft"** (`/sign-in`) — `@azure/msal-browser` public-client SPA flow (PKCE, no client secret) against the `Adams Platform` app registration (`c8e51837-…`, tenant `9cce6218-…`). The app reg already defines all 7 platform app roles. On first Entra sign-in, `/api/auth/sync-team-member` links the Entra `oid` to the member record (`entraOid` backfill) — subsequent logins resolve directly.
+- **"Sign in with Microsoft"** (`/sign-in`) — `@azure/msal-browser` public-client SPA flow (PKCE, no client secret) against the `Adams Platform` app registration (`6792a3d3-…`, tenant `140fce1c-…`, in the Adams Electric tenant). The app reg already defines all 7 platform app roles. On first Entra sign-in, `/api/auth/sync-team-member` links the Entra `oid` to the member record (`entraOid` backfill) — subsequent logins resolve directly.
 - **Firebase email/password** — retained for accounts not yet on Entra; `verifyIdToken` as before.
 
 Client data requests carry whichever token is present (Firebase first, Entra fallback — `lib/db/client-shim.ts`); `lib/auth/server-auth.ts` (`requireUser`) resolves the actor's uid/email/role/teamMemberId/departmentIds used by the access-rules gateway.
@@ -158,9 +158,9 @@ DATABASE_URL=postgres://<user>:<pass>@adams-platform-pg.postgres.database.azure.
 DATA_BACKEND=postgres            # server-side selector; omit/=firestore to run on Firestore
 NEXT_PUBLIC_DATA_BACKEND=postgres # client-side selector (baked into the bundle)
 
-# Microsoft Entra SSO (MSAL public client — app reg c8e51837-…, tenant 9cce6218-…)
-NEXT_PUBLIC_ENTRA_TENANT_ID=9cce6218-67d2-4063-9865-ff908a09f964
-NEXT_PUBLIC_ENTRA_CLIENT_ID=c8e51837-7dc0-48cb-bc09-71747169359f
+# Microsoft Entra SSO (MSAL public client — app reg 6792a3d3-…, tenant 140fce1c-… — Adams Electric tenant)
+NEXT_PUBLIC_ENTRA_TENANT_ID=140fce1c-c1c0-4115-9067-8ebe0b1fed62
+NEXT_PUBLIC_ENTRA_CLIENT_ID=6792a3d3-b6b2-4b93-b5fc-67cc5a82a125
 
 # Transactional email via Microsoft Graph (workshop confirmations, etc.)
 GRAPH_CLIENT_ID=...
