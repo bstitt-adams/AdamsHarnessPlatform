@@ -33,6 +33,10 @@ export class Timestamp {
   isEqual(other: Timestamp): boolean {
     return this.seconds === other.seconds && this.nanoseconds === other.nanoseconds;
   }
+  /** Wire form crossing the /api/data boundary — decodeValue revives it. */
+  toJSON() {
+    return { __ts: this.toMillis() };
+  }
   /** Revive a Timestamp from its stored representation. */
   static revive(value: unknown): Timestamp | null {
     if (value instanceof Timestamp) return value;

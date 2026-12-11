@@ -85,7 +85,7 @@ export function doc(first: unknown, ...rest: string[]): fs.DocumentReference {
 // ---------- constraints ---------------------------------------------------------
 
 export function where(field: string, op: string, value: unknown): fs.QueryConstraint {
-  if (usePg()) return { __pgWhere: true, field, op, value } as unknown as fs.QueryConstraint;
+  if (usePg()) return { __pgWhere: true, field, op, value: encodeValue(value) } as unknown as fs.QueryConstraint;
   return fs.where(field, op as fs.WhereFilterOp, value);
 }
 export function orderBy(field: string, dir: "asc" | "desc" = "asc"): fs.QueryConstraint {

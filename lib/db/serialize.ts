@@ -16,6 +16,7 @@ const TS_KEY = "__ts";
 export function encodeValue(value: unknown): unknown {
   if (value === SERVER_TIMESTAMP) return { __op: "serverTimestamp" };
   if (value instanceof Timestamp) return { [TS_KEY]: value.toMillis() };
+  if (value instanceof Date) return { [TS_KEY]: value.getTime() };
   if (value && typeof value === "object") {
     const v = value as Record<string, unknown>;
     if (v.__op === "increment" || v.__op === "arrayUnion" || v.__op === "arrayRemove" || v.__op === "delete") {
