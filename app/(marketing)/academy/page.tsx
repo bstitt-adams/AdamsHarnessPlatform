@@ -299,7 +299,12 @@ export default function AcademyPage() {
           ) : displayCourses.length > 0 ? (
             <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-6">
               {displayCourses.map((course: any, idx: number) => (
-                <Card key={course.id || course.slug || course.title || `course-${idx}`} className="group overflow-hidden hover:shadow-lg transition-shadow">
+                <Link
+                  key={course.id || course.slug || course.title || `course-${idx}`}
+                  href={`/academy/courses/${course.slug || course.id}`}
+                  className="block"
+                >
+                <Card className="group overflow-hidden hover:shadow-lg transition-shadow h-full cursor-pointer">
                   <div className="aspect-video bg-slate-200 relative overflow-hidden">
                     {course.thumbnailUrl ? (
                       <img
@@ -339,12 +344,14 @@ export default function AcademyPage() {
                     </div>
                   </CardContent>
                 </Card>
+                </Link>
               ))}
             </div>
           ) : (
             <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-6">
               {fallbackCourses.map((course) => (
-              <Card key={course.slug} className="group overflow-hidden hover:shadow-lg transition-shadow">
+              <Link key={course.slug} href={`/academy/courses/${course.slug}`} className="block">
+              <Card className="group overflow-hidden hover:shadow-lg transition-shadow h-full cursor-pointer">
                 <div className="aspect-video bg-slate-200 relative overflow-hidden">
                   {course.image && course.image.startsWith("http") ? (
                     <img
@@ -384,6 +391,7 @@ export default function AcademyPage() {
                   </div>
                 </CardContent>
               </Card>
+              </Link>
               ))}
             </div>
           )}
