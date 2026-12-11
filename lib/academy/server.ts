@@ -33,10 +33,14 @@ const isAdmin = (actor: Pick<AuthenticatedActor, "role">) => actor.role === "adm
 
 export const enrollmentDocId = (uid: string, courseId: string) => `${uid}_${courseId}`;
 
-export async function loadCourse(courseId: string) {
-  const snap = await db().collection(LMS.COURSES).doc(courseId).get();
-  if (!snap.exists) throw new HttpError(404, "Course not found");
-  return { id: snap.id, ...snap.data() } as { id: string; title?: string; isPublished?: boolean; isFree?: boolean; priceInCents?: number };
+export async function loadCourse(courseIdOrSlug: string) {
+  const snap = await db().collection(LMS.COURSES).doc(courseIdOrSlug).get();
+  if (snap.exists) {
+    return { id: snap.id, ...snap.data() } as { id: string; title?: string; isPublished?: boolean; isFree?: boolean; priceInCents?: number };
+  }
+  const bySlug = await db().collection(LMS.COURSES).where("slug", "==", courseIdOrSlug).limit(1).get();
+  if (bySlug.empty) throw new HttpError(404, "Course not found");
+  return { id: bySlug.docs[0].id, ...bySlug.docs[0].data() } as { id: string; title?: string; isPublished?: boolean; isFree?: boolean; priceInCents?: number };
 }
 
 export async function findEnrollment(uid: string, courseId: string) {
@@ -58,7 +62,8 @@ export async function enrollUser(input: {
   bypassPayment?: boolean;
 }) {
   const course = await loadCourse(input.courseId);
-  const existing = await findEnrollment(input.uid, input.courseId);
+  const courseId = course.id;
+  const existing = await findEnrollment(input.uid, courseId);
   if (existing) return { id: existing.id, created: false };
 
   if (input.source === "self") {
@@ -66,18 +71,18 @@ export async function enrollUser(input: {
     const paid = !course.isFree && (course.priceInCents || 0) > 0;
     if (paid && !input.bypassPayment) {
       const purchases = await db().collection(LMS.PURCHASES)
-        .where("odUserId", "==", input.uid).where("courseId", "==", input.courseId).where("paymentStatus", "==", "paid").limit(1).get();
+        .where("odUserId", "==", input.uid).where("courseId", "==", courseId).where("paymentStatus", "==", "paid").limit(1).get();
       if (purchases.empty) throw new HttpError(402, "This course must be purchased before enrolling");
     }
   }
 
-  const ref = db().collection(LMS.ENROLLMENTS).doc(enrollmentDocId(input.uid, input.courseId));
+  const ref = db().collection(LMS.ENROLLMENTS).doc(enrollmentDocId(input.uid, courseId));
   const batch = db().batch();
   batch.set(ref, {
     id: ref.id,
     userId: input.uid,
     ...(input.teamMemberId ? { teamMemberId: input.teamMemberId } : {}),
-    courseId: input.courseId,
+    courseId,
     enrolledAt: Timestamp.now(),
     completedAt: null,
     progressPercentage: 0,
@@ -89,7 +94,7 @@ export async function enrollUser(input: {
     ...(input.dueDate ? { dueDate: input.dueDate } : {}),
     ...(input.purchaseId ? { purchaseId: input.purchaseId } : {}),
   });
-  batch.update(db().collection(LMS.COURSES).doc(input.courseId), { enrollmentCount: FieldValue.increment(1) });
+  batch.update(db().collection(LMS.COURSES).doc(courseId), { enrollmentCount: FieldValue.increment(1) });
   await batch.commit();
   return { id: ref.id, created: true };
 }
@@ -97,14 +102,15 @@ export async function enrollUser(input: {
 /** Course outline + lessons for an enrolled student (or admin). Quiz answer keys are stripped. */
 export async function getStudentCourseContent(actor: AuthenticatedActor, courseId: string) {
   const course = await loadCourse(courseId);
-  const enrollment = await findEnrollment(actor.uid, courseId);
+  const cid = course.id;
+  const enrollment = await findEnrollment(actor.uid, cid);
   if (!enrollment && !isAdmin(actor)) throw new HttpError(403, "Enroll in this course to access its content");
 
   const [modulesSnap, lessonsSnap, progressSnap, attemptsSnap] = await Promise.all([
-    db().collection(LMS.MODULES).where("courseId", "==", courseId).get(),
-    db().collection(LMS.LESSONS).where("courseId", "==", courseId).get(),
-    db().collection(LMS.PROGRESS).where("odUserId", "==", actor.uid).where("courseId", "==", courseId).get(),
-    db().collection(LMS.QUIZ_ATTEMPTS).where("odUserId", "==", actor.uid).where("courseId", "==", courseId).get(),
+    db().collection(LMS.MODULES).where("courseId", "==", cid).get(),
+    db().collection(LMS.LESSONS).where("courseId", "==", cid).get(),
+    db().collection(LMS.PROGRESS).where("odUserId", "==", actor.uid).where("courseId", "==", cid).get(),
+    db().collection(LMS.QUIZ_ATTEMPTS).where("odUserId", "==", actor.uid).where("courseId", "==", cid).get(),
   ]);
 
   const bestAttempt: Record<string, { score: number; passed: boolean }> = {};
@@ -190,6 +196,7 @@ export async function recomputeEnrollment(actor: AuthenticatedActor, courseId: s
 
 async function syncCompletionToCertification(actor: AuthenticatedActor, courseId: string, enrollmentRef: FirebaseFirestore.DocumentReference) {
   const course = await loadCourse(courseId);
+  courseId = course.id;
   let member: { id: string; firstName?: string; lastName?: string; emailPrimary?: string } | null = null;
   if (actor.teamMemberId) {
     const snap = await db().collection(COLLECTIONS.TEAM_MEMBERS).doc(actor.teamMemberId).get();
@@ -234,13 +241,14 @@ async function awardPoints(uid: string, points: number, reason: string) {
 export async function updateLessonProgress(actor: AuthenticatedActor, input: {
   courseId: string; lessonId: string; action: "complete" | "incomplete" | "notes" | "video"; notes?: string; progressSeconds?: number;
 }) {
-  const { enrollment, lesson } = await requireEnrollmentAndLesson(actor, input.courseId, input.lessonId);
+  const courseId = (await loadCourse(input.courseId)).id;
+  const { enrollment, lesson } = await requireEnrollmentAndLesson(actor, courseId, input.lessonId);
   if (input.action === "notes") {
-    await upsertProgress(actor, input.courseId, input.lessonId, enrollment.id, { notes: (input.notes || "").slice(0, 20_000) });
+    await upsertProgress(actor, courseId, input.lessonId, enrollment.id, { notes: (input.notes || "").slice(0, 20_000) });
     return null;
   }
   if (input.action === "video") {
-    await upsertProgress(actor, input.courseId, input.lessonId, enrollment.id, { progressSeconds: Math.max(0, Math.floor(input.progressSeconds || 0)) });
+    await upsertProgress(actor, courseId, input.lessonId, enrollment.id, { progressSeconds: Math.max(0, Math.floor(input.progressSeconds || 0)) });
     return null;
   }
   if (lesson.contentType === "quiz" && input.action === "complete") {
@@ -248,14 +256,15 @@ export async function updateLessonProgress(actor: AuthenticatedActor, input: {
   }
   const completing = input.action === "complete";
   const before = await db().collection(LMS.PROGRESS).doc(`${actor.uid}_${input.lessonId}`).get();
-  await upsertProgress(actor, input.courseId, input.lessonId, enrollment.id, { isCompleted: completing, completedAt: completing ? Timestamp.now() : null });
+  await upsertProgress(actor, courseId, input.lessonId, enrollment.id, { isCompleted: completing, completedAt: completing ? Timestamp.now() : null });
   if (completing && !before.data()?.isCompleted) await awardPoints(actor.uid, 10, "lesson_completed");
-  return recomputeEnrollment(actor, input.courseId, enrollment.ref);
+  return recomputeEnrollment(actor, courseId, enrollment.ref);
 }
 
 /** Grade a quiz server-side against the stored answer key. */
 export async function gradeQuiz(actor: AuthenticatedActor, input: { courseId: string; lessonId: string; answers: number[] }) {
-  const { enrollment, lesson } = await requireEnrollmentAndLesson(actor, input.courseId, input.lessonId);
+  const courseId = (await loadCourse(input.courseId)).id;
+  const { enrollment, lesson } = await requireEnrollmentAndLesson(actor, courseId, input.lessonId);
   if (lesson.contentType !== "quiz") throw new HttpError(400, "This lesson is not a quiz");
   const quiz = parseQuizContent(lesson.textContent || "");
   if (!quiz.questions.length) throw new HttpError(400, "This quiz has no questions");
@@ -267,7 +276,7 @@ export async function gradeQuiz(actor: AuthenticatedActor, input: { courseId: st
 
   const ref = db().collection(LMS.QUIZ_ATTEMPTS).doc();
   await ref.set({
-    id: ref.id, odUserId: actor.uid, teamMemberId: actor.teamMemberId || null, lessonId: input.lessonId, courseId: input.courseId,
+    id: ref.id, odUserId: actor.uid, teamMemberId: actor.teamMemberId || null, lessonId: input.lessonId, courseId,
     enrollmentId: enrollment.id, answers: input.answers, correctness, score, totalQuestions: quiz.questions.length,
     passed, passingScore: quiz.passingScore, startedAt: Timestamp.now(), completedAt: Timestamp.now(),
   });
@@ -275,9 +284,9 @@ export async function gradeQuiz(actor: AuthenticatedActor, input: { courseId: st
   let progress = null;
   if (passed) {
     const before = await db().collection(LMS.PROGRESS).doc(`${actor.uid}_${input.lessonId}`).get();
-    await upsertProgress(actor, input.courseId, input.lessonId, enrollment.id, { isCompleted: true, completedAt: Timestamp.now() });
+    await upsertProgress(actor, courseId, input.lessonId, enrollment.id, { isCompleted: true, completedAt: Timestamp.now() });
     if (!before.data()?.isCompleted) await awardPoints(actor.uid, 10, "lesson_completed");
-    progress = await recomputeEnrollment(actor, input.courseId, enrollment.ref);
+    progress = await recomputeEnrollment(actor, courseId, enrollment.ref);
   }
   return {
     attempt: { id: ref.id, score, passed, passingScore: quiz.passingScore, answers: input.answers, correctness },
