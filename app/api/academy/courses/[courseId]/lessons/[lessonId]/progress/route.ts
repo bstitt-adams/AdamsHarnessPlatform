@@ -5,7 +5,7 @@ import { updateLessonProgress } from "@/lib/academy/server";
 import { academyErrorResponse } from "@/lib/academy/route-utils";
 
 const bodySchema = z.object({
-  action: z.enum(["complete", "incomplete", "notes", "video"]),
+  action: z.enum(["complete", "incomplete", "notes", "video", "view"]),
   notes: z.string().max(20_000).optional(),
   progressSeconds: z.number().min(0).max(86_400).optional(),
 });

@@ -79,6 +79,10 @@ export default function LessonViewerPage() {
       setModules(data.modules);
       setProgress(data.progress[lessonId] || null);
       setBestAttempt(data.bestAttempt[lessonId] || null);
+      // Stamp this lesson as the student's last-viewed position (fire-and-forget).
+      if (data.enrollment) {
+        updateLessonProgressApi(courseId, lessonId, { action: "view" }).catch(() => {});
+      }
     } catch (error) {
       toast.error(error instanceof Error ? error.message : "Failed to load lesson");
       router.push(`/portal/my-courses/${courseId}`);

@@ -237,12 +237,20 @@ async function awardPoints(uid: string, points: number, reason: string) {
   }, { merge: true });
 }
 
-/** Mark a non-quiz lesson complete/incomplete, or save notes. Quiz lessons complete only via grading. */
+/** Mark a non-quiz lesson complete/incomplete, save notes, or stamp last-viewed position. Quiz lessons complete only via grading. */
 export async function updateLessonProgress(actor: AuthenticatedActor, input: {
-  courseId: string; lessonId: string; action: "complete" | "incomplete" | "notes" | "video"; notes?: string; progressSeconds?: number;
+  courseId: string; lessonId: string; action: "complete" | "incomplete" | "notes" | "video" | "view"; notes?: string; progressSeconds?: number;
 }) {
   const courseId = (await loadCourse(input.courseId)).id;
   const { enrollment, lesson } = await requireEnrollmentAndLesson(actor, courseId, input.lessonId);
+
+  // Every interaction records where the student stopped so "Resume" can return there.
+  await enrollment.ref.update({ lastLessonId: input.lessonId, lastAccessedAt: Timestamp.now() });
+
+  if (input.action === "view") {
+    await upsertProgress(actor, courseId, input.lessonId, enrollment.id, { lastViewedAt: Timestamp.now() });
+    return null;
+  }
   if (input.action === "notes") {
     await upsertProgress(actor, courseId, input.lessonId, enrollment.id, { notes: (input.notes || "").slice(0, 20_000) });
     return null;

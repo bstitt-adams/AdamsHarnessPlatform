@@ -1,7 +1,7 @@
 "use client";
 
-import { useState, useEffect } from "react";
-import { useParams, useRouter } from "next/navigation";
+import { useState, useEffect, Suspense } from "react";
+import { useParams, useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
 import { useUserProfile } from "@/contexts/user-profile-context";
 import {
@@ -37,8 +37,23 @@ type LessonDoc = StudentLesson;
 type ModuleWithLessons = StudentCourseContent["modules"][number] & { completedLessons: number };
 
 export default function CoursePlayerPage() {
+  return (
+    <Suspense
+      fallback={
+        <div className="flex items-center justify-center min-h-[400px]">
+          <Loader2 className="h-8 w-8 animate-spin text-primary" />
+        </div>
+      }
+    >
+      <CoursePlayerPageContent />
+    </Suspense>
+  );
+}
+
+function CoursePlayerPageContent() {
   const params = useParams();
   const router = useRouter();
+  const searchParams = useSearchParams();
   const { isAuthenticated } = useUserProfile();
   const courseId = params.courseId as string;
 
@@ -78,6 +93,20 @@ export default function CoursePlayerPage() {
       if (firstIncompleteModule) {
         setExpandedModules(new Set([firstIncompleteModule.id]));
       }
+
+      // ?resume=1 — jump straight to where the student left off
+      if (searchParams.get("resume")) {
+        const lastId = data.enrollment?.lastLessonId;
+        const all = modulesWithLessons.flatMap((m) => m.lessons);
+        const last = lastId ? all.find((l) => l.id === lastId) : null;
+        const target = last && !data.progress[last.id]?.isCompleted
+          ? last
+          : all.find((l) => !data.progress[l.id]?.isCompleted) || all[0];
+        if (target) {
+          router.replace(`/portal/my-courses/${courseId}/lessons/${target.id}`);
+          return;
+        }
+      }
     } catch (error) {
       console.error("Error loading course:", error);
       router.push("/portal/my-courses");
@@ -99,6 +128,12 @@ export default function CoursePlayerPage() {
   };
 
   const getNextLesson = (): LessonDoc | null => {
+    // Resume at the last-viewed lesson when it's still incomplete, else first incomplete.
+    const lastId = enrollment?.lastLessonId;
+    if (lastId && !lessonProgress[lastId]?.isCompleted) {
+      const last = modules.flatMap((m) => m.lessons).find((l) => l.id === lastId);
+      if (last) return last;
+    }
     for (const mod of modules) {
       for (const lesson of mod.lessons) {
         if (!lessonProgress[lesson.id]?.isCompleted) {

@@ -54,7 +54,7 @@ export interface StudentCourseContent {
     learningOutcomes?: string[];
     prerequisites?: string[];
   };
-  enrollment: { id: string; progressPercentage: number; completedAt?: string | null; dueDate?: string } | null;
+  enrollment: { id: string; progressPercentage: number; completedAt?: string | null; dueDate?: string; lastLessonId?: string | null } | null;
   modules: { id: string; title: string; description?: string | null; sortOrder?: number; lessons: StudentLesson[] }[];
   progress: Record<string, StudentProgress>;
   bestAttempt: Record<string, { score: number; passed: boolean }>;
@@ -69,7 +69,7 @@ export const enrollInCourseApi = (courseId: string) =>
 export const updateLessonProgressApi = (
   courseId: string,
   lessonId: string,
-  body: { action: "complete" | "incomplete" | "notes" | "video"; notes?: string; progressSeconds?: number },
+  body: { action: "complete" | "incomplete" | "notes" | "video" | "view"; notes?: string; progressSeconds?: number },
 ) =>
   adamsFetchJson<{ ok: true; progress: { progressPercentage: number; completed: boolean } | null }>(
     `/api/academy/courses/${encodeURIComponent(courseId)}/lessons/${encodeURIComponent(lessonId)}/progress`,

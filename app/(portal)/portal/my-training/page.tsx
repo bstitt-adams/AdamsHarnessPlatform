@@ -68,6 +68,7 @@ import {
   AlertTriangle,
   CheckCircle2,
   FileText,
+  PlayCircle,
 } from "lucide-react";
 
 interface UserEnrollmentRow {
@@ -1065,12 +1066,20 @@ export default function MyTrainingAndCertsPage() {
                   <TableHead>Progress</TableHead>
                   <TableHead>Enrolled</TableHead>
                   <TableHead>Completed</TableHead>
+                  <TableHead className="text-right"></TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
                 {enrollments.map((enr) => (
                   <TableRow key={enr.id}>
-                    <TableCell className="font-medium">{enr.courseTitle}</TableCell>
+                    <TableCell className="font-medium">
+                      <Link
+                        href={`/portal/my-courses/${encodeURIComponent(enr.courseId)}`}
+                        className="text-primary hover:underline"
+                      >
+                        {enr.courseTitle}
+                      </Link>
+                    </TableCell>
                     <TableCell className="w-48">
                       <div className="flex items-center gap-2">
                         <Progress value={enr.progressPercentage} className="h-2" />
@@ -1084,6 +1093,16 @@ export default function MyTrainingAndCertsPage() {
                     </TableCell>
                     <TableCell className="text-xs text-muted-foreground">
                       {enr.completedAt || "In Progress"}
+                    </TableCell>
+                    <TableCell className="text-right">
+                      {!enr.completedAt && (
+                        <Button variant="outline" size="sm" asChild>
+                          <Link href={`/portal/my-courses/${encodeURIComponent(enr.courseId)}?resume=1`}>
+                            <PlayCircle className="mr-1.5 h-4 w-4" />
+                            Resume
+                          </Link>
+                        </Button>
+                      )}
                     </TableCell>
                   </TableRow>
                 ))}
