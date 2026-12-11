@@ -43,7 +43,7 @@ interface CustomerDisplay {
   industry: string;
   size: string;
   location: string;
-  status: "active" | "inactive" | "pending";
+  status: "active" | "inactive" | "pending" | "onboarding";
   projects: number;
   contacts: { name: string; role: string; initials: string }[];
 }

@@ -805,7 +805,23 @@ export interface TeamMemberDoc {
   linkedIn?: string;
   website?: string;
   role: "superadmin" | "admin" | "team" | "affiliate" | "consultant" | "client";
-  status: "active" | "inactive" | "pending";
+  status: "active" | "inactive" | "pending" | "onboarding";
+  // New-hire sync fields (2026 NEW HIRES workbook → teamMembers)
+  eeCode?: string;
+  onboardingSummary?: {
+    stage: "pre-hire" | "onboarding" | "post-hire" | "complete";
+    missingPreHire: number;
+    missingOnboarding: number;
+    missingPostHire: number;
+    hireDate?: string;
+    onboardingDate?: string;
+    location?: string;
+    jobsite?: string;
+    supervisor?: string;
+    sheet?: string;
+    rowHash?: string;
+    archived?: boolean;
+  };
   // Leadership role flags for About/Leadership pages
   isCEO?: boolean;
   isCOO?: boolean;

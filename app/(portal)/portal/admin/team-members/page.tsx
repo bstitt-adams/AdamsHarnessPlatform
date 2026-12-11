@@ -123,7 +123,7 @@ export default function TeamMembersPage() {
     linkedIn: "",
     website: "",
     role: "affiliate" as "superadmin" | "admin" | "team" | "affiliate" | "consultant" | "client",
-    status: "active" as "active" | "inactive" | "pending",
+    status: "active" as "active" | "inactive" | "pending" | "onboarding",
     avatar: "",
     // Leadership flags
     isCEO: false,
@@ -933,7 +933,7 @@ export default function TeamMembersPage() {
                   <Label htmlFor="status">Status</Label>
                   <Select
                     value={formData.status}
-                    onValueChange={(value: "active" | "inactive" | "pending") => 
+                    onValueChange={(value: "active" | "inactive" | "pending" | "onboarding") => 
                       setFormData({ ...formData, status: value })
                     }
                   >
@@ -943,6 +943,7 @@ export default function TeamMembersPage() {
                     <SelectContent>
                       <SelectItem value="active">Active</SelectItem>
                       <SelectItem value="pending">Pending</SelectItem>
+                      <SelectItem value="onboarding">Onboarding</SelectItem>
                       <SelectItem value="inactive">Inactive</SelectItem>
                     </SelectContent>
                   </Select>
