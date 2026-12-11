@@ -56,7 +56,7 @@ const services = [
     icon: Brain,
     items: [
       { title: "Platform Overview", href: "/adams-platform" },
-      { title: "Academy", href: "/academy" },
+      { title: "Adams University", href: "/academy" },
     ],
   },
 ];

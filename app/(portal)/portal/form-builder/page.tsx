@@ -1125,7 +1125,7 @@ export default function FormBuilderStudioPage() {
                               Assigned Equipment &amp; Vehicles ({lookupDictionary.user_assets.length})
                             </SelectItem>
                             <SelectItem value="lms_courses">
-                              Adams Learning Academy Courses ({lookupDictionary.lms_courses.length})
+                              Adams University Courses ({lookupDictionary.lms_courses.length})
                             </SelectItem>
                             <SelectItem value="opportunities">
                               Command Control Opportunities ({lookupDictionary.opportunities.length})

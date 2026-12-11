@@ -103,7 +103,7 @@ const faqCategories = [
       {
         question: "Does Adams Electric offer training programs?",
         answer:
-          "Yes. The Adams Academy provides training resources for our workforce, covering safety, technical skills, project management, and leadership development for field and office roles.",
+          "Yes. The Adams University provides training resources for our workforce, covering safety, technical skills, project management, and leadership development for field and office roles.",
       },
       {
         question: "How can I apply to work at Adams Electric?",

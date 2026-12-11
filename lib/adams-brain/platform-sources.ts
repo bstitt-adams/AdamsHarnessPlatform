@@ -196,7 +196,7 @@ async function systemDocs(): Promise<PlatformDocument[]> {
     "Adams Platform System Architecture & Active Modules Reference:",
     "- My Mission Critical: My Tasks (/portal/my-tasks), My Assets (/portal/my-assets), My Training and Certs (/portal/my-training), My Orders (/portal/my-orders), My Ideas (/portal/my-ideas).",
     "- Adams Electric Core: Bug Tracker (/portal/bug-tracker), System Documentation (/portal/system-docs), Command Control (/portal/opportunities), Projects (/portal/projects), Adams Master Calendar (/portal/calendar), Proposal Creator (/portal/proposals), Team Members (/portal/admin/team-members), Documents (/portal/documents), Academy (/academy).",
-    "- Mission Critical Operations: Safety Calendar (/safety-calendar), Adams Learning Academy (/academy), Certification Tracker (/portal/admin/academy/certificates), Vehicle Inspection (/portal/vehicle-inspection), Safety Request Box (/portal/safety-request-box), Order Tracking (/portal/order-tracking), MindChuk Clone (/portal/mindchuk-clone).",
+    "- Mission Critical Operations: Safety Calendar (/safety-calendar), Adams University (/academy), Certification Tracker (/portal/admin/academy/certificates), Vehicle Inspection (/portal/vehicle-inspection), Safety Request Box (/portal/safety-request-box), Order Tracking (/portal/order-tracking), MindChuk Clone (/portal/mindchuk-clone).",
     "- AI & Solution Harness: Solutions (/portal/solutions), Solution App Workspaces (/portal/modules), Module Alerts (/portal/module-notifications), AdamsBrain / GBrain (/portal/adams-brain), AI Workforce (/portal/ai-workforce).",
   ];
   return [

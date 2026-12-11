@@ -65,7 +65,7 @@ export default function AcademyTrackingPage() {
     <div className="space-y-6">
       <div>
         <h1 className="text-3xl font-bold tracking-tight">Academy Tracking & Metrics</h1>
-        <p className="text-muted-foreground">Monitor learner engagement, completion, and certificate outcomes across Adams Academy.</p>
+        <p className="text-muted-foreground">Monitor learner engagement, completion, and certificate outcomes across Adams University.</p>
       </div>
       <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
         <MetricCard label="Active enrollments" value={enrollments.length} icon={Users} />

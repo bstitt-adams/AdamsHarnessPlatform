@@ -83,7 +83,7 @@ export const SIDEBAR_FEATURES = {
 
   // Mission Critical
   safetyCalendar: { label: "Safety Calendar", section: "missionCritical", href: "/safety-calendar" },
-  adamsLearningAcademy: { label: "Adams Learning Academy", section: "missionCritical", href: "/academy" },
+  adamsLearningAcademy: { label: "Adams University", section: "missionCritical", href: "/academy" },
   certificationTracker: { label: "Certification Tracker", section: "missionCritical", href: "/portal/admin/academy/certificates" },
   vehicleInspection: { label: "Vehicle Inspection", section: "missionCritical", href: "/portal/vehicle-inspection" },
   safetyRequestBox: { label: "Safety Request Box", section: "missionCritical", href: "/portal/safety-request-box" },

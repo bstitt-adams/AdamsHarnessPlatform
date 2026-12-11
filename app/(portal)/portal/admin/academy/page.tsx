@@ -54,7 +54,7 @@ import { Timestamp } from "firebase/firestore";
 const MOCK_COURSES: CourseDoc[] = [
   {
     id: "mock-1",
-    title: "Adams Academy Fundamentals",
+    title: "Adams University Fundamentals",
     slug: "adams-academy-fundamentals",
     description: "Learn the core practices of Adams Electric project delivery",
     shortDescription: "Foundational training for electrical construction projects",

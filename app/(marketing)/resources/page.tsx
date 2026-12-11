@@ -23,7 +23,7 @@ const resources = [
   {
     id: "academy",
     icon: Video,
-    title: "Adams Academy",
+    title: "Adams University",
     description: "On-demand training covering safety, BIM coordination, prefabrication, and field leadership development.",
     link: "/academy",
     cta: "Explore Courses",

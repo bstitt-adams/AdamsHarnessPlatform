@@ -117,7 +117,7 @@ const systemDocumentation: FeatureDoc[] = [
     category: "My Mission Critical",
     icon: GraduationCap,
     description:
-      "Personal training dashboard to upload training/certification artifacts in Base64 format with required expiration dates, track enrolled Adams Learning Academy courses, and automatically sync training dates to the Adams Master Calendar.",
+      "Personal training dashboard to upload training/certification artifacts in Base64 format with required expiration dates, track enrolled Adams University courses, and automatically sync training dates to the Adams Master Calendar.",
     features: [
       "Upload Training / Certification modal storing PDF, PNG, JPG, and WEBP artifacts in Base64 format in Firestore",
       "Captures Training Title, Category (OSHA, NFPA 70E, Lift, First Aid, BIM, License), Issuing Organization, Credential ID, Training Hours, Completion Date, and Required Expiration Date",
@@ -315,7 +315,7 @@ const systemDocumentation: FeatureDoc[] = [
   },
   {
     id: "adams-learning-academy",
-    title: "Adams Learning Academy",
+    title: "Adams University",
     category: "Mission Critical",
     icon: GraduationCap,
     description:
@@ -326,7 +326,7 @@ const systemDocumentation: FeatureDoc[] = [
       "Automatic progress tracking and certificate issuance",
     ],
     steps: [
-      "1. Open 'Mission Critical → Adams Learning Academy' (/academy).",
+      "1. Open 'Mission Critical → Adams University' (/academy).",
       "2. Browse featured courses or filter by category.",
       "3. Click a course to enroll and complete its modules.",
     ],
@@ -433,7 +433,7 @@ const systemDocumentation: FeatureDoc[] = [
     description:
       "Executive operational dashboard displaying live metrics across all Adams Electric components, with Admin-only Bug Tracker and Platform Development views.",
     features: [
-      "Live KPI cards for Command Control Pipeline, Active Projects, Interview Ideas to Solutions, Solution App Workspaces, AdamsBrain (GBrain), Adams Learning Academy, Safety Calendar Sites, Assigned Assets, Orders & Field Ideas, and Active Team Members",
+      "Live KPI cards for Command Control Pipeline, Active Projects, Interview Ideas to Solutions, Solution App Workspaces, AdamsBrain (GBrain), Adams University, Safety Calendar Sites, Assigned Assets, Orders & Field Ideas, and Active Team Members",
       "Admin/SuperAdmin-only Bug Tracker KPI card, Quick Bug Report form, and Platform Development hours card",
     ],
     steps: [
@@ -731,11 +731,11 @@ const systemDocumentation: FeatureDoc[] = [
   },
   {
     id: "academy-admin",
-    title: "Academy Admin",
+    title: "University Admin",
     category: "Admin",
     icon: GraduationCap,
     description:
-      "Create and manage Adams Learning Academy courses, modules, lessons, learner tracking, and certificates.",
+      "Create and manage Adams University courses, modules, lessons, learner tracking, and certificates.",
     features: [
       "Create courses, modules, and lessons",
       "Track employee enrollment progress and issue certificates",

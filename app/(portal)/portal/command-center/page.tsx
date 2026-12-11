@@ -595,11 +595,11 @@ export default function CommandCenterPage() {
           </Card>
         </Link>
 
-        {/* 6. Adams Learning Academy */}
+        {/* 6. Adams University */}
         <Link href="/academy">
           <Card className="h-full hover:border-primary/60 transition-colors">
             <CardHeader className="flex flex-row items-center justify-between pb-2">
-              <CardTitle className="text-sm font-medium">Adams Learning Academy</CardTitle>
+              <CardTitle className="text-sm font-medium">Adams University</CardTitle>
               <GraduationCap className="h-4 w-4 text-primary" />
             </CardHeader>
             <CardContent>

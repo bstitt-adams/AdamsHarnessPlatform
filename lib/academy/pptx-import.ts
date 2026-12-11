@@ -172,7 +172,7 @@ export async function generateCourseFromSlides(slides: ParsedSlide[], options: I
 
   const { data } = await requestHermesStructured({
     systemPrompt:
-      `You convert PowerPoint decks into Adams Academy training courses. ` +
+      `You convert PowerPoint decks into Adams University training courses. ` +
       `Group the slides below into 2-6 themed modules. For every module produce 1-4 text lessons ` +
       `(markdown body of 120-300 words that expands the slide content into teachable material — use short paragraphs and dashes, no code fences) ` +
       `plus one quiz (${perModule} multiple-choice questions, 4 options each, correctIndex 0-based, short explanation). ` +

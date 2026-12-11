@@ -21,7 +21,7 @@ const footerLinks = {
   ],
   resources: [
     { title: "Insights", href: "/insights" },
-    { title: "Academy", href: "/academy" },
+    { title: "Adams University", href: "/academy" },
     { title: "Resources", href: "/resources" },
     { title: "Events", href: "/events" },
     { title: "FAQ", href: "/faq" },

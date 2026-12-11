@@ -1,6 +1,6 @@
 /**
  * Firebase Academy API Service
- * Client-side Firestore operations for Adams Electric Academy
+ * Client-side Firestore operations for Adams University
  */
 
 import {

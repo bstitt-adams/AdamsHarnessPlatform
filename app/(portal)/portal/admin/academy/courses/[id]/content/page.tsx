@@ -945,7 +945,7 @@ export default function CourseContentBuilderPage() {
                   id="lesson-title"
                   value={lessonTitle}
                   onChange={(e) => setLessonTitle(e.target.value)}
-                  placeholder="e.g., Understanding the Adams Academy Model"
+                  placeholder="e.g., Understanding the Adams University Model"
                 />
               </div>
               <div className="space-y-2">

@@ -838,7 +838,7 @@ export default function MyTrainingAndCertsPage() {
           <Button variant="outline" asChild>
             <Link href="/academy">
               <BookOpen className="mr-2 h-4 w-4" />
-              Browse Adams Learning Academy
+              Browse Adams University
             </Link>
           </Button>
         </div>
@@ -1042,7 +1042,7 @@ export default function MyTrainingAndCertsPage() {
         <CardHeader>
           <CardTitle>My Course Enrollments ({enrollments.length})</CardTitle>
           <CardDescription>
-            Courses {viewedName} is enrolled in across Adams Learning Academy.
+            Courses {viewedName} is enrolled in across Adams University.
           </CardDescription>
         </CardHeader>
         <CardContent>
@@ -1112,21 +1112,21 @@ export default function MyTrainingAndCertsPage() {
         </CardContent>
       </Card>
 
-      {/* Academy Issued Certificates */}
+      {/* University Issued Certificates */}
       <Card>
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
             <FileText className="h-5 w-5 text-primary" />
-            Academy Issued Certifications ({certificates.length})
+            University Issued Certifications ({certificates.length})
           </CardTitle>
           <CardDescription>
-            Verified completion certificates issued by Adams Learning Academy to {viewedName}.
+            Verified completion certificates issued by Adams University to {viewedName}.
           </CardDescription>
         </CardHeader>
         <CardContent>
           {certificates.length === 0 ? (
             <p className="py-6 text-center text-sm text-muted-foreground">
-              No Academy certificates issued to {viewedName} yet.
+              No University certificates issued to {viewedName} yet.
             </p>
           ) : (
             <Table>

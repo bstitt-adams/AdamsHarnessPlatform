@@ -234,7 +234,7 @@ export default function NewCoursePage() {
                     id="title"
                     value={title}
                     onChange={(e) => setTitle(e.target.value)}
-                    placeholder="e.g., The Adams Academy Framework Masterclass"
+                    placeholder="e.g., The Adams University Framework Masterclass"
                   />
                 </div>
 

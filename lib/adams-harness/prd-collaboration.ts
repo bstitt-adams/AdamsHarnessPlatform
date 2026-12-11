@@ -10,7 +10,7 @@ const PLATFORM_SERVICES = [
   "Team Members (canonical workforce identity, teamMemberId)",
   "Departments & Business Units",
   "Asset Manager (userAssets, Jamf/NinjaOne sync)",
-  "Adams Academy LMS & Certification Tracker",
+  "Adams University LMS & Certification Tracker",
   "Hardhat QR identity",
   "Safety Request Box & Vehicle Inspection",
   "Notifications (email, Microsoft Teams, Telegram via Hermes)",

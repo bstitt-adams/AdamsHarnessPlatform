@@ -329,7 +329,7 @@ export default function EventsPage() {
               asChild
             >
               <Link href="/academy">
-                Visit the Academy
+                Visit Adams University
               </Link>
             </Button>
           </div>

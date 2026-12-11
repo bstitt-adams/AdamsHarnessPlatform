@@ -20,7 +20,7 @@ const footerLinks = {
     { title: "Contact", href: "/contact" },
   ],
   resources: [
-    { title: "Academy", href: "/academy" },
+    { title: "Adams University", href: "/academy" },
     { title: "Adams Platform", href: "/adams-platform" },
     { title: "Schedule a Call", href: "/schedule-a-call" },
     { title: "FAQ", href: "/faq" },

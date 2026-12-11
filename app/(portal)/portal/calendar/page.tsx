@@ -321,7 +321,7 @@ export default function CalendarPage() {
               type: "training",
               color: "#0ea5e9",
               attendees: data.instructorName ? [String(data.instructorName)] : [],
-              location: data.meetingUrl || "Adams Learning Academy",
+              location: data.meetingUrl || "Adams University",
             });
           }
         });

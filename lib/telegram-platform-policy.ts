@@ -42,7 +42,7 @@ export const platformModules: Record<string, PlatformModule> = {
   "team-members": { label: "Team Members", path: "/portal/admin/team-members", collection: "teamMembers", fields: ["firstName", "lastName", "title", "status", "workforceDepartmentName", "businessUnitNames"] },
   documents: { label: "Documents", path: "/portal/documents", collection: "platformDocuments", fields: ["title", "name", "description", "category", "status"] },
   images: { label: "Image Manager", path: "/portal/admin/images", collection: "images", fields: ["name", "title", "alt", "category", "tags"] },
-  academy: { label: "Academy / Adams Learning Academy", path: "/academy", collection: "lms_courses", fields: ["title", "description", "status", "instructorName", "difficultyLevel", "isFree", "priceInCents"] },
+  academy: { label: "Adams University", path: "/academy", collection: "lms_courses", fields: ["title", "description", "status", "instructorName", "difficultyLevel", "isFree", "priceInCents"] },
   "academy-admin": { label: "Academy Admin", path: "/portal/admin/academy", collection: "lms_enrollments", fields: ["courseId", "userId", "teamMemberId", "enrolledAt", "progressPercentage", "completedAt"] },
   navigation: { label: "Navigation Manager", path: "/portal/admin/navigation", collection: "navigation_header", fields: ["label", "title", "href", "order", "isVisible"] },
   backups: { label: "Backup & Restore", path: "/portal/admin/backups", collection: "backupMetadata", fields: ["name", "status", "createdAt", "size", "type"] },

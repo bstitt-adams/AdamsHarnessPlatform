@@ -105,7 +105,7 @@ const SAFETY_INITIATIVES = [
     status: "Live",
     image:
       "https://images.pexels.com/photos/8961065/pexels-photo-8961065.jpeg?auto=compress&cs=tinysrgb&w=400",
-    body: "Upload Base64 training artifacts, track required expiration dates, and complete Adams Learning Academy courses.",
+    body: "Upload Base64 training artifacts, track required expiration dates, and complete Adams University courses.",
   },
 ];
 

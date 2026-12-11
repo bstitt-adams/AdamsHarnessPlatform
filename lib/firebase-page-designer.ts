@@ -298,10 +298,10 @@ export const PUBLIC_PAGES: PublicPage[] = [
   {
     id: "academy",
     path: "/academy",
-    name: "Academy",
+    name: "Adams University",
     description: "Learning platform with courses, workshops, and assessments",
     sections: [
-      { id: "hero", name: "Academy Hero", type: "hero", order: 1, isEditable: true },
+      { id: "hero", name: "University Hero", type: "hero", order: 1, isEditable: true },
       { id: "featured-courses", name: "Featured Courses", type: "cards", order: 2, isEditable: true },
       { id: "categories", name: "Course Categories", type: "features", order: 3, isEditable: true },
       { id: "workshops", name: "Upcoming Workshops", type: "cards", order: 4, isEditable: true },
@@ -314,7 +314,7 @@ export const PUBLIC_PAGES: PublicPage[] = [
   {
     id: "academy-courses",
     path: "/academy/courses",
-    name: "Academy Courses",
+    name: "University Courses",
     description: "Browse all available courses",
     sections: [
       { id: "hero", name: "Courses Hero", type: "hero", order: 1, isEditable: true },
@@ -326,7 +326,7 @@ export const PUBLIC_PAGES: PublicPage[] = [
   {
     id: "academy-workshops",
     path: "/academy/workshops",
-    name: "Academy Workshops",
+    name: "University Workshops",
     description: "Live and recorded workshop sessions",
     sections: [
       { id: "hero", name: "Workshops Hero", type: "hero", order: 1, isEditable: true },
@@ -398,7 +398,7 @@ export const PUBLIC_PAGES: PublicPage[] = [
       { id: "search", name: "Search Questions", type: "content", order: 2, isEditable: true },
       { id: "general", name: "General Questions", type: "faq", order: 3, isEditable: true },
       { id: "services", name: "Services Questions", type: "faq", order: 4, isEditable: true },
-      { id: "academy", name: "Academy Questions", type: "faq", order: 5, isEditable: true },
+      { id: "academy", name: "University Questions", type: "faq", order: 5, isEditable: true },
       { id: "cta", name: "Still Have Questions?", type: "cta", order: 6, isEditable: true },
     ],
   },

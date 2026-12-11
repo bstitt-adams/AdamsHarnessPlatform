@@ -195,7 +195,7 @@ const missionCriticalItems: { title: string; href: string; icon: React.ElementTy
     featureKey: "safetyCalendar",
   },
   {
-    title: "Adams Learning Academy",
+    title: "Adams University",
     href: "/academy",
     icon: GraduationCap,
     featureKey: "adamsLearningAcademy",
@@ -387,13 +387,13 @@ const adamsBusinessItems: { title: string; href: string; icon: React.ElementType
     featureKey: "imageManager",
   },
   {
-    title: "Academy",
+    title: "Adams University",
     href: "/academy",
     icon: GraduationCap,
     featureKey: "academy",
   },
   {
-    title: "Academy Admin",
+    title: "University Admin",
     href: "/portal/admin/academy",
     icon: GraduationCap,
     featureKey: "academyAdmin",
