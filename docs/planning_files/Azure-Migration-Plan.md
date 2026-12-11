@@ -1,5 +1,18 @@
 # Adams Platform: Firebase → Azure Migration Plan
 
+> **STATUS (Dec 2025): EXECUTED — with PostgreSQL instead of Cosmos DB.**
+> Production runs on **Azure Database for PostgreSQL Flexible Server** used as a
+> JSONB document store (`documents(collection, id, data jsonb)` + GIN index).
+> The façade strategy below was implemented as `lib/db/` shims +
+> `app/api/data/[...path]` gateway enforcing `lib/db/access-rules.ts` (a
+> server-side port of `firestore.rules`). ~170 call sites were import-rewritten;
+> `DATA_BACKEND`/`NEXT_PUBLIC_DATA_BACKEND` select Postgres vs Firestore, and
+> `adams-web:postgres5` is live with `DATA_BACKEND=postgres`. Entra SSO is live
+> ("Sign in with Microsoft", MSAL PKCE, `entraOid` backfill to `teamMembers`).
+> Remaining from the original plan: file uploads → Azure Blob (Phase 5) and
+> Firebase teardown after soak (Phase 6). See `README.md` → "Data Layer" for
+> the shipped architecture; this document is kept for the decision history.
+
 **Purpose:** Replace Firebase (Firestore + Firebase Auth + Storage) with Azure-native equivalents so the platform runs entirely inside the Adams Microsoft estate — the "Adams Azure Migration & Ownership" project.
 
 **Current footprint (measured from the codebase):**

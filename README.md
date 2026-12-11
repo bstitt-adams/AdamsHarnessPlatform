@@ -2,9 +2,9 @@
 
 **Adams Electric — Build Trust Through Performance**
 
-A modern **Next.js 16** internal business and AI operations platform built for **Adams Electric** (`https://adams-electric.com`), unifying process discovery interviews, versioned solution specifications, standardized Solution App Workspaces, **AdamsBrain / GBrain** knowledge repositories, **Hermes Agent** integration, **Adams Learning Academy (LMS)**, and **Mission Critical Safety** operations.
+A modern **Next.js 16** internal business and AI operations platform built for **Adams Electric** (`https://adams-electric.com`), unifying process discovery interviews, versioned solution specifications, standardized Solution App Workspaces, **AdamsBrain / GBrain** knowledge repositories, **Hermes Agent** integration, **Adams University (LMS)**, and **Mission Critical Safety** operations.
 
-- **Production URL:** `https://adams-platform.vercel.app`
+- **Production URL:** `https://adams-platform.delightfulground-f63f4c08.eastus2.azurecontainerapps.io` (Azure Container Apps)
 - **GitHub Repository:** `https://github.com/bstitt-adams/AdamsHarnessPlatform`
 
 ---
@@ -46,7 +46,7 @@ Located at the top of the left portal navigation, automatically filtered to the 
 
 ### 5. Mission Critical Operations
 - **Multi-Site Bilingual Safety Calendar (`/safety-calendar` & `/calendar-admin`)**: English/Spanish jobsite safety office TV display calendars (Conover NC, Charlotte NC, Southern Virginia, Charleston SC, Greenville SC) with PIN protection.
-- **Adams Learning Academy (`/academy` & `/portal/admin/academy`)**: Electrical construction training catalog, course management, learner tracking, and branded completion certificates.
+- **Adams University (`/academy` & `/portal/admin/academy`)**: Electrical construction training catalog, course management, workshops with registration + calendar invites, learner tracking, and branded completion certificates.
 - **Certification Tracker (`/portal/admin/academy/certificates`)**
 - **Vehicle Inspection (`/portal/vehicle-inspection`)**
 - **Safety Request Box (`/portal/safety-request-box`)**
@@ -57,8 +57,8 @@ Located at the top of the left portal navigation, automatically filtered to the 
 - **Live User & Role Masquerading**: Admins and SuperAdmins can preview the entire platform as any active Adams Electric Team Member or role (`SuperAdmin`, `Admin`, `Team Member`, `Affiliate`, `Consultant`) from the top header, sidebar footer, or **Settings → Feature Visibility** without signing out.
 - **Role-Based Feature Visibility (`/portal/settings?tab=visibility`)**: Toggle any sidebar section or admin menu item on or off per role.
 - **Left Navigation Quick Search**: Real-time filter input at the top of the left sidebar that searches across all navigation items and auto-expands matching sections.
-- **Team Members & Firebase Auth Sync (`/portal/admin/team-members`)**: One-click synchronization between Firebase Authentication accounts and Firestore `teamMembers` records, plus direct creation of new Firebase Auth users + Team Member profiles.
-- **Platform Development Tracker (`/portal/admin/platform-development`)**: SuperAdmin module for logging platform engineering tasks, hours, connected systems, and AI capabilities, with on-demand and automated Friday 6:00 PM Base64 PDF executive reports stored in Firestore.
+- **Team Members & Auth Sync (`/portal/admin/team-members`)**: One-click synchronization between auth accounts (Microsoft Entra SSO + Firebase Authentication) and `teamMembers` records — Entra sign-ins auto-link to the member record via `entraOid` backfill on first login — plus direct creation of new users + Team Member profiles.
+- **Platform Development Tracker (`/portal/admin/platform-development`)**: SuperAdmin module for logging platform engineering tasks, hours, connected systems, and AI capabilities, with on-demand and automated Friday 6:00 PM Base64 PDF executive reports stored in Postgres.
 - **Asset Manager (`/portal/admin/asset-manager`)**: Local equipment inventory and assignment lifecycle with OAuth-backed Jamf Pro and NinjaOne synchronization, provider CRUD capability tests, remote asset links, bidirectional sync, and actionable target-platform remediation errors.
 - **Unified Integrations Hub (`/portal/settings?tab=integrations`)**:
   - **LLM Configuration**
@@ -73,11 +73,57 @@ Located at the top of the left portal navigation, automatically filtered to the 
 
 - **Framework:** Next.js 16 (App Router, Turbopack)
 - **Language:** TypeScript (Strict Mode)
-- **Database & Storage:** Firebase Firestore, Firebase Admin SDK, Firebase Storage
-- **Authentication:** Firebase Authentication + Server-side Team Member Role Sync
+- **Database:** **Azure Database for PostgreSQL Flexible Server** used as a document store — a single `documents(collection, id, data jsonb)` table behind a drop-in Firestore-API compatibility layer (`lib/db/`). Firebase Firestore retained as a runtime-selectable fallback (`DATA_BACKEND`).
+- **Authentication:** **Microsoft Entra ID SSO** (MSAL public-client PKCE, linked to `teamMembers` via `entraOid`) + Firebase Authentication — server accepts either token type.
+- **Storage:** Firebase Storage (Azure Blob migration planned — Phase 5)
 - **AI & Agent Runtime:** Hermes Agent (`/v1/chat/completions` & `/v1/runs`), GBrain Knowledge Engine, OpenAI / Anthropic compatible providers
 - **UI & Charts:** Tailwind CSS v4, Radix UI / shadcn/ui, Recharts, Lucide Icons
 - **PDF Generation:** `jsPDF`
+
+---
+
+## Data Layer — Postgres as a Document Store
+
+The platform migrated from Firestore to **Azure PostgreSQL** without changing application code. Instead of normalizing ~90 collections into relational tables, Postgres is used as a **NoSQL document store**: a single table `documents(collection text, id text, data jsonb)` (+ GIN index on `data`). The Firestore-shaped API the codebase already calls is preserved by a compatibility layer in `lib/db/`:
+
+| Piece | Role |
+|---|---|
+| `lib/db/types.ts` | `PgTimestamp`, `serverTimestamp`/`increment`/`arrayUnion`/`arrayRemove`/`deleteField` sentinels |
+| `lib/db/serialize.ts` | Wire format — timestamps as `{"__ts": ms}` (keeps jsonb ordering correct), sentinels as `{"__op": ...}` |
+| `lib/db/server.ts` | `pgStore` — wheres → JSONB operators, `FOR UPDATE` transactions, deepMerge, `Filter.or` groups |
+| `lib/db/client-shim.ts` | Drop-in `firebase/firestore` replacement for browser code → routes through `/api/data/*` |
+| `lib/db/admin-shim.ts` | Drop-in `adminDb` replacement for server code → `pgStore` directly |
+| `lib/db/access-rules.ts` | Server-side port of `firestore.rules` (default-deny, incl. subcollection patterns) |
+| `app/api/data/[...path]/route.ts` | Universal document gateway — enforces access rules on every client read/write |
+
+All ~170 call-site files import from the shims instead of `firebase/firestore` / `firebase-admin`; `lib/firebase.ts` and `lib/firebase-admin.ts` route `db`/`adminDb` to Postgres or Firestore by env:
+
+- `DATA_BACKEND=postgres|firestore` — server-side selector (Container App env)
+- `NEXT_PUBLIC_DATA_BACKEND` — client-side selector (baked into the bundle at build)
+- Per-browser override: `localStorage.adams_data_backend = "postgres" | "firestore"`
+
+Realtime `onSnapshot` degrades to 8-second polling on Postgres. Client-side `runTransaction` is not supported — transactions must live in API routes (Postgres `FOR UPDATE`).
+
+**Firestore data migration:** `scripts/migrate-firestore-to-pg.mjs` recursively copies every collection/subcollection with idempotent upserts — safe to re-run to catch deltas:
+
+```bash
+node scripts/migrate-firestore-to-pg.mjs --dry-run   # preview
+node scripts/migrate-firestore-to-pg.mjs             # migrate
+node scripts/migrate-firestore-to-pg.mjs --verify    # reconcile counts
+```
+
+Schema: `database/schema-documents.sql` (applied to `adams-platform-pg.postgres.database.azure.com`, PG 16, eastus2).
+
+---
+
+## Authentication — Entra SSO + Firebase
+
+Two identity providers are accepted simultaneously; the server resolves either token type to a `teamMembers` record:
+
+- **"Sign in with Microsoft"** (`/sign-in`) — `@azure/msal-browser` public-client SPA flow (PKCE, no client secret) against the `Adams Platform` app registration (`c8e51837-…`, tenant `9cce6218-…`). The app reg already defines all 7 platform app roles. On first Entra sign-in, `/api/auth/sync-team-member` links the Entra `oid` to the member record (`entraOid` backfill) — subsequent logins resolve directly.
+- **Firebase email/password** — retained for accounts not yet on Entra; `verifyIdToken` as before.
+
+Client data requests carry whichever token is present (Firebase first, Entra fallback — `lib/db/client-shim.ts`); `lib/auth/server-auth.ts` (`requireUser`) resolves the actor's uid/email/role/teamMemberId/departmentIds used by the access-rules gateway.
 
 ---
 
@@ -107,6 +153,21 @@ FIREBASE_PROJECT_ID=adamselectharnessplatform
 FIREBASE_CLIENT_EMAIL=firebase-adminsdk-...@adamselectharnessplatform.iam.gserviceaccount.com
 FIREBASE_PRIVATE_KEY="-----BEGIN PRIVATE KEY-----\n...\n-----END PRIVATE KEY-----\n"
 
+# PostgreSQL document store (primary backend)
+DATABASE_URL=postgres://<user>:<pass>@adams-platform-pg.postgres.database.azure.com/postgres?sslmode=require
+DATA_BACKEND=postgres            # server-side selector; omit/=firestore to run on Firestore
+NEXT_PUBLIC_DATA_BACKEND=postgres # client-side selector (baked into the bundle)
+
+# Microsoft Entra SSO (MSAL public client — app reg c8e51837-…, tenant 9cce6218-…)
+NEXT_PUBLIC_ENTRA_TENANT_ID=9cce6218-67d2-4063-9865-ff908a09f964
+NEXT_PUBLIC_ENTRA_CLIENT_ID=c8e51837-7dc0-48cb-bc09-71747169359f
+
+# Transactional email via Microsoft Graph (workshop confirmations, etc.)
+GRAPH_CLIENT_ID=...
+GRAPH_CLIENT_SECRET=...
+GRAPH_TENANT_ID=140fce1c-...
+PLATFORM_SENDER_EMAIL=jeffreyallen@adams-electric.com
+
 # Hermes Agent (Local or Remote)
 HERMES_API_URL=http://127.0.0.1:8642
 HERMES_API_KEY=your-hermes-api-server-key
@@ -126,15 +187,22 @@ NINJAONE_CLIENT_ID=your-ninjaone-client-id
 NINJAONE_CLIENT_SECRET=your-ninjaone-client-secret
 ```
 
-### 3. Seed Initial Data & Deploy Firestore Rules
+### 3. Apply the Postgres Schema & Migrate Data
 
 ```bash
-# Seed core departments, team members, safety calendars, and academy data
-npm run seed:firebase:all
+# Create the documents table + GIN index (once per database)
+psql "$DATABASE_URL" -f database/schema-documents.sql
 
-# Deploy Firestore security rules
-npx firebase-tools deploy --only firestore:rules --project adamselectharnessplatform
+# Copy Firestore → Postgres (idempotent; re-run any time to catch deltas)
+node scripts/migrate-firestore-to-pg.mjs
+node scripts/migrate-firestore-to-pg.mjs --verify
+
+# Optional: seed core departments, team members, safety calendars, and academy data
+npm run seed:firebase:all
 ```
+
+Access control is code, not a deploy artifact — `lib/db/access-rules.ts` is the
+server-side port of `firestore.rules`, enforced by the `/api/data/*` gateway.
 
 ### 4. Start Development Server
 
@@ -209,7 +277,7 @@ az containerapp create \
 Paste that FQDN as the **Remote URL** in Settings → Hermes, choose **Remote
 Hermes (Azure)**, click **Test Hermes**, then Save.
 
-> **Production note:** the Vercel deployment cannot reach `localhost` on your
+> **Production note:** the Azure Container Apps deployment cannot reach `localhost` on your
 > dev machine — production must use Remote (Azure) or Environment mode.
 
 ---
@@ -222,31 +290,41 @@ is built in the cloud with ACR Tasks — no local Docker required — from the
 repo `Dockerfile` (Next.js `standalone` output, enabled by `NEXT_OUTPUT=standalone`).
 
 ```bash
-TAG=$(date +%Y%m%d-%H%M)
-# NEXT_PUBLIC_* values are inlined into the client bundle, so pass them as build args.
-az acr build -r adamsplatformacr -t adams-web:$TAG \
-  --build-arg NEXT_PUBLIC_FIREBASE_API_KEY=... \
-  --build-arg NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN=... \
-  --build-arg NEXT_PUBLIC_FIREBASE_PROJECT_ID=... \
-  --build-arg NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET=... \
-  --build-arg NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID=... \
-  --build-arg NEXT_PUBLIC_FIREBASE_APP_ID=... \
-  --build-arg NEXT_PUBLIC_FIREBASE_MEASUREMENT_ID=... \
-  --build-arg NEXT_PUBLIC_APP_URL=https://<app-fqdn> \
-  --no-logs .
-az acr task list-runs -r adamsplatformacr --top 1 -o table   # wait for Succeeded
+# ACR lives in the "Adam's Electric" subscription; the Container App in "Azure subscription"
+az account set -s e851fe88-1b07-4fb7-925b-1fc3a1925aac        # Adam's Electric
 
+TAG=$(date +%Y%m%d-%H%M)
+# All NEXT_PUBLIC_* values (Firebase web config, Entra, DATA_BACKEND) are baked
+# into the Dockerfile ENV — no build-args needed. NEXT_PUBLIC_APP_URL is the
+# only remaining build-arg and can be omitted.
+az acr build -r adamselectricacr -t adams-web:$TAG \
+  https://github.com/bstitt-adams/AdamsHarnessPlatform.git#main
+az acr task list-runs -r adamselectricacr --top 1 -o table   # wait for Succeeded
+
+az account set -s 293286c8-db91-4f2b-9667-2bd8fdfc062a        # Azure subscription
 az containerapp update -n adams-platform -g rg-adams-platform \
-  --container-name web --image adamsplatformacr.azurecr.io/adams-web:$TAG
+  --container-name web \
+  --image adamselectricacr.azurecr.io/adams-web:$TAG
 ```
 
-- Server secrets (Firebase Admin, Jamf, NinjaOne, Hermes, `CRON_SECRET`) are
-  Container App secrets injected at runtime — never baked into the image.
+- `--container-name web` is **required** — the app has two containers (`web` + `hermes`).
+- **Use a fresh tag every deploy.** `az containerapp update --image …:same-tag` is a
+  template no-op — no new revision, old image keeps running. If you must reuse a
+  tag, follow with `az containerapp revision restart -n adams-platform -g rg-adams-platform --revision <name>`.
+- Server secrets (Firebase Admin, Jamf, NinjaOne, Hermes, `CRON_SECRET`,
+  `DATABASE_URL` via the `database-url` secret) are Container App secrets injected
+  at runtime — never baked into the image.
+- `.dockerignore` excludes `.env*` — `.env.local` never reaches the build context;
+  that's why the Firebase/Entra `NEXT_PUBLIC_*` config is baked into the Dockerfile.
 - On Windows, log streaming from `az acr build` can crash with a `charmap`
   encoding error when Next.js prints `▲`; the cloud build keeps running. Use
   `--no-logs` and poll `az acr task list-runs`, or set `PYTHONIOENCODING=utf-8`.
 - The app runs in multiple-revision mode: the previous revision stays active at
   0% traffic for instant rollback via `az containerapp ingress traffic set`.
+- **Rollback to Firestore:** redeploy the `pg-dualrun` image (or set
+  `DATA_BACKEND=firestore` on the `web` container) — no rebuild needed since
+  both backends ship in the same image. Per-browser override:
+  `localStorage.adams_data_backend = "firestore"`.
 
 ---
 

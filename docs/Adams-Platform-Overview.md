@@ -126,9 +126,10 @@ Built on the `garrytan/gbrain` knowledge architecture:
 | **Document Library** | Centralized document storage |
 | **Bug Tracker** | Internal issue reporting feeding platform improvement |
 
-### 5. Adams Learning Academy
+### 5. Adams University
 
 - **Course catalog** — electrical construction training with module progression
+- **Workshops** — scheduled sessions with capacity-limited registration and email confirmations including calendar (.ics) invites
 - **Admin course management** — content, enrollment, and learner tracking
 - **Certification tracker** — completion certificates and expiry monitoring
 - Ties into each user's *My Training* wallet and the Master Calendar
@@ -145,7 +146,7 @@ Built on the `garrytan/gbrain` knowledge architecture:
 
 ### 7. Workforce & Onboarding
 
-- **Team Members directory** — 200+ employee records with avatars, titles, departments, contact info, and Firebase Auth account sync
+- **Team Members directory** — 200+ employee records with avatars, titles, departments, contact info, and auth account sync (Microsoft Entra SSO + Firebase)
 - **New-hire sync** (in development) — scheduled push from the 2026 New Hires Excel tracker into `teamMembers` records with an onboarding checklist (pre-hire → onboarding → post-hire), managed via the Cron Manager
 - **Availability & AI Workforce** — scheduling and agent-assistance surfaces
 - **Password management** — admins can trigger reset emails directly from member records
@@ -196,13 +197,14 @@ The big ideas above pay off in concrete, day-to-day outcomes:
 | **Affiliate / Consultant** | Scoped access to relevant modules (e.g., networking, proposals) |
 | **Client / Safety** | Targeted surfaces (safety requests, client-facing views) |
 
-Roles are enforced server-side by Firestore security rules — visibility toggles are convenience, not the security boundary.
+Roles are enforced server-side by the `/api/data` access-rules gateway (`lib/db/access-rules.ts`, ported from the former `firestore.rules`) — visibility toggles are convenience, not the security boundary.
 
 ---
 
 ## Where It's Going
 
-- **Azure-native hosting** — Cosmos DB (MongoDB API) already mirrors all 1,167 Firestore documents; a façade layer + `DATA_BACKEND` flag enable staged cutover. Microsoft Entra ID dual-token auth is live.
+- **Azure-native data — live.** The platform runs on **Azure PostgreSQL Flexible Server** as a JSONB document store (a drop-in Firestore-API compatibility layer kept app code unchanged; `DATA_BACKEND` can still fall back to Firestore). **Microsoft Entra SSO is live** — "Sign in with Microsoft" links employees to their `teamMembers` record automatically.
+- **File storage to Azure Blob** — uploads currently on Firebase Storage migrate next, then Firebase dependencies are removed entirely.
 - **New-hire onboarding sync** — scheduled Excel → `teamMembers` pipeline with a Cron Manager UI
 - **MCP integration** — a dedicated MCP server exposing platform tools to AI agents under the same authorization model
 - **Deeper Microsoft 365 integration** — Teams, SharePoint, and Graph-driven automations as Entra rollout completes
