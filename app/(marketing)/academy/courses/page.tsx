@@ -199,6 +199,7 @@ function mapCourseDocToDisplay(course: CourseDoc): DisplayCourse {
 
 export default function CoursesPage() {
   const [courses, setCourses] = useState<DisplayCourse[]>([]);
+  const [isFallback, setIsFallback] = useState(false);
   const [loading, setLoading] = useState(true);
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedCategory, setSelectedCategory] = useState("all");
@@ -214,13 +215,16 @@ export default function CoursesPage() {
       const firestoreCourses = await getCourses({ isPublished: true });
       if (firestoreCourses.length > 0) {
         setCourses(firestoreCourses.map(mapCourseDocToDisplay));
+        setIsFallback(false);
       } else {
         // Use fallback courses if no Firestore courses
         setCourses(fallbackCourses as DisplayCourse[]);
+        setIsFallback(true);
       }
     } catch (error) {
       console.error("Error loading courses:", error);
       setCourses(fallbackCourses as DisplayCourse[]);
+      setIsFallback(true);
     } finally {
       setLoading(false);
     }
@@ -337,11 +341,17 @@ export default function CoursesPage() {
                     {course.enrollmentCount}
                   </div>
                 </div>
-                <Button className="w-full bg-blue-500 hover:bg-blue-600 text-slate-900" asChild>
-                  <Link href={`/academy/courses/${course.slug}`}>
-                    View Course
-                  </Link>
-                </Button>
+                {isFallback ? (
+                  <Button className="w-full" variant="outline" disabled>
+                    Coming Soon
+                  </Button>
+                ) : (
+                  <Button className="w-full bg-blue-500 hover:bg-blue-600 text-slate-900" asChild>
+                    <Link href={`/academy/courses/${course.slug}`}>
+                      View Course
+                    </Link>
+                  </Button>
+                )}
               </CardContent>
             </Card>
           ))}

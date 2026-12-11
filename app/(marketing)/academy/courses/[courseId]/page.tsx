@@ -7,6 +7,7 @@ import { useUserProfile } from "@/contexts/user-profile-context";
 import { useCourseCart } from "@/contexts/course-cart-context";
 import { 
   getCourse, 
+  getCourseBySlug,
   getEnrollment,
   CourseDoc, 
   CourseModuleDoc, 
@@ -64,7 +65,7 @@ export default function CourseDetailPage() {
   const loadCourseData = async () => {
     setLoading(true);
     try {
-      const courseData = await getCourse(courseId);
+      const courseData = (await getCourse(courseId)) || (await getCourseBySlug(courseId));
       
       if (!courseData) {
         router.push("/academy/courses");
@@ -74,7 +75,7 @@ export default function CourseDetailPage() {
       setCourse(courseData);
 
       // Public syllabus (titles only) — lesson content is served only to enrolled students.
-      const outlineRes = await fetch(`/api/public/academy/courses/${encodeURIComponent(courseId)}/outline`);
+      const outlineRes = await fetch(`/api/public/academy/courses/${encodeURIComponent(courseData.id)}/outline`);
       const outline = outlineRes.ok ? ((await outlineRes.json()) as { modules: ModuleWithLessons[] }) : { modules: [] };
       const modulesWithLessons = outline.modules;
       setModules(modulesWithLessons);
