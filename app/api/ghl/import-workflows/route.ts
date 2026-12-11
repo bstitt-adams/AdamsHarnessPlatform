@@ -5,7 +5,7 @@
  */
 
 import { NextRequest, NextResponse } from "next/server";
-import { collection, addDoc, Timestamp } from "firebase/firestore";
+import { collection, addDoc, Timestamp } from "@/lib/db/client-shim";
 import { db } from "@/lib/firebase";
 import { COLLECTIONS, GHLImportedWorkflowDoc } from "@/lib/schema";
 import { GoHighLevelService } from "@/lib/gohighlevel-service";

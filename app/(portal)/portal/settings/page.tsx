@@ -61,7 +61,7 @@ import {
   Globe,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { doc, getDoc, setDoc, Timestamp } from "firebase/firestore";
+import { doc, getDoc, setDoc, Timestamp } from "@/lib/db/client-shim";
 import { auth, db } from "@/lib/firebase";
 import { COLLECTIONS, type PlatformSettingsDoc } from "@/lib/schema";
 import { logSettingsUpdated } from "@/lib/activity-logger";

@@ -25,7 +25,15 @@ if (hasValidConfig) {
 
 // Firebase services - only initialize if app exists
 export const auth: Auth | null = app ? getAuth(app) : null;
-export const db: Firestore | null = app ? getFirestore(app) : null;
+// When NEXT_PUBLIC_DATA_BACKEND=postgres, db is the Postgres sentinel —
+// all firestore calls route through lib/db/client-shim to /api/data.
+import { PG_DB } from "@/lib/db/client-shim";
+export const db: Firestore | null =
+  process.env.NEXT_PUBLIC_DATA_BACKEND === "postgres"
+    ? (PG_DB as unknown as Firestore)
+    : app
+      ? getFirestore(app)
+      : null;
 export const storage: FirebaseStorage | null = app ? getStorage(app) : null;
 
 // Clear Firestore cache - use this if you encounter internal assertion errors

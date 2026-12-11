@@ -12,11 +12,11 @@ import {
   increment,
   Timestamp,
   addDoc,
-} from "firebase/firestore";
+} from "@/lib/db/client-shim";
 import { COLLECTIONS, type EventDoc, type EventRegistration } from "@/lib/schema";
 import { LMS_COLLECTIONS, type CoursePurchaseDoc } from "@/lib/firebase-lms";
 import { adminDb } from "@/lib/firebase-admin";
-import { Timestamp as AdminTimestamp } from "firebase-admin/firestore";
+import { Timestamp as AdminTimestamp } from "@/lib/db/admin-shim";
 import { enrollUser } from "@/lib/academy/server";
 import Stripe from "stripe";
 

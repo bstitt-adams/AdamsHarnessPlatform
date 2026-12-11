@@ -23,7 +23,7 @@ import { formatPrice } from "@/lib/format-price";
 import { format } from "date-fns";
 import { toast } from "sonner";
 import { db } from "@/lib/firebase";
-import { collection, query, where, getDocs } from "firebase/firestore";
+import { collection, query, where, getDocs } from "@/lib/db/client-shim";
 import { COLLECTIONS, type EventDoc } from "@/lib/schema";
 import Link from "next/link";
 

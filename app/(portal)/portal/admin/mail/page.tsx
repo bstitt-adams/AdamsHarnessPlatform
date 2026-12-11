@@ -4,7 +4,7 @@ import { useEffect, useMemo, useState } from "react";
 import { useUserProfile } from "@/contexts/user-profile-context";
 import { db } from "@/lib/firebase";
 import { COLLECTIONS, type UserMicrosoftTokenDoc, type UserChatChannelDoc } from "@/lib/schema";
-import { collection, query, orderBy, onSnapshot, getDoc, doc, deleteDoc, Timestamp } from "firebase/firestore";
+import { collection, query, orderBy, onSnapshot, getDoc, doc, deleteDoc, Timestamp } from "@/lib/db/client-shim";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";

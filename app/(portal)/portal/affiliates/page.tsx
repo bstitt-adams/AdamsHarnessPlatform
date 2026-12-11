@@ -41,7 +41,7 @@ import {
   Settings,
 } from "lucide-react";
 import { db } from "@/lib/firebase";
-import { collection, getDocs, addDoc, query, orderBy, Timestamp } from "firebase/firestore";
+import { collection, getDocs, addDoc, query, orderBy, Timestamp } from "@/lib/db/client-shim";
 import { COLLECTIONS, type TeamMemberDoc } from "@/lib/schema";
 import { toast } from "sonner";
 import { useUserProfile } from "@/contexts/user-profile-context";

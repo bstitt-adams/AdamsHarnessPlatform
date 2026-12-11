@@ -1,5 +1,5 @@
 import { createHash } from "crypto";
-import type { Timestamp } from "firebase/firestore";
+import type { Timestamp } from "@/lib/db/client-shim";
 import { GENERATED_MODULES } from "@/modules/generated/registry";
 import { COLLECTIONS } from "@/lib/schema";
 import { getDb } from "@/lib/adams-harness/server-store";

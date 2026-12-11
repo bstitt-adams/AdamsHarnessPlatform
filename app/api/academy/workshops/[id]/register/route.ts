@@ -3,7 +3,7 @@ import { requireUser } from "@/lib/auth/server-auth";
 import { adminDb } from "@/lib/firebase-admin";
 import { academyErrorResponse } from "@/lib/academy/route-utils";
 import { HttpError } from "@/lib/adams-harness/server-store";
-import { Timestamp } from "firebase-admin/firestore";
+import { Timestamp } from "@/lib/db/admin-shim";
 import { generateICSContent } from "@/lib/calendar-integration";
 import { sendPlatformEmail } from "@/lib/microsoft-graph";
 

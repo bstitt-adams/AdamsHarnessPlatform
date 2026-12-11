@@ -55,8 +55,16 @@ function initializeFirebaseAdmin(): App | null {
 
 const adminApp = initializeFirebaseAdmin();
 
-// Export admin services
-export const adminDb: Firestore | null = adminApp ? getFirestore(adminApp) : null;
+// Export admin services — when DATA_BACKEND=postgres, adminDb is the
+// Postgres JSONB facade (same chain API, cast for type compatibility).
+import { pgAdminDb } from "@/lib/db/admin-shim";
+import { dataBackend } from "@/lib/db/backend";
+export const adminDb: Firestore | null =
+  dataBackend() === "postgres"
+    ? (pgAdminDb as unknown as Firestore)
+    : adminApp
+      ? getFirestore(adminApp)
+      : null;
 export const adminAuth: Auth | null = adminApp ? getAuth(adminApp) : null;
 export const adminStorage = adminApp ? getStorage(adminApp) : null;
 

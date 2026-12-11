@@ -5,7 +5,7 @@
  * Call this function whenever a significant action occurs on the site.
  */
 
-import { collection, addDoc, Timestamp } from "firebase/firestore";
+import { collection, addDoc, Timestamp } from "@/lib/db/client-shim";
 import { db } from "./firebase";
 import { COLLECTIONS } from "./schema";
 

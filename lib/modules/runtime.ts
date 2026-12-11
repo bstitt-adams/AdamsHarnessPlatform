@@ -1,5 +1,5 @@
 import { createHash } from "crypto";
-import type { Timestamp } from "firebase/firestore";
+import type { Timestamp } from "@/lib/db/client-shim";
 import { getGeneratedModule } from "@/modules/generated/registry";
 import { listAllAvailableModules, getModuleAppSettings } from "@/lib/modules/dynamic-catalog";
 import { COLLECTIONS, type TeamMemberDoc } from "@/lib/schema";

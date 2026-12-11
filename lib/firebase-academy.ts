@@ -18,7 +18,7 @@ import {
   Timestamp,
   DocumentData,
   QueryConstraint,
-} from "firebase/firestore";
+} from "@/lib/db/client-shim";
 import { db } from "./firebase";
 
 // ============================================================================

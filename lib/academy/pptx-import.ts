@@ -9,7 +9,7 @@
  */
 
 import { z } from "zod";
-import { FieldValue, Timestamp } from "firebase-admin/firestore";
+import { FieldValue, Timestamp } from "@/lib/db/admin-shim";
 import { adminDb } from "@/lib/firebase-admin";
 import { requestHermesStructured } from "@/lib/hermes/client";
 import { HttpError } from "@/lib/adams-harness/server-store";

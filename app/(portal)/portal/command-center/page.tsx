@@ -37,7 +37,7 @@ import {
   orderBy,
   limit,
   getDocs,
-} from "firebase/firestore";
+} from "@/lib/db/client-shim";
 import {
   COLLECTIONS,
   type OpportunityDoc,

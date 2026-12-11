@@ -9,7 +9,7 @@ import {
   doc,
   setDoc,
   Timestamp,
-} from "firebase/firestore";
+} from "@/lib/db/client-shim";
 import { auth, db } from "@/lib/firebase";
 import { COLLECTIONS } from "@/lib/schema";
 import { useUserProfile } from "@/contexts/user-profile-context";

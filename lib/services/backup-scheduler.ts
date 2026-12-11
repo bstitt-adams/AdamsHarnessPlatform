@@ -16,7 +16,7 @@ import {
   where,
   orderBy,
   Timestamp,
-} from "firebase/firestore";
+} from "@/lib/db/client-shim";
 import { COLLECTIONS, type BackupScheduleDoc } from "@/lib/schema";
 
 // ============================================================================

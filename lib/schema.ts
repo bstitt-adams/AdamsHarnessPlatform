@@ -11,7 +11,7 @@ import {
   CollectionReference,
   DocumentReference,
   Timestamp,
-} from "firebase/firestore";
+} from "@/lib/db/client-shim";
 import { db } from "./firebase";
 import type {
   User,

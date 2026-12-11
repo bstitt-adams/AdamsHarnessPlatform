@@ -1,9 +1,9 @@
 import { createHash } from "crypto";
-import { FieldValue } from "firebase-admin/firestore";
+import { FieldValue } from "@/lib/db/admin-shim";
 import { getDb, HttpError } from "@/lib/adams-harness/server-store";
 import { COLLECTIONS } from "@/lib/schema";
 import type { BrainSourceDoc } from "@/lib/adams-harness/types";
-import type { Timestamp } from "firebase/firestore";
+import type { Timestamp } from "@/lib/db/client-shim";
 
 const ts = (date: Date = new Date()): Timestamp =>
   date as unknown as Timestamp;

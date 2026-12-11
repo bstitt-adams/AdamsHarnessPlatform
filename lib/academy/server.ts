@@ -1,4 +1,4 @@
-import { FieldValue, Timestamp } from "firebase-admin/firestore";
+import { FieldValue, Timestamp } from "@/lib/db/admin-shim";
 import { adminDb } from "@/lib/firebase-admin";
 import { HttpError } from "@/lib/adams-harness/server-store";
 import { COLLECTIONS } from "@/lib/schema";

@@ -19,7 +19,7 @@ import {
   Timestamp,
   onSnapshot,
   writeBatch,
-} from "firebase/firestore";
+} from "@/lib/db/client-shim";
 
 // ============================================================================
 // TYPES & INTERFACES
@@ -695,4 +695,4 @@ export function subscribeToCart(
 }
 
 // Import increment from firebase/firestore
-import { increment } from "firebase/firestore";
+import { increment } from "@/lib/db/client-shim";

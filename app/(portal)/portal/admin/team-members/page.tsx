@@ -67,7 +67,7 @@ import {
   doc, 
   Timestamp,
   writeBatch,
-} from "firebase/firestore";
+} from "@/lib/db/client-shim";
 import { db, auth } from "@/lib/firebase";
 import { sendPasswordResetEmail } from "firebase/auth";
 import { COLLECTIONS, type TeamMemberDoc, type OneToOneQueueItemDoc } from "@/lib/schema";

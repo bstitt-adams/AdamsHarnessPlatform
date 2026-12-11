@@ -8,7 +8,7 @@
  */
 
 import { NextRequest, NextResponse } from "next/server";
-import { doc, getDoc, updateDoc, deleteDoc, Timestamp } from "firebase/firestore";
+import { doc, getDoc, updateDoc, deleteDoc, Timestamp } from "@/lib/db/client-shim";
 import { db } from "@/lib/firebase";
 import { COLLECTIONS, GHLIntegrationDoc } from "@/lib/schema";
 

@@ -1,4 +1,4 @@
-import type { Timestamp } from "firebase/firestore";
+import type { Timestamp } from "@/lib/db/client-shim";
 
 /**
  * Single source of truth for certification reminder cadence.

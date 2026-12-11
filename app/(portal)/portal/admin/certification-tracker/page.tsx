@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
-import { addDoc, collection, doc, getDocs, Timestamp, updateDoc } from "firebase/firestore";
+import { addDoc, collection, doc, getDocs, Timestamp, updateDoc } from "@/lib/db/client-shim";
 import { Award, BellRing, Bot, Download, FileWarning, Loader2, Search, ShieldCheck, Users } from "lucide-react";
 import { toast } from "sonner";
 import { auth, db } from "@/lib/firebase";

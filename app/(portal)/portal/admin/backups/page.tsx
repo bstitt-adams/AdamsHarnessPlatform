@@ -73,7 +73,7 @@ import {
 import { toast } from "sonner";
 import { format, formatDistanceToNow } from "date-fns";
 import { auth, db } from "@/lib/firebase";
-import { collection, onSnapshot, query, orderBy, limit } from "firebase/firestore";
+import { collection, onSnapshot, query, orderBy, limit } from "@/lib/db/client-shim";
 import { COLLECTIONS, type BackupMetadataDoc, type BackupScheduleDoc } from "@/lib/schema";
 import { formatBytes } from "@/lib/services/backup-service";
 import { describeCronExpression, TIMEZONE_OPTIONS } from "@/lib/services/backup-scheduler";
@@ -93,7 +93,7 @@ const AVAILABLE_COLLECTIONS = [
   { id: "teamMembers", label: "Team Members" },
   { id: "calendarEvents", label: "Calendar Events" },
   { id: "meetings", label: "Meetings" },
-  { id: "rocks", label: "Rocks" },
+  { id: "rocks", label: "Rocks" },
   { id: "affiliateBiographies", label: "Affiliate Biographies" },
   { id: "gainsProfiles", label: "GAINS Profiles" },
   { id: "referrals", label: "Referrals" },

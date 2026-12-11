@@ -18,7 +18,7 @@ import {
   orderBy,
   Timestamp,
   serverTimestamp,
-} from "firebase/firestore";
+} from "@/lib/db/client-shim";
 import { auth, db } from "./firebase";
 import { COLLECTIONS } from "./schema";
 

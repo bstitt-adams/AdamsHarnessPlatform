@@ -10,7 +10,7 @@
 
 import { NextRequest, NextResponse } from "next/server";
 import { MercuryService } from "@/lib/mercury-service";
-import { doc, getDoc } from "firebase/firestore";
+import { doc, getDoc } from "@/lib/db/client-shim";
 import { db } from "@/lib/firebase";
 import { COLLECTIONS } from "@/lib/schema";
 

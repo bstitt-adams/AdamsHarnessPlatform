@@ -1,4 +1,4 @@
-import { FieldValue } from "firebase-admin/firestore";
+import { FieldValue } from "@/lib/db/admin-shim";
 import { COLLECTIONS } from "@/lib/schema";
 import {
   ModuleBuildDoc,

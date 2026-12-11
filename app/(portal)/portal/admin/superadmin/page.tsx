@@ -44,7 +44,7 @@ import {
   Key,
 } from "lucide-react";
 import { db, auth } from "@/lib/firebase";
-import { doc, getDoc, setDoc, Timestamp, collection, query, where, getDocs, updateDoc } from "firebase/firestore";
+import { doc, getDoc, setDoc, Timestamp, collection, query, where, getDocs, updateDoc } from "@/lib/db/client-shim";
 import { COLLECTIONS } from "@/lib/schema";
 
 // SuperAdmin setup constants

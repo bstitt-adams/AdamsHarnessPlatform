@@ -7,7 +7,7 @@
 
 import { NextRequest, NextResponse } from "next/server";
 import { exchangeMicrosoftCode, MSGraphConfig, TRACTION_MS_SCOPES, MicrosoftGraphClient } from "@/lib/microsoft-graph";
-import { doc, setDoc, Timestamp } from "firebase/firestore";
+import { doc, setDoc, Timestamp } from "@/lib/db/client-shim";
 import { db } from "@/lib/firebase";
 import { COLLECTIONS } from "@/lib/schema";
 import { encryptToken } from "@/lib/mail/token-crypto";

@@ -17,7 +17,7 @@ import {
 import { Bug, Lightbulb, Sparkles, Loader2, Plus } from "lucide-react";
 import { toast } from "sonner";
 import { useUserProfile } from "@/contexts/user-profile-context";
-import { collection, addDoc, Timestamp } from "firebase/firestore";
+import { collection, addDoc, Timestamp } from "@/lib/db/client-shim";
 import { db } from "@/lib/firebase";
 import { COLLECTIONS, type BugTrackerItemType, type BugTrackerItemPriority, type BugTrackerItemDoc } from "@/lib/schema";
 

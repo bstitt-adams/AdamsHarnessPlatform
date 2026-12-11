@@ -70,7 +70,7 @@ import {
   Timestamp,
   query,
   orderBy,
-} from "firebase/firestore";
+} from "@/lib/db/client-shim";
 import { COLLECTIONS, type EventDoc, type EventTicketType } from "@/lib/schema";
 import { toast } from "sonner";
 import { TicketTypeManager } from "@/components/events/ticket-type-manager";

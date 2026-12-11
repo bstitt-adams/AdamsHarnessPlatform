@@ -15,7 +15,7 @@ import {
 import { getBrainForActor } from "@/lib/adams-brain/access";
 import { COLLECTIONS } from "@/lib/schema";
 import type { BrainChunkDoc, BrainSourceDoc } from "@/lib/adams-harness/types";
-import type { Timestamp } from "firebase/firestore";
+import type { Timestamp } from "@/lib/db/client-shim";
 
 const ts = (date: Date = new Date()): Timestamp =>
   date as unknown as Timestamp;

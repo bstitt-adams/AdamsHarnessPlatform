@@ -18,7 +18,7 @@ import {
   doc,
   Timestamp,
   getDocs,
-} from "firebase/firestore";
+} from "@/lib/db/client-shim";
 import { COLLECTIONS, type CalendarEventDoc } from "@/lib/schema";
 import { toast } from "sonner";
 

@@ -1,5 +1,5 @@
 import { createHash } from "crypto";
-import { Timestamp } from "firebase-admin/firestore";
+import { Timestamp } from "@/lib/db/admin-shim";
 import { adminDb } from "@/lib/firebase-admin";
 import { COLLECTIONS, type BackupMetadataDoc } from "@/lib/schema";
 import { googleDriveProvider } from "@/lib/services/storage-providers/google-drive-provider";

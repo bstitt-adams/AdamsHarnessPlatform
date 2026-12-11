@@ -44,7 +44,7 @@ import {
   Target,
 } from "lucide-react";
 import { db, auth } from "@/lib/firebase";
-import { collection, query, orderBy, getDocs, deleteDoc, doc, Timestamp } from "firebase/firestore";
+import { collection, query, orderBy, getDocs, deleteDoc, doc, Timestamp } from "@/lib/db/client-shim";
 import { COLLECTIONS, type OpportunityDoc } from "@/lib/schema";
 import { logActivity } from "@/lib/activity-logger";
 

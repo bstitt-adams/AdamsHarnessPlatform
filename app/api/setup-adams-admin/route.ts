@@ -7,7 +7,7 @@
 
 import { NextResponse } from "next/server";
 import { initializeApp, getApps } from "firebase-admin/app";
-import { getFirestore, Timestamp } from "firebase-admin/firestore";
+import { getFirestore, Timestamp } from "@/lib/db/admin-shim";
 import { getAuth } from "firebase-admin/auth";
 
 // Initialize Firebase Admin if not already initialized

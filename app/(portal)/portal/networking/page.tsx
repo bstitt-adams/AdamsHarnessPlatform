@@ -44,7 +44,7 @@ import {
   Briefcase,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { collection, getDocs } from "firebase/firestore";
+import { collection, getDocs } from "@/lib/db/client-shim";
 import { db } from "@/lib/firebase";
 import { COLLECTIONS, type TeamMemberDoc } from "@/lib/schema";
 import { CreateReferralDialog } from "@/components/portal/create-referral-dialog";

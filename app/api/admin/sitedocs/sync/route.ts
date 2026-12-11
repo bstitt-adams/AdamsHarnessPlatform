@@ -4,7 +4,7 @@ import { adminDb } from "@/lib/firebase-admin";
 import { httpErrorResponse } from "@/lib/adams-harness/server-store";
 import { resolveSiteDocsConfig, sitedocsClient } from "@/lib/sitedocs/client";
 import { COLLECTIONS, type TeamMemberDoc } from "@/lib/schema";
-import { FieldValue, Timestamp } from "firebase-admin/firestore";
+import { FieldValue, Timestamp } from "@/lib/db/admin-shim";
 
 function toIsoDate(value: unknown): string {
   if (typeof value !== "string" || !value) return "";

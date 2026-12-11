@@ -10,7 +10,7 @@ import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Plus, Calendar, CheckCircle, FolderKanban, MoreVertical, Edit, Trash2, Eye, Loader2 } from "lucide-react";
 import { db } from "@/lib/firebase";
-import { collection, query, orderBy, getDocs, Timestamp, deleteDoc, doc } from "firebase/firestore";
+import { collection, query, orderBy, getDocs, Timestamp, deleteDoc, doc } from "@/lib/db/client-shim";
 import { COLLECTIONS } from "@/lib/schema";
 import {
   DropdownMenu,

@@ -2,7 +2,7 @@
 
 import { use, useEffect, useState } from "react";
 import Link from "next/link";
-import { collection, doc, getDoc, getDocs } from "firebase/firestore";
+import { collection, doc, getDoc, getDocs } from "@/lib/db/client-shim";
 import { ArrowLeft, Brain, GraduationCap, Laptop, Loader2, MessageSquare, QrCode } from "lucide-react";
 import { QRCodeSVG } from "qrcode.react";
 import { db } from "@/lib/firebase";

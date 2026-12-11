@@ -3,7 +3,7 @@ import { ApiAuthError, authErrorResponse, requireAdmin } from "@/lib/auth/server
 import { adminDb } from "@/lib/firebase-admin";
 import { httpErrorResponse } from "@/lib/adams-harness/server-store";
 import { COLLECTIONS, type TeamMemberDoc } from "@/lib/schema";
-import { FieldValue } from "firebase-admin/firestore";
+import { FieldValue } from "@/lib/db/admin-shim";
 import { z } from "zod";
 import { enrollUser } from "@/lib/academy/server";
 

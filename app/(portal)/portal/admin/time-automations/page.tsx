@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { addDoc, collection, deleteDoc, doc, getDocs, Timestamp, updateDoc } from "firebase/firestore";
+import { addDoc, collection, deleteDoc, doc, getDocs, Timestamp, updateDoc } from "@/lib/db/client-shim";
 import { Bot, CalendarClock, Loader2, Pause, Play, Plus, Sparkles, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { auth, db } from "@/lib/firebase";

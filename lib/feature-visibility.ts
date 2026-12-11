@@ -6,7 +6,7 @@
  */
 
 import { db } from "@/lib/firebase";
-import { doc, getDoc, setDoc, onSnapshot, Timestamp } from "firebase/firestore";
+import { doc, getDoc, setDoc, onSnapshot, Timestamp } from "@/lib/db/client-shim";
 import { COLLECTIONS } from "@/lib/schema";
 
 export type UserRole = "superadmin" | "admin" | "team" | "affiliate" | "consultant";

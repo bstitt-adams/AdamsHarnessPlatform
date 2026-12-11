@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { collection, query, orderBy, onSnapshot, clearIndexedDbPersistence, terminate, type Firestore } from "firebase/firestore";
+import { collection, query, orderBy, onSnapshot, clearIndexedDbPersistence, terminate, type Firestore } from "@/lib/db/client-shim";
 import { db } from "@/lib/firebase";
 import { COLLECTIONS, type SiteCalendarDoc } from "@/lib/schema";
 

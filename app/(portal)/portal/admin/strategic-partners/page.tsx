@@ -60,7 +60,7 @@ import {
   doc, 
   Timestamp,
   writeBatch,
-} from "firebase/firestore";
+} from "@/lib/db/client-shim";
 import { db } from "@/lib/firebase";
 import { COLLECTIONS, type StrategicPartnerDoc, type ZoomRecording } from "@/lib/schema";
 import { logActivity } from "@/lib/activity-logger";

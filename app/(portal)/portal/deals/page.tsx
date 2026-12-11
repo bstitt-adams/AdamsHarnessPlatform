@@ -73,7 +73,7 @@ import {
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { db } from "@/lib/firebase";
-import { collection, getDocs, addDoc, updateDoc, deleteDoc, doc, query, where, orderBy, Timestamp } from "firebase/firestore";
+import { collection, getDocs, addDoc, updateDoc, deleteDoc, doc, query, where, orderBy, Timestamp } from "@/lib/db/client-shim";
 import { COLLECTIONS, type ReferralDoc, type TeamMemberDoc } from "@/lib/schema";
 import { toast } from "sonner";
 import { useUserProfile } from "@/contexts/user-profile-context";

@@ -48,7 +48,7 @@ import {
   type WorkshopDoc,
   type CategoryDoc,
 } from "@/lib/firebase-lms";
-import { Timestamp } from "firebase/firestore";
+import { Timestamp } from "@/lib/db/client-shim";
 
 // Mock data for testing when Firebase index is not ready
 const MOCK_COURSES: CourseDoc[] = [

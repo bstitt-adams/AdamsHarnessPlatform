@@ -20,7 +20,7 @@ import {
 import { format } from "date-fns";
 import { toast } from "sonner";
 import { db } from "@/lib/firebase";
-import { doc, getDoc, collection, query, where, getDocs } from "firebase/firestore";
+import { doc, getDoc, collection, query, where, getDocs } from "@/lib/db/client-shim";
 import { COLLECTIONS, type EventDoc, type EventRegistration } from "@/lib/schema";
 import { formatPrice } from "@/lib/format-price";
 import Link from "next/link";

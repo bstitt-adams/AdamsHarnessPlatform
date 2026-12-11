@@ -17,7 +17,7 @@ import {
   limit,
   Timestamp,
   serverTimestamp
-} from "firebase/firestore";
+} from "@/lib/db/client-shim";
 import { db } from "./firebase";
 
 const LMS_COLLECTIONS = {

@@ -25,7 +25,7 @@ import {
   Clock,
 } from "lucide-react";
 import { db } from "@/lib/firebase";
-import { doc, getDoc, deleteDoc, Timestamp } from "firebase/firestore";
+import { doc, getDoc, deleteDoc, Timestamp } from "@/lib/db/client-shim";
 import { COLLECTIONS, type OpportunityDoc } from "@/lib/schema";
 import { toast } from "sonner";
 

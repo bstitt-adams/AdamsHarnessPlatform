@@ -12,7 +12,7 @@
 import { GoogleCalendarClient, GoogleCalendarEvent, GoogleCalendarTokens } from "./google-calendar";
 import { MicrosoftGraphClient, MSCalendarEvent, MSGraphTokens } from "./microsoft-graph";
 import { db } from "./firebase";
-import { doc, getDoc, setDoc, updateDoc, Timestamp } from "firebase/firestore";
+import { doc, getDoc, setDoc, updateDoc, Timestamp } from "@/lib/db/client-shim";
 import { COLLECTIONS } from "./schema";
 
 // Calendar integration configuration stored in Firestore

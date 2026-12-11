@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { Timestamp } from "firebase-admin/firestore";
+import { Timestamp } from "@/lib/db/admin-shim";
 import { authErrorResponse, requireAdmin } from "@/lib/auth/server-auth";
 import { adminDb } from "@/lib/firebase-admin";
 import { getNextRunTime } from "@/lib/services/backup-scheduler";

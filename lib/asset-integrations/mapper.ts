@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import type { Timestamp } from "firebase/firestore";
+import type { Timestamp } from "@/lib/db/client-shim";
 import type { AssetRemoteType, UserAssetDoc } from "@/lib/schema";
 import type { AssetPushPayload, RemoteAsset } from "./types";
 

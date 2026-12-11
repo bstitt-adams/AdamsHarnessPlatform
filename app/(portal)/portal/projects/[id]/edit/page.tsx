@@ -31,7 +31,7 @@ import {
 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { db } from "@/lib/firebase";
-import { doc, getDoc, updateDoc, Timestamp, collection, getDocs, query, orderBy } from "firebase/firestore";
+import { doc, getDoc, updateDoc, Timestamp, collection, getDocs, query, orderBy } from "@/lib/db/client-shim";
 import { COLLECTIONS } from "@/lib/schema";
 import { toast } from "sonner";
 

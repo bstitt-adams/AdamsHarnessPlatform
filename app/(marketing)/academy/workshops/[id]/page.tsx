@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
 import Link from "next/link";
 import { db } from "@/lib/firebase";
-import { doc, getDoc } from "firebase/firestore";
+import { doc, getDoc } from "@/lib/db/client-shim";
 import { getCurrentUid } from "@/lib/academy/student-api";
 import { adamsFetchJson } from "@/lib/adams-harness/client-api";
 import { Button } from "@/components/ui/button";

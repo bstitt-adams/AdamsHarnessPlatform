@@ -75,7 +75,7 @@ import {
   orderBy, 
   Timestamp,
   writeBatch,
-} from "firebase/firestore";
+} from "@/lib/db/client-shim";
 import { COLLECTIONS, QuizQuestionDoc, QuizSubmissionDoc } from "@/lib/schema";
 import { quizQuestions as defaultQuestions } from "@/lib/adams-quiz";
 

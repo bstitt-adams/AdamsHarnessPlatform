@@ -66,7 +66,7 @@ import {
   Timestamp,
   where,
   getDocs,
-} from "firebase/firestore";
+} from "@/lib/db/client-shim";
 import { COLLECTIONS, type CalendarEventDoc, type TeamMemberDoc } from "@/lib/schema";
 import { toast } from "sonner";
 import { format, isToday, isTomorrow, isPast, addMinutes } from "date-fns";

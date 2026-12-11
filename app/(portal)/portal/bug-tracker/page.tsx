@@ -81,7 +81,7 @@ import {
   doc,
   Timestamp,
   serverTimestamp,
-} from "firebase/firestore";
+} from "@/lib/db/client-shim";
 import { db } from "@/lib/firebase";
 import {
   COLLECTIONS,

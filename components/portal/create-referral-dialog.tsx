@@ -22,7 +22,7 @@ import {
 } from "@/components/ui/select";
 import { Plus, Loader2, Handshake } from "lucide-react";
 import { db } from "@/lib/firebase";
-import { collection, addDoc, Timestamp } from "firebase/firestore";
+import { collection, addDoc, Timestamp } from "@/lib/db/client-shim";
 import { COLLECTIONS, type ReferralDoc } from "@/lib/schema";
 import { toast } from "sonner";
 import { useUserProfile } from "@/contexts/user-profile-context";

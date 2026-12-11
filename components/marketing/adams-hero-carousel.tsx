@@ -7,7 +7,7 @@ import { Badge } from "@/components/ui/badge";
 import { ArrowRight, CheckCircle, ChevronLeft, ChevronRight, Loader2 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { adamsHeroSlides, adamsTrustIndicators } from "@/lib/adams-hero-slides";
-import { collection, query, orderBy, onSnapshot } from "firebase/firestore";
+import { collection, query, orderBy, onSnapshot } from "@/lib/db/client-shim";
 import { db } from "@/lib/firebase";
 import { COLLECTIONS } from "@/lib/schema";
 import { getImage, base64ToDataUrl } from "@/lib/firebase-images";

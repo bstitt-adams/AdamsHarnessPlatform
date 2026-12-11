@@ -46,7 +46,7 @@ import {
   X,
   GraduationCap,
 } from "lucide-react";
-import { collection, getDocs, updateDoc, deleteDoc, doc, Timestamp, addDoc, query, orderBy, onSnapshot } from "firebase/firestore";
+import { collection, getDocs, updateDoc, deleteDoc, doc, Timestamp, addDoc, query, orderBy, onSnapshot } from "@/lib/db/client-shim";
 import { auth, db } from "@/lib/firebase";
 import { COLLECTIONS, type OneToOneQueueItemDoc, type CalendarEventDoc, type UserTrainingCertDoc } from "@/lib/schema";
 import { showError, showSuccess } from "@/lib/toast";

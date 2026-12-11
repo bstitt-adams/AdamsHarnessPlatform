@@ -47,7 +47,7 @@ import {
   Loader2,
 } from "lucide-react";
 import { db } from "@/lib/firebase";
-import { collection, query, getDocs, doc, updateDoc, Timestamp } from "firebase/firestore";
+import { collection, query, getDocs, doc, updateDoc, Timestamp } from "@/lib/db/client-shim";
 import { COLLECTIONS, type TeamMemberDoc, type StrategicPartnerDoc } from "@/lib/schema";
 import { logActivity } from "@/lib/activity-logger";
 

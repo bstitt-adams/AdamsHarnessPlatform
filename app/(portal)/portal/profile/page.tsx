@@ -87,7 +87,7 @@ import { cn } from "@/lib/utils";
 import { useUserProfile } from "@/contexts/user-profile-context";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import ContactsTab from "./contacts-tab";
-import { collection, getDocs } from "firebase/firestore";
+import { collection, getDocs } from "@/lib/db/client-shim";
 import { auth, db } from "@/lib/firebase";
 import { COLLECTIONS, type UserAssetDoc } from "@/lib/schema";
 

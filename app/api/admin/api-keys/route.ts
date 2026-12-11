@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { ApiAuthError, authErrorResponse, requireAdmin } from "@/lib/auth/server-auth";
 import { adminDb } from "@/lib/firebase-admin";
 import { API_KEY_PROVIDERS, isApiKeyProvider } from "@/lib/api-keys/providers";
-import { FieldValue } from "firebase-admin/firestore";
+import { FieldValue } from "@/lib/db/admin-shim";
 import { z } from "zod";
 
 const saveSchema = z.object({

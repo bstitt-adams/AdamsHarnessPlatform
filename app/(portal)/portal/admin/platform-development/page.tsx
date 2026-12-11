@@ -59,7 +59,7 @@ import {
   doc,
   Timestamp,
   where,
-} from "firebase/firestore";
+} from "@/lib/db/client-shim";
 import { COLLECTIONS, type PlatformDevTaskDoc, type PlatformDevReportDoc } from "@/lib/schema";
 import { useRouter } from "next/navigation";
 import { jsPDF } from "jspdf";

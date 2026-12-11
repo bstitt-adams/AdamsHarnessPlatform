@@ -9,7 +9,7 @@
  */
 
 import { NextRequest, NextResponse } from "next/server";
-import { collection, query, where, getDocs, updateDoc, doc, Timestamp } from "firebase/firestore";
+import { collection, query, where, getDocs, updateDoc, doc, Timestamp } from "@/lib/db/client-shim";
 import { db } from "@/lib/firebase";
 import { COLLECTIONS, DocuSealSubmissionDoc } from "@/lib/schema";
 

@@ -4,7 +4,7 @@ import { adminDb } from "@/lib/firebase-admin";
 import { httpErrorResponse } from "@/lib/adams-harness/server-store";
 import { isSafetyActor } from "@/lib/safety/access";
 import { COLLECTIONS, type TeamMemberDoc, type VehicleInspectionDoc } from "@/lib/schema";
-import { FieldValue } from "firebase-admin/firestore";
+import { FieldValue } from "@/lib/db/admin-shim";
 import { z } from "zod";
 import { DAILY_CHECKLIST_ITEMS } from "@/lib/safety/vehicle-checklist";
 

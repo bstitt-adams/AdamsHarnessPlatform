@@ -1,5 +1,5 @@
 import { createHash, randomBytes } from "node:crypto";
-import { FieldValue, Timestamp } from "firebase-admin/firestore";
+import { FieldValue, Timestamp } from "@/lib/db/admin-shim";
 import { adminDb } from "@/lib/firebase-admin";
 import {
   COLLECTIONS,

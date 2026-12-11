@@ -5,7 +5,7 @@
  */
 
 import { NextRequest, NextResponse } from "next/server";
-import { doc, getDoc } from "firebase/firestore";
+import { doc, getDoc } from "@/lib/db/client-shim";
 import { db } from "@/lib/firebase";
 import { COLLECTIONS, GHLIntegrationDoc } from "@/lib/schema";
 import { GoHighLevelService } from "@/lib/gohighlevel-service";

@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { useUserProfile } from "@/contexts/user-profile-context";
 import { db } from "@/lib/firebase";
-import { doc, updateDoc, Timestamp } from "firebase/firestore";
+import { doc, updateDoc, Timestamp } from "@/lib/db/client-shim";
 import { COLLECTIONS } from "@/lib/schema";
 import {
   Dialog,

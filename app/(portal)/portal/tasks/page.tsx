@@ -15,7 +15,7 @@ import {
   Filter,
 } from "lucide-react";
 import { db } from "@/lib/firebase";
-import { collection, query, orderBy, getDocs, doc, updateDoc, addDoc, Timestamp } from "firebase/firestore";
+import { collection, query, orderBy, getDocs, doc, updateDoc, addDoc, Timestamp } from "@/lib/db/client-shim";
 import { COLLECTIONS } from "@/lib/schema";
 import { logTaskCreated, logTaskCompleted } from "@/lib/activity-logger";
 

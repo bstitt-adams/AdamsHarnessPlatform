@@ -14,7 +14,7 @@ import {
   writeBatch,
   serverTimestamp,
   Timestamp
-} from "firebase/firestore";
+} from "@/lib/db/client-shim";
 import type { AIEmployee } from "./ai-workforce";
 
 // LocalStorage keys used in the application

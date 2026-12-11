@@ -46,7 +46,7 @@ import {
   getDocs, 
   limit,
   Timestamp,
-} from "firebase/firestore";
+} from "@/lib/db/client-shim";
 import { COLLECTIONS, QuizReportTemplateDoc } from "@/lib/schema";
 
 const TEMPLATE_DOC_ID = "default-template";

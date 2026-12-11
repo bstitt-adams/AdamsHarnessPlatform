@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
-import { Timestamp } from "firebase-admin/firestore";
+import { Timestamp } from "@/lib/db/admin-shim";
 import { authErrorResponse, requireAdmin } from "@/lib/auth/server-auth";
 import { adminDb } from "@/lib/firebase-admin";
 import { COLLECTIONS } from "@/lib/schema";

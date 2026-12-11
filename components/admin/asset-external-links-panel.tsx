@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { collection, getDocs, query, where } from "firebase/firestore";
+import { collection, getDocs, query, where } from "@/lib/db/client-shim";
 import { CloudDownload, CloudUpload, Link2, Loader2, RefreshCcw, Trash2, Unlink2 } from "lucide-react";
 import { toast } from "sonner";
 import { auth, db } from "@/lib/firebase";

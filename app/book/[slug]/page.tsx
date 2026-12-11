@@ -32,7 +32,7 @@ import {
   MessageSquare,
   Loader2,
 } from "lucide-react";
-import { collection, getDocs, addDoc, query, where, Timestamp, updateDoc } from "firebase/firestore";
+import { collection, getDocs, addDoc, query, where, Timestamp, updateDoc } from "@/lib/db/client-shim";
 import { db } from "@/lib/firebase";
 import { COLLECTIONS, type TeamMemberAvailabilityDoc, type BookingDoc, type CalendarEventDoc } from "@/lib/schema";
 import { buildGoogleCalendarLink, buildOutlookCalendarLink, buildICSContent, encodeICSForDataUri } from "@/lib/calendar-invite";

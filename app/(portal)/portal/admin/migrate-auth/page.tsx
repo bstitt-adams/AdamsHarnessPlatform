@@ -33,7 +33,7 @@ import {
   XCircle,
   RefreshCw,
 } from "lucide-react";
-import { collection, getDocs } from "firebase/firestore";
+import { collection, getDocs } from "@/lib/db/client-shim";
 import { db } from "@/lib/firebase";
 import { COLLECTIONS, type TeamMemberDoc } from "@/lib/schema";
 import { findTeamMemberByEmail, linkAuthToTeamMember } from "@/lib/auth-team-member-link";

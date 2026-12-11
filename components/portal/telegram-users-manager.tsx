@@ -9,7 +9,7 @@ import {
   setDoc,
   deleteDoc,
   Timestamp,
-} from "firebase/firestore";
+} from "@/lib/db/client-shim";
 import { db } from "@/lib/firebase";
 import { COLLECTIONS, type TeamMemberDoc, type UserChatChannelDoc } from "@/lib/schema";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";

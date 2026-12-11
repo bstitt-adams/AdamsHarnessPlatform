@@ -5,7 +5,7 @@ import { db } from "@/lib/firebase";
 import {
   collection, query, orderBy, getDocs, getDoc, addDoc, updateDoc, deleteDoc,
   doc, Timestamp, serverTimestamp,
-} from "firebase/firestore";
+} from "@/lib/db/client-shim";
 import { COLLECTIONS } from "@/lib/schema";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";

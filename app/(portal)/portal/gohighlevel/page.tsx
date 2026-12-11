@@ -65,7 +65,7 @@ import {
 import { showSuccess, showError, showInfo } from "@/lib/toast";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { db } from "@/lib/firebase";
-import { doc, getDoc } from "firebase/firestore";
+import { doc, getDoc } from "@/lib/db/client-shim";
 import { COLLECTIONS, type PlatformSettingsDoc } from "@/lib/schema";
 
 // Types

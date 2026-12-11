@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import Stripe from "stripe";
 import { db } from "@/lib/firebase";
-import { collection, doc, setDoc, Timestamp } from "firebase/firestore";
+import { collection, doc, setDoc, Timestamp } from "@/lib/db/client-shim";
 import { LMS_COLLECTIONS } from "@/lib/firebase-lms";
 
 // Initialize Stripe lazily to avoid build-time errors when env var is not available

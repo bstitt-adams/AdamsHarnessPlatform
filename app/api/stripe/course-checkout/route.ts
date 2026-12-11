@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { stripe, STRIPE_CONFIG } from "@/lib/stripe";
 import { db } from "@/lib/firebase";
-import { doc, getDoc, collection, addDoc, Timestamp } from "firebase/firestore";
+import { doc, getDoc, collection, addDoc, Timestamp } from "@/lib/db/client-shim";
 import { LMS_COLLECTIONS, type CourseDoc, type CoursePurchaseDoc } from "@/lib/firebase-lms";
 import Stripe from "stripe";
 

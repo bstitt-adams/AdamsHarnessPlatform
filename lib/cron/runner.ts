@@ -5,7 +5,7 @@
  */
 import { adminDb } from "@/lib/firebase-admin";
 import { COLLECTIONS, type CronJobDoc } from "@/lib/schema";
-import { Timestamp } from "firebase-admin/firestore";
+import { Timestamp } from "@/lib/db/admin-shim";
 
 const STALE_LOCK_MS = 10 * 60 * 1000;
 const FETCH_TIMEOUT_MS = 4 * 60 * 1000;

@@ -3,7 +3,7 @@
  * Refreshes the access token if expired and updates Firestore.
  */
 
-import { doc, getDoc, setDoc, Timestamp } from "firebase/firestore";
+import { doc, getDoc, setDoc, Timestamp } from "@/lib/db/client-shim";
 import { db } from "@/lib/firebase";
 import { COLLECTIONS, type UserMicrosoftTokenDoc } from "@/lib/schema";
 import { MicrosoftGraphClient, refreshMicrosoftToken, type MSGraphConfig } from "@/lib/microsoft-graph";

@@ -3,7 +3,7 @@ import { ApiAuthError, authErrorResponse, requireAdmin } from "@/lib/auth/server
 import { adminDb } from "@/lib/firebase-admin";
 import { COLLECTIONS } from "@/lib/schema";
 import { z } from "zod";
-import { Timestamp } from "firebase-admin/firestore";
+import { Timestamp } from "@/lib/db/admin-shim";
 
 const patchSchema = z.object({
   enabled: z.boolean().optional(),

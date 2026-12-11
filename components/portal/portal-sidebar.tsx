@@ -6,7 +6,7 @@ import NextImage from "next/image";
 import { usePathname, useRouter } from "next/navigation";
 import { auth, db } from "@/lib/firebase";
 import { isSuperAdmin } from "@/lib/permissions";
-import { collection, query, where, onSnapshot, terminate } from "firebase/firestore";
+import { collection, query, where, onSnapshot, terminate } from "@/lib/db/client-shim";
 import { COLLECTIONS } from "@/lib/schema";
 import { useUserProfile } from "@/contexts/user-profile-context";
 import { useFeatureVisibility } from "@/contexts/feature-visibility-context";

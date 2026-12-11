@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
-import { addDoc, collection, doc, getDoc, getDocs, Timestamp, updateDoc } from "firebase/firestore";
+import { addDoc, collection, doc, getDoc, getDocs, Timestamp, updateDoc } from "@/lib/db/client-shim";
 import { ArrowLeft, Brain, Calendar, DollarSign, History, Laptop, Loader2, MapPin, Phone, SearchCheck, Shield, UserCheck, Wrench } from "lucide-react";
 import { toast } from "sonner";
 import { auth, db } from "@/lib/firebase";

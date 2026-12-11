@@ -61,7 +61,7 @@ import {
   Copy,
 } from "lucide-react";
 import { db } from "@/lib/firebase";
-import { collection, getDocs, addDoc, doc, updateDoc, deleteDoc, Timestamp } from "firebase/firestore";
+import { collection, getDocs, addDoc, doc, updateDoc, deleteDoc, Timestamp } from "@/lib/db/client-shim";
 import { 
   COLLECTIONS, 
   type WhiteLabelDeploymentDoc, 

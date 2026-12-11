@@ -10,7 +10,7 @@ import {
   where, 
   Timestamp,
   deleteDoc
-} from "firebase/firestore";
+} from "@/lib/db/client-shim";
 import { COLLECTIONS, type SoftwareKeyDoc, type ToolType } from "@/lib/schema";
 
 // Tool definitions for display

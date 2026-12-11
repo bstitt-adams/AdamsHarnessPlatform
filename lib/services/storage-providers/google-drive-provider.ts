@@ -3,7 +3,7 @@
  * Handles OAuth authentication and file operations with Google Drive
  */
 
-import { Timestamp } from "firebase-admin/firestore";
+import { Timestamp } from "@/lib/db/admin-shim";
 import { adminDb } from "@/lib/firebase-admin";
 import { COLLECTIONS } from "@/lib/schema";
 

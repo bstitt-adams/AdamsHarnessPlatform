@@ -4,7 +4,7 @@ import { adminDb } from "@/lib/firebase-admin";
 import { httpErrorResponse } from "@/lib/adams-harness/server-store";
 import { isSafetyActor } from "@/lib/safety/access";
 import { COLLECTIONS, type SafetyRequestDoc, type TeamMemberDoc } from "@/lib/schema";
-import { FieldValue, Timestamp } from "firebase-admin/firestore";
+import { FieldValue, Timestamp } from "@/lib/db/admin-shim";
 import { z } from "zod";
 
 const createSchema = z.object({

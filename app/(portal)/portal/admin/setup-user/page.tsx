@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { toast } from "sonner";
 import { db } from "@/lib/firebase";
-import { doc, setDoc, collection, query, where, getDocs, updateDoc, Timestamp } from "firebase/firestore";
+import { doc, setDoc, collection, query, where, getDocs, updateDoc, Timestamp } from "@/lib/db/client-shim";
 import { useUserProfile } from "@/contexts/user-profile-context";
 
 export default function SetupUserPage() {

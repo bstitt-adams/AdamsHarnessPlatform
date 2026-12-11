@@ -35,7 +35,7 @@ import {
   Loader2,
 } from "lucide-react";
 import { db } from "@/lib/firebase";
-import { collection, query, orderBy, limit, getDocs, where, Timestamp } from "firebase/firestore";
+import { collection, query, orderBy, limit, getDocs, where, Timestamp } from "@/lib/db/client-shim";
 import { COLLECTIONS, type ActivityDoc, type CalendarEventDoc } from "@/lib/schema";
 import { format, formatDistanceToNow, isToday, isTomorrow, addMinutes } from "date-fns";
 import { toast } from "sonner";

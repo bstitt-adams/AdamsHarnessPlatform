@@ -38,7 +38,7 @@ import {
   Timer,
 } from "lucide-react";
 import { db } from "@/lib/firebase";
-import { doc, getDoc, deleteDoc, Timestamp, collection, query, orderBy, getDocs, updateDoc, arrayUnion, arrayRemove } from "firebase/firestore";
+import { doc, getDoc, deleteDoc, Timestamp, collection, query, orderBy, getDocs, updateDoc, arrayUnion, arrayRemove } from "@/lib/db/client-shim";
 import { COLLECTIONS } from "@/lib/schema";
 import { toast } from "sonner";
 import { ProjectDataViews, type ProjectItem, type BoardStatus } from "@/components/projects/project-data-views";

@@ -1,0 +1,292 @@
+/**
+ * Postgres JSONB implementation of the document store (server-side only).
+ * One `documents(collection, id, data jsonb)` table emulates Firestore.
+ */
+import { Pool, type PoolClient } from "pg";
+import {
+  Timestamp, SERVER_TIMESTAMP,
+  type DocData, type DocSnapshot, type DocumentStore, type QuerySpec,
+  type Transaction, type WhereClause,
+} from "./types";
+import { encodeDoc, decodeDoc, encodeValue } from "./serialize";
+
+let pool: Pool | null = null;
+function getPool(): Pool {
+  if (!pool) {
+    const url = process.env.DATABASE_URL;
+    if (!url) throw new Error("DATABASE_URL not configured");
+    pool = new Pool({ connectionString: url, ssl: { rejectUnauthorized: false }, max: 10 });
+  }
+  return pool;
+}
+
+const ID_CHARS = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789";
+export const newDocId = () =>
+  Array.from({ length: 20 }, () => ID_CHARS[Math.floor(Math.random() * ID_CHARS.length)]).join("");
+
+function fieldPath(field: string): string {
+  if (field === "__name__" || field === "__documentId__") return "id";
+  const segs = field.split(".");
+  return segs.reduce((acc, s) => `${acc}->'${s.replace(/'/g, "''")}'`, "data");
+}
+const fieldExists = (field: string) =>
+  field.split(".").reduce((acc, s) => `${acc} ? '${s.replace(/'/g, "''")}'`, "data");
+
+function whereSql(w: WhereClause, params: unknown[]): string {
+  const fp = fieldPath(w.field);
+  if (w.field === "__name__" || w.field === "__documentId__") {
+    switch (w.op) {
+      case "==": params.push(w.value); return `id = $${params.length}`;
+      case "in": params.push(w.value); return `id = ANY($${params.length}::text[])`;
+      default: throw new Error(`documentId() ${w.op} not supported`);
+    }
+  }
+  const v = JSON.stringify(encodeValue(w.value));
+  switch (w.op) {
+    case "==": params.push(v); return `${fp} = $${params.length}::jsonb`;
+    case "!=": params.push(v); return `${fp} <> $${params.length}::jsonb`;
+    case "<": params.push(v); return `${fp} < $${params.length}::jsonb`;
+    case "<=": params.push(v); return `${fp} <= $${params.length}::jsonb`;
+    case ">": params.push(v); return `${fp} > $${params.length}::jsonb`;
+    case ">=": params.push(v); return `${fp} >= $${params.length}::jsonb`;
+    case "array-contains": params.push(JSON.stringify([encodeValue(w.value)])); return `${fp} @> $${params.length}::jsonb`;
+    case "in": params.push(JSON.stringify((w.value as unknown[]).map(encodeValue)));
+      return `${fp} IN (SELECT value FROM jsonb_array_elements($${params.length}::jsonb))`;
+    case "not-in": params.push(JSON.stringify((w.value as unknown[]).map(encodeValue)));
+      return `(${fieldExists(w.field)} AND ${fp} NOT IN (SELECT value FROM jsonb_array_elements($${params.length}::jsonb)))`;
+    case "array-contains-any": params.push(JSON.stringify((w.value as unknown[]).map(encodeValue)));
+      return `EXISTS (SELECT 1 FROM jsonb_array_elements(${fp}) e JOIN jsonb_array_elements($${params.length}::jsonb) v ON e.value = v.value)`;
+    default: throw new Error(`where op ${w.op} not supported`);
+  }
+}
+
+export function queryToSql(q: QuerySpec): { sql: string; params: unknown[] } {
+  const params: unknown[] = [q.collection];
+  const where = q.wheres.map((w) => whereSql(w, params));
+  for (const group of q.ors ?? []) {
+    if (group.length) where.push(`(${group.map((w) => whereSql(w, params)).join(" OR ")})`);
+  }
+  const order = q.orderBys.length
+    ? q.orderBys.map((o) => `${fieldPath(o.field)} ${o.dir === "desc" ? "DESC" : "ASC"}`).join(", ") + ", id"
+    : "id";
+  // keyset pagination across orderBy fields
+  if (q.startAfterValues?.length) {
+    const conds = q.orderBys.map((o, i) => {
+      const ors: string[] = [];
+      for (let j = 0; j <= i; j++) {
+        const op = j === i ? (o.dir === "desc" ? "<" : ">") : "=";
+        params.push(JSON.stringify(encodeValue(q.startAfterValues![j])));
+        ors.push(`${fieldPath(q.orderBys[j].field)} ${op} $${params.length}::jsonb`);
+      }
+      return `(${ors.join(" AND ")})`;
+    });
+    if (conds.length) where.push(`(${conds.join(" OR ")})`);
+  }
+  let sql = `SELECT id, data FROM documents WHERE collection = $1`;
+  if (where.length) sql += ` AND ${where.join(" AND ")}`;
+  sql += ` ORDER BY ${order}`;
+  if (q.limitCount) { params.push(q.limitCount); sql += ` LIMIT $${params.length}`; }
+  return { sql, params };
+}
+
+const snap = (id: string, data?: DocData): DocSnapshot => ({
+  id,
+  exists: data !== undefined,
+  data: () => (data !== undefined ? decodeDoc(data) : undefined),
+});
+
+// --- sentinel application -------------------------------------------------
+
+function setAtPath(obj: DocData, path: string, value: unknown) {
+  const segs = path.split(".");
+  let cur: Record<string, unknown> = obj;
+  for (let i = 0; i < segs.length - 1; i++) {
+    const k = segs[i];
+    if (typeof cur[k] !== "object" || cur[k] === null || Array.isArray(cur[k])) cur[k] = {};
+    cur = cur[k] as Record<string, unknown>;
+  }
+  cur[segs[segs.length - 1]] = value;
+}
+function getAtPath(obj: DocData, path: string): unknown {
+  return path.split(".").reduce<unknown>((c, s) => (c && typeof c === "object" ? (c as DocData)[s] : undefined), obj);
+}
+function delAtPath(obj: DocData, path: string) {
+  const segs = path.split(".");
+  let cur: Record<string, unknown> = obj;
+  for (let i = 0; i < segs.length - 1; i++) {
+    if (typeof cur[segs[i]] !== "object" || cur[segs[i]] === null) return;
+    cur = cur[segs[i]] as Record<string, unknown>;
+  }
+  delete cur[segs[segs.length - 1]];
+}
+
+/** Apply encoded update payload (with __op markers) onto existing doc data. */
+export function applyUpdate(existing: DocData, patch: DocData): DocData {
+  const out = JSON.parse(JSON.stringify(existing));
+  for (const [key, raw] of Object.entries(patch)) {
+    const v = raw as Record<string, unknown>;
+    if (v && typeof v === "object" && typeof v.__op === "string") {
+      const cur = getAtPath(out, key);
+      switch (v.__op) {
+        case "serverTimestamp": setAtPath(out, key, { __ts: Date.now() }); break;
+        case "increment": setAtPath(out, key, (typeof cur === "number" ? cur : 0) + (v.by as number)); break;
+        case "arrayUnion": {
+          const arr = Array.isArray(cur) ? [...cur] : [];
+          for (const item of (v.values as unknown[]) ?? [])
+            if (!arr.some((x) => JSON.stringify(x) === JSON.stringify(item))) arr.push(item);
+          setAtPath(out, key, arr); break;
+        }
+        case "arrayRemove": {
+          const arr = (Array.isArray(cur) ? cur : []).filter(
+            (x) => !(v.values as unknown[])?.some((r) => JSON.stringify(x) === JSON.stringify(r)));
+          setAtPath(out, key, arr); break;
+        }
+        case "delete": delAtPath(out, key); break;
+        default: setAtPath(out, key, raw);
+      }
+    } else {
+      setAtPath(out, key, raw);
+    }
+  }
+  return out;
+}
+
+/** Deep-merge for setDoc(merge:true). */
+export function deepMerge(base: DocData, patch: DocData): DocData {
+  const out = { ...base };
+  for (const [k, v] of Object.entries(patch)) {
+    if (
+      v && typeof v === "object" && !Array.isArray(v) &&
+      typeof out[k] === "object" && out[k] !== null && !Array.isArray(out[k]) &&
+      !("__op" in (v as object)) && !("__ts" in (v as object))
+    ) {
+      out[k] = deepMerge(out[k] as DocData, v as DocData);
+    } else if (v && typeof v === "object" && (v as Record<string, unknown>).__op === "serverTimestamp") {
+      out[k] = { __ts: Date.now() };
+    } else {
+      out[k] = v;
+    }
+  }
+  return out;
+}
+
+// --- store -----------------------------------------------------------------
+
+function makeTx(client: PoolClient, writes: (() => Promise<unknown>)[]): Transaction {
+  return {
+    async getDoc(collection, id) {
+      const r = await client.query(
+        "SELECT data FROM documents WHERE collection=$1 AND id=$2 FOR UPDATE", [collection, id]);
+      return snap(id, r.rows[0]?.data as DocData | undefined);
+    },
+    async getDocs(q) {
+      const { sql, params } = queryToSql(q);
+      const r = await client.query(sql, params);
+      return r.rows.map((row) => snap(row.id as string, row.data as DocData));
+    },
+    set(collection, id, data, merge) {
+      writes.push(async () => {
+        const enc = encodeDoc(data);
+        if (merge) {
+          await client.query(
+           
+            `UPDATE documents SET data = $3::jsonb, updated_at = now()
+             WHERE collection=$1 AND id=$2`,
+            [collection, id, JSON.stringify(deepMerge((await readData(client, collection, id)) ?? {}, enc))]);
+          await client.query(
+            `INSERT INTO documents (collection, id, data) VALUES ($1,$2,$3::jsonb) ON CONFLICT DO NOTHING`,
+            [collection, id, JSON.stringify(deepMerge({}, enc))]);
+        } else {
+          await client.query(
+            `INSERT INTO documents (collection, id, data) VALUES ($1,$2,$3::jsonb)
+             ON CONFLICT (collection,id) DO UPDATE SET data=$3::jsonb, updated_at=now()`,
+            [collection, id, JSON.stringify(enc)]);
+        }
+      });
+    },
+    update(collection, id, data) {
+      writes.push(async () => {
+        const merged = applyUpdate((await readData(client, collection, id)) ?? {}, encodeDoc(data));
+        await client.query(
+          `INSERT INTO documents (collection, id, data) VALUES ($1,$2,$3::jsonb)
+           ON CONFLICT (collection,id) DO UPDATE SET data=$3::jsonb, updated_at=now()`,
+          [collection, id, JSON.stringify(merged)]);
+      });
+    },
+    delete(collection, id) {
+      writes.push(() => client.query("DELETE FROM documents WHERE collection=$1 AND id=$2", [collection, id]));
+    },
+  };
+}
+
+async function readData(client: Pool | PoolClient, collection: string, id: string): Promise<DocData | null> {
+  const r = await client.query("SELECT data FROM documents WHERE collection=$1 AND id=$2", [collection, id]);
+  return (r.rows[0]?.data as DocData) ?? null;
+}
+
+export const pgStore: DocumentStore = {
+  newDocId,
+
+  async getDoc(collection, id) {
+    return snap(id, (await readData(getPool(), collection, id)) ?? undefined);
+  },
+
+  async getDocs(q) {
+    const { sql, params } = queryToSql(q);
+    const r = await getPool().query(sql, params);
+    return r.rows.map((row) => snap(row.id as string, row.data as DocData));
+  },
+
+  async setDoc(collection, id, data, merge = false) {
+    const enc = encodeDoc(data);
+    if (merge) {
+      const merged = deepMerge((await readData(getPool(), collection, id)) ?? {}, enc);
+      await getPool().query(
+        `INSERT INTO documents (collection,id,data) VALUES ($1,$2,$3::jsonb)
+         ON CONFLICT (collection,id) DO UPDATE SET data=$3::jsonb, updated_at=now()`,
+        [collection, id, JSON.stringify(merged)]);
+    } else {
+      await getPool().query(
+        `INSERT INTO documents (collection,id,data) VALUES ($1,$2,$3::jsonb)
+         ON CONFLICT (collection,id) DO UPDATE SET data=$3::jsonb, updated_at=now()`,
+        [collection, id, JSON.stringify(enc)]);
+    }
+  },
+
+  async addDoc(collection, data) {
+    const id = newDocId();
+    await this.setDoc(collection, id, data);
+    return id;
+  },
+
+  async updateDoc(collection, id, data) {
+    const merged = applyUpdate((await readData(getPool(), collection, id)) ?? {}, encodeDoc(data));
+    await getPool().query(
+      `INSERT INTO documents (collection,id,data) VALUES ($1,$2,$3::jsonb)
+       ON CONFLICT (collection,id) DO UPDATE SET data=$3::jsonb, updated_at=now()`,
+      [collection, id, JSON.stringify(merged)]);
+  },
+
+  async deleteDoc(collection, id) {
+    await getPool().query("DELETE FROM documents WHERE collection=$1 AND id=$2", [collection, id]);
+  },
+
+  async runTransaction<T>(fn: (tx: Transaction) => Promise<T>): Promise<T> {
+    const client = await getPool().connect();
+    const writes: (() => Promise<unknown>)[] = [];
+    try {
+      await client.query("BEGIN");
+      const result = await fn(makeTx(client, writes));
+      for (const w of writes) await w();
+      await client.query("COMMIT");
+      return result;
+    } catch (e) {
+      await client.query("ROLLBACK").catch(() => undefined);
+      throw e;
+    } finally {
+      client.release();
+    }
+  },
+};
+
+export { Timestamp };

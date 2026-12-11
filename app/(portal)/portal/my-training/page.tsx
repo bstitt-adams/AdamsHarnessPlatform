@@ -13,7 +13,7 @@ import {
   updateDoc,
   where,
   Timestamp,
-} from "firebase/firestore";
+} from "@/lib/db/client-shim";
 import { auth, db } from "@/lib/firebase";
 import { COLLECTIONS, type UserTrainingCertDoc } from "@/lib/schema";
 import { MAX_ARTIFACT_BYTES, uploadTrainingArtifact } from "@/lib/training/artifact-upload";

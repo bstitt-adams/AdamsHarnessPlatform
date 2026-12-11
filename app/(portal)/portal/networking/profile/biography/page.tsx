@@ -23,7 +23,7 @@ import {
   Loader2,
 } from "lucide-react";
 import { db } from "@/lib/firebase";
-import { collection, doc, getDocs, setDoc, query, where, Timestamp } from "firebase/firestore";
+import { collection, doc, getDocs, setDoc, query, where, Timestamp } from "@/lib/db/client-shim";
 import { COLLECTIONS } from "@/lib/schema";
 import { logAffiliateProfileUpdated } from "@/lib/activity-logger";
 

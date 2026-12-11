@@ -20,7 +20,7 @@ import {
   Timestamp,
   serverTimestamp,
   onSnapshot,
-} from "firebase/firestore";
+} from "@/lib/db/client-shim";
 import { db } from "./firebase";
 
 // ============================================================================

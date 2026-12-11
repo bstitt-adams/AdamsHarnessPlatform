@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createEventCheckoutSession, type CheckoutLineItem } from "@/lib/stripe";
 import { db } from "@/lib/firebase";
-import { doc, getDoc, collection, addDoc, Timestamp } from "firebase/firestore";
+import { doc, getDoc, collection, addDoc, Timestamp } from "@/lib/db/client-shim";
 import { COLLECTIONS, type EventDoc, type EventRegistration } from "@/lib/schema";
 
 export async function POST(request: NextRequest) {

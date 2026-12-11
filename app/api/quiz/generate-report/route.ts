@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { db } from "@/lib/firebase";
-import { collection, doc, getDoc, updateDoc, Timestamp, query, where, getDocs, limit } from "firebase/firestore";
+import { collection, doc, getDoc, updateDoc, Timestamp, query, where, getDocs, limit } from "@/lib/db/client-shim";
 import { COLLECTIONS, QuizReportTemplateDoc } from "@/lib/schema";
 import nodemailer from "nodemailer";
 

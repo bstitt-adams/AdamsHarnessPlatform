@@ -36,7 +36,7 @@ import {
   RefreshCw,
 } from "lucide-react";
 import { db } from "@/lib/firebase";
-import { doc, getDoc, updateDoc, Timestamp, collection, query, orderBy, getDocs } from "firebase/firestore";
+import { doc, getDoc, updateDoc, Timestamp, collection, query, orderBy, getDocs } from "@/lib/db/client-shim";
 import { COLLECTIONS, type OpportunityDoc, type TeamMemberDoc } from "@/lib/schema";
 import { toast } from "sonner";
 

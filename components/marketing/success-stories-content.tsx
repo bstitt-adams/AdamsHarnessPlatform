@@ -16,7 +16,7 @@ import {
 } from "lucide-react";
 import { db } from "@/lib/firebase";
 import { COLLECTIONS, type SuccessStoryDoc } from "@/lib/schema";
-import { collection, query, orderBy, onSnapshot } from "firebase/firestore";
+import { collection, query, orderBy, onSnapshot } from "@/lib/db/client-shim";
 
 export function SuccessStoriesContent() {
   const [stories, setStories] = useState<(SuccessStoryDoc & { id: string })[]>([]);

@@ -39,7 +39,7 @@ import {
 } from "lucide-react";
 import { Checkbox } from "@/components/ui/checkbox";
 import { db } from "@/lib/firebase";
-import { collection, addDoc, getDocs, query, orderBy, Timestamp } from "firebase/firestore";
+import { collection, addDoc, getDocs, query, orderBy, Timestamp } from "@/lib/db/client-shim";
 import { COLLECTIONS, type TeamMemberDoc } from "@/lib/schema";
 import { logOpportunityCreated } from "@/lib/activity-logger";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";

@@ -34,7 +34,7 @@ import {
   Loader2,
 } from "lucide-react";
 import { db } from "@/lib/firebase";
-import { collection, getDocs, query, where } from "firebase/firestore";
+import { collection, getDocs, query, where } from "@/lib/db/client-shim";
 import { COLLECTIONS, type TeamMemberDoc } from "@/lib/schema";
 
 interface CustomerDisplay {

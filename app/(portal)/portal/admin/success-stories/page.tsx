@@ -4,7 +4,7 @@ import { useState, useEffect } from "react";
 import { useUserProfile } from "@/contexts/user-profile-context";
 import { db } from "@/lib/firebase";
 import { COLLECTIONS, type SuccessStoryDoc } from "@/lib/schema";
-import { collection, getDocs, doc, setDoc, deleteDoc, Timestamp, query, orderBy, onSnapshot } from "firebase/firestore";
+import { collection, getDocs, doc, setDoc, deleteDoc, Timestamp, query, orderBy, onSnapshot } from "@/lib/db/client-shim";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";

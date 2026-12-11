@@ -24,7 +24,7 @@ import {
   onSnapshot,
   getCountFromServer,
   DocumentReference,
-} from "firebase/firestore";
+} from "@/lib/db/client-shim";
 import { db } from "./firebase";
 import { COLLECTIONS, type TeamMemberDoc } from "./schema";
 import type {

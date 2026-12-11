@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { Timestamp } from "firebase/firestore";
+import { Timestamp } from "@/lib/db/client-shim";
 import type { InterviewAttachmentAnalysis } from "./attachment-analyzer";
 
 const trimmedString = (max: number) => z.string().trim().min(1).max(max);

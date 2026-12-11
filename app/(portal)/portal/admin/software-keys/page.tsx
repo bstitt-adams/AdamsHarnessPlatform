@@ -53,7 +53,7 @@ import {
   RefreshCw,
 } from "lucide-react";
 import { db } from "@/lib/firebase";
-import { collection, getDocs, doc, updateDoc, deleteDoc, Timestamp } from "firebase/firestore";
+import { collection, getDocs, doc, updateDoc, deleteDoc, Timestamp } from "@/lib/db/client-shim";
 import { COLLECTIONS, type SoftwareKeyDoc, type ToolType } from "@/lib/schema";
 import { 
   createSoftwareKey, 

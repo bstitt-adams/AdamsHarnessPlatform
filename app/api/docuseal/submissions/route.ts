@@ -7,7 +7,7 @@
  */
 
 import { NextRequest, NextResponse } from "next/server";
-import { collection, getDocs, addDoc, query, where, orderBy, Timestamp } from "firebase/firestore";
+import { collection, getDocs, addDoc, query, where, orderBy, Timestamp } from "@/lib/db/client-shim";
 import { db } from "@/lib/firebase";
 import { COLLECTIONS, DocuSealSubmissionDoc } from "@/lib/schema";
 import { getDefaultDocuSealService, CreateSubmissionRequest } from "@/lib/docuseal";

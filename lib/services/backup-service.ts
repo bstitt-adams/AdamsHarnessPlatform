@@ -16,7 +16,7 @@ import {
   orderBy,
   limit,
   where,
-} from "firebase/firestore";
+} from "@/lib/db/client-shim";
 import {
   COLLECTIONS,
   type BackupMetadataDoc,

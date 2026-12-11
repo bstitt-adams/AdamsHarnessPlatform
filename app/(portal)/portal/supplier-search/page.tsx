@@ -50,7 +50,7 @@ import {
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { db } from "@/lib/firebase";
-import { doc, getDoc, collection, getDocs, addDoc, updateDoc, deleteDoc, Timestamp } from "firebase/firestore";
+import { doc, getDoc, collection, getDocs, addDoc, updateDoc, deleteDoc, Timestamp } from "@/lib/db/client-shim";
 import { COLLECTIONS, type ThomasNetSupplierDoc, type ThomasNetSavedListDoc, type SavedSupplierContact } from "@/lib/schema";
 
 // Supplier categories for filtering

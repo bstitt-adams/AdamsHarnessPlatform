@@ -1,6 +1,6 @@
 import { createHash, randomBytes } from "node:crypto";
 import { z } from "zod";
-import { FieldPath, Filter, Timestamp, type Firestore } from "firebase-admin/firestore";
+import { FieldPath, Filter, Timestamp, type Firestore } from "@/lib/db/admin-shim";
 import { adminAuth, adminDb } from "@/lib/firebase-admin";
 import { buildHermesConfig, requestHermesStructured, resolveHermesConfig } from "@/lib/hermes/client";
 import { getAuthorizedModule, validateFormSubmission, validateRecordPatch, validateRecordCompletion, resolvePhotoEvidence, deriveDueAt, deriveAssignment, auditRecordEvent, executeRecordTrigger } from "@/lib/modules/runtime";

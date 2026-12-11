@@ -37,7 +37,7 @@ import {
 import { Badge } from "@/components/ui/badge";
 import { Checkbox } from "@/components/ui/checkbox";
 import { db } from "@/lib/firebase";
-import { collection, addDoc, Timestamp, getDocs, query, orderBy } from "firebase/firestore";
+import { collection, addDoc, Timestamp, getDocs, query, orderBy } from "@/lib/db/client-shim";
 import { COLLECTIONS } from "@/lib/schema";
 import { toast } from "sonner";
 

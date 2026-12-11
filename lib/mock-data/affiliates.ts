@@ -2,7 +2,7 @@
  * Mock Affiliate Data for Affiliate Networking
  */
 
-import { Timestamp } from "firebase/firestore";
+import { Timestamp } from "@/lib/db/client-shim";
 import type {
   AffiliateBiographyDoc,
   GainsProfileDoc,
