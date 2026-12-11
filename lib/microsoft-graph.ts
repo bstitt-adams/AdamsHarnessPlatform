@@ -752,3 +752,93 @@ export const TRACTION_MS_SCOPES = [
   "Files.ReadWrite.All",
   "OnlineMeetings.ReadWrite",
 ];
+
+// =========================================================================
+// PLATFORM EMAIL (app-only, client credentials)
+// =========================================================================
+
+export interface PlatformEmailAttachment {
+  name: string;
+  contentType: string;
+  /** Raw bytes — base64 encoding is handled internally. */
+  content: string | Buffer;
+}
+
+/**
+ * Send an email as the platform mailbox via Microsoft Graph using the
+ * app registration's client credentials (requires Mail.Send application
+ * permission). Sender is PLATFORM_SENDER_EMAIL.
+ *
+ * Env: GRAPH_TENANT_ID (or ENTRA_TENANT_ID), GRAPH_CLIENT_ID (or
+ * ENTRA_CLIENT_ID), GRAPH_CLIENT_SECRET, PLATFORM_SENDER_EMAIL.
+ */
+export async function sendPlatformEmail(opts: {
+  to: string;
+  toName?: string;
+  subject: string;
+  html: string;
+  attachments?: PlatformEmailAttachment[];
+}): Promise<void> {
+  const tenant = process.env.GRAPH_TENANT_ID || process.env.ENTRA_TENANT_ID;
+  const clientId = process.env.GRAPH_CLIENT_ID || process.env.ENTRA_CLIENT_ID;
+  const clientSecret = process.env.GRAPH_CLIENT_SECRET;
+  const sender = process.env.PLATFORM_SENDER_EMAIL || "jeffreyallen@adams-electric.com";
+  if (!tenant || !clientId || !clientSecret) {
+    throw new Error("Graph credentials not configured (GRAPH_CLIENT_SECRET/GRAPH_CLIENT_ID/GRAPH_TENANT_ID)");
+  }
+
+  const tokenRes = await fetch(
+    `https://login.microsoftonline.com/${tenant}/oauth2/v2.0/token`,
+    {
+      method: "POST",
+      headers: { "Content-Type": "application/x-www-form-urlencoded" },
+      body: new URLSearchParams({
+        client_id: clientId,
+        client_secret: clientSecret,
+        grant_type: "client_credentials",
+        scope: "https://graph.microsoft.com/.default",
+      }),
+    },
+  );
+  const tokenData = await tokenRes.json();
+  if (!tokenRes.ok || !tokenData.access_token) {
+    throw new Error(`Graph token failed: ${tokenData.error_description || tokenRes.status}`);
+  }
+
+  const sendRes = await fetch(
+    `https://graph.microsoft.com/v1.0/users/${encodeURIComponent(sender)}/sendMail`,
+    {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${tokenData.access_token}`,
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({
+        message: {
+          subject: opts.subject,
+          body: { contentType: "html", content: opts.html },
+          toRecipients: [
+            { emailAddress: { address: opts.to, name: opts.toName || opts.to } },
+          ],
+          ...(opts.attachments?.length
+            ? {
+                attachments: opts.attachments.map((a) => ({
+                  "@odata.type": "#microsoft.graph.fileAttachment",
+                  name: a.name,
+                  contentType: a.contentType,
+                  contentBytes: Buffer.isBuffer(a.content)
+                    ? a.content.toString("base64")
+                    : Buffer.from(a.content, "utf8").toString("base64"),
+                })),
+              }
+            : {}),
+        },
+        saveToSentItems: true,
+      }),
+    },
+  );
+  if (!sendRes.ok) {
+    const err = await sendRes.json().catch(() => ({}));
+    throw new Error(`Graph sendMail failed (${sendRes.status}): ${err.error?.message || sendRes.statusText}`);
+  }
+}

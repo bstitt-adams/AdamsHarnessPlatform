@@ -86,29 +86,7 @@ const fallbackCategories = [
   { id: "project-delivery", name: "Project Delivery", slug: "project-delivery", icon: ArrowRightLeft, color: "bg-blue-700", courseCount: 5 },
 ];
 
-const fallbackWorkshops = [
-  {
-    title: "Preconstruction Kickoff Best Practices",
-    date: "January 15, 2025",
-    time: "2:00 PM EST",
-    type: "Live Workshop",
-    spots: 12,
-  },
-  {
-    title: "Project Closeout Deep Dive",
-    date: "January 22, 2025",
-    time: "1:00 PM EST",
-    type: "Live Workshop",
-    spots: 8,
-  },
-  {
-    title: "Field Leadership Roundtable",
-    date: "January 29, 2025",
-    time: "3:00 PM EST",
-    type: "Live Workshop",
-    spots: 15,
-  },
-];
+const fallbackWorkshops: { title: string; date: string; time: string; type: string; spots: number }[] = [];
 
 // Category icon mapping
 const CATEGORY_ICONS: Record<string, React.ElementType> = {
@@ -211,7 +189,7 @@ export default function AcademyPage() {
 
   // Use Firebase data or fallback when there's an error or no data
   const displayCourses = courses.length > 0 ? courses : (useFallback ? fallbackCourses : []);
-  const displayWorkshops = workshops.length > 0 ? workshops : (useFallback ? fallbackWorkshops : []);
+
   const displayCategories = categories.length > 0 ? categories : (useFallback ? fallbackCategories : []);
 
   return (
@@ -222,7 +200,7 @@ export default function AcademyPage() {
         <div className="container relative">
           <div className="max-w-4xl mx-auto text-center">
             <Badge className="mb-6 bg-blue-500/20 text-blue-400 border-blue-500/30">
-              Adams Electric Academy
+              Adams University
             </Badge>
             <h1 className="text-4xl font-bold tracking-tight sm:text-5xl md:text-6xl mb-6">
               Build Your Skills Through{" "}
@@ -467,71 +445,45 @@ export default function AcademyPage() {
           <div className="grid md:grid-cols-3 gap-6">
             {workshops.length > 0 ? (
               workshops.map((workshop, idx) => (
-                <Card key={workshop.id || workshop.title || `workshop-${idx}`} className="hover:shadow-lg transition-shadow">
-                  <CardHeader>
-                    <div className="flex items-center gap-2 mb-2">
-                      <Badge variant="outline" className="text-blue-600 border-blue-500/50">
-                        <Calendar className="h-3 w-3 mr-1" />
-                        {workshop.workshopType === "live" ? "Live Workshop" : "Recorded"}
-                      </Badge>
-                    </div>
-                    <CardTitle className="text-xl">{workshop.title}</CardTitle>
-                  </CardHeader>
-                  <CardContent>
-                    <div className="space-y-2 text-sm text-muted-foreground mb-4">
-                      <div className="flex items-center gap-2">
-                        <Calendar className="h-4 w-4" />
-                        {workshop.scheduledStart?.toDate().toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" })}
+                <Link key={workshop.id || workshop.title || `workshop-${idx}`} href={`/academy/workshops/${workshop.id}`}>
+                  <Card className="hover:shadow-lg transition-shadow h-full">
+                    <CardHeader>
+                      <div className="flex items-center gap-2 mb-2">
+                        <Badge variant="outline" className="text-blue-600 border-blue-500/50">
+                          <Calendar className="h-3 w-3 mr-1" />
+                          {workshop.workshopType === "live" ? "Live Workshop" : "Recorded"}
+                        </Badge>
                       </div>
-                      <div className="flex items-center gap-2">
-                        <Clock className="h-4 w-4" />
-                        {workshop.scheduledStart?.toDate().toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit", timeZoneName: "short" })}
+                      <CardTitle className="text-xl">{workshop.title}</CardTitle>
+                    </CardHeader>
+                    <CardContent>
+                      <div className="space-y-2 text-sm text-muted-foreground mb-4">
+                        <div className="flex items-center gap-2">
+                          <Calendar className="h-4 w-4" />
+                          {workshop.scheduledStart?.toDate().toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" })}
+                        </div>
+                        <div className="flex items-center gap-2">
+                          <Clock className="h-4 w-4" />
+                          {workshop.scheduledStart?.toDate().toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit", timeZoneName: "short" })}
+                        </div>
+                        <div className="flex items-center gap-2">
+                          <Users className="h-4 w-4" />
+                          {workshop.maxParticipants ? `${workshop.maxParticipants - workshop.registrationCount} spots remaining` : "Open registration"}
+                        </div>
                       </div>
-                      <div className="flex items-center gap-2">
-                        <Users className="h-4 w-4" />
-                        {workshop.maxParticipants ? `${workshop.maxParticipants - workshop.registrationCount} spots remaining` : "Open registration"}
-                      </div>
-                    </div>
-                    <Button className="w-full bg-blue-500 hover:bg-blue-600 text-slate-900">
-                      Register Now
-                    </Button>
-                  </CardContent>
-                </Card>
+                      <Button className="w-full bg-blue-500 hover:bg-blue-600 text-slate-900">
+                        Register Now
+                      </Button>
+                    </CardContent>
+                  </Card>
+                </Link>
               ))
-            ) : useFallback ? (
-              fallbackWorkshops.map((workshop) => (
-                <Card key={workshop.title} className="hover:shadow-lg transition-shadow">
-                  <CardHeader>
-                    <div className="flex items-center gap-2 mb-2">
-                      <Badge variant="outline" className="text-blue-600 border-blue-500/50">
-                        <Calendar className="h-3 w-3 mr-1" />
-                        {workshop.type}
-                      </Badge>
-                    </div>
-                    <CardTitle className="text-xl">{workshop.title}</CardTitle>
-                  </CardHeader>
-                  <CardContent>
-                    <div className="space-y-2 text-sm text-muted-foreground mb-4">
-                      <div className="flex items-center gap-2">
-                        <Calendar className="h-4 w-4" />
-                        {workshop.date}
-                      </div>
-                      <div className="flex items-center gap-2">
-                        <Clock className="h-4 w-4" />
-                        {workshop.time}
-                      </div>
-                      <div className="flex items-center gap-2">
-                        <Users className="h-4 w-4" />
-                        {workshop.spots} spots remaining
-                      </div>
-                    </div>
-                    <Button className="w-full bg-blue-500 hover:bg-blue-600 text-slate-900">
-                      Register Now
-                    </Button>
-                  </CardContent>
-                </Card>
-              ))
-            ) : null}
+            ) : (
+              <div className="col-span-3 text-center py-12 border-2 border-dashed rounded-2xl">
+                <Calendar className="h-10 w-10 mx-auto mb-3 text-muted-foreground" />
+                <p className="text-muted-foreground">No upcoming workshops scheduled yet — check back soon.</p>
+              </div>
+            )}
           </div>
         </div>
       </section>
@@ -590,7 +542,7 @@ export default function AcademyPage() {
             <h2 className="text-3xl font-bold mb-4">Ready to Start Learning?</h2>
             <p className="text-muted-foreground mb-8">
               Build the skills that power safe, predictable project delivery through
-              the Adams Electric Academy. Start your free trial today.
+              the Adams University. Start your free trial today.
             </p>
             <div className="flex flex-col sm:flex-row justify-center gap-4">
               <Button size="lg" className="bg-blue-500 hover:bg-blue-600 text-slate-900" asChild>
