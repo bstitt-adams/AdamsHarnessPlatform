@@ -338,6 +338,14 @@ service cloud.firestore {
       allow delete: if isAdmin();
     }
 
+    // Cron Manager registry + run history — admin only
+    match /cronJobs/{jobId} {
+      allow read, write: if isAdmin();
+    }
+    match /syncRuns/{runId} {
+      allow read, write: if isAdmin();
+    }
+
     // User Ideas (My Ideas)
     match /userIdeas/{ideaId} {
       allow read, create, update: if isAuthenticated();

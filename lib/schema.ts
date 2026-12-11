@@ -1257,6 +1257,40 @@ export interface UserReceiptDoc {
   updatedAt: Timestamp;
 }
 
+/** Registered scheduled job (Cron Manager) */
+export interface CronJobDoc {
+  id: string;
+  key: string;
+  name: string;
+  description?: string;
+  endpoint: string;
+  intervalMinutes: number;
+  enabled: boolean;
+  runningSince?: Timestamp | null;
+  nextRunAt?: Timestamp | null;
+  lastRunAt?: Timestamp | null;
+  lastStatus?: "success" | "error" | "skipped";
+  lastError?: string;
+  lastRunSummary?: string;
+  runCount: number;
+  consecutiveFailures: number;
+  createdAt: Timestamp;
+  updatedAt: Timestamp;
+}
+
+/** One execution record for a cron job */
+export interface SyncRunDoc {
+  id: string;
+  job: string;
+  startedAt: Timestamp;
+  finishedAt?: Timestamp;
+  status: "running" | "success" | "error";
+  httpStatus?: number;
+  summary?: string;
+  errors?: string[];
+  triggeredBy?: string;
+}
+
 /** User-submitted Idea / Process Improvement */
 export interface UserIdeaDoc {
   id: string;
@@ -2681,6 +2715,8 @@ export const COLLECTIONS = {
   AUTOMATION_RUNS: "automationRuns",
   USER_ORDERS: "userOrders",
   USER_RECEIPTS: "userReceipts",
+  CRON_JOBS: "cronJobs",
+  SYNC_RUNS: "syncRuns",
   USER_IDEAS: "userIdeas",
   USER_TRAINING_CERTS: "userTrainingCerts",
   PLATFORM_FORMS: "platformForms",

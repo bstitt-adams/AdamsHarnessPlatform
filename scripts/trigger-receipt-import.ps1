@@ -6,7 +6,7 @@ $repoRoot = Split-Path -Parent $PSScriptRoot
 $envFile = Join-Path $repoRoot ".env.local"
 
 $secret = $null
-$appUrl = "http://adams-platform-test.eastus.azurecontainer.io:3000"
+$appUrl = "https://adams-platform.delightfulground-f63f4c08.eastus2.azurecontainerapps.io"
 Get-Content $envFile | ForEach-Object {
     $line = $_.Trim()
     if ($line -match '^CRON_SECRET=(.+)$') { $secret = $Matches[1].Trim('"').Trim("'") }

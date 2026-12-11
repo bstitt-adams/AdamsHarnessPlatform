@@ -100,6 +100,7 @@ import {
   Laptop,
   QrCode,
   Lightbulb,
+  Timer,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 
@@ -312,6 +313,12 @@ const adminItems: { title: string; href: string; icon: React.ElementType; badge?
     icon: CalendarClock,
     badge: "AI",
     featureKey: "timeAutomations",
+  },
+  {
+    title: "Cron Manager",
+    href: "/portal/admin/cron-manager",
+    icon: Timer,
+    featureKey: "cronManager",
   },
 ];
 

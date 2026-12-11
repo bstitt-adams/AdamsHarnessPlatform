@@ -51,3 +51,6 @@ test-results/
 playwright-report/
 scripts/safety-import/data/
 scripts/migrate/data/
+
+# local cron/task logs
+scripts/*.log
