@@ -4,6 +4,7 @@ import React, { createContext, useContext, useState, useEffect, ReactNode } from
 import { onAuthStateChanged, User as FirebaseUser } from "firebase/auth";
 import { auth } from "@/lib/firebase";
 import { getTeamMemberByAuthUid, findAndLinkTeamMember, updateTeamMemberProfile, getTeamMemberById } from "@/lib/auth-team-member-link";
+import { hasEntraAccount, entraSignInEnabled } from "@/lib/auth/entra-session";
 import type { TeamMemberDoc } from "@/lib/schema";
 
 // User profile fields
@@ -215,7 +216,51 @@ export function UserProfileProvider({ children }: { children: ReactNode }) {
 
   // Listen to Firebase Auth state and fetch linked Team Member
   useEffect(() => {
+    // Entra session path — MSAL account exists but no Firebase user.
+    // Returns true when the profile was resolved from the linked Team Member.
+    const resolveEntraSession = async (): Promise<boolean> => {
+      if (!entraSignInEnabled()) return false;
+      if (!(await hasEntraAccount())) return false;
+      const teamMemberId = sessionStorage.getItem("adams_team_member_id");
+      if (!teamMemberId) return false;
+      try {
+        const teamMember = await getTeamMemberById(teamMemberId);
+        if (!teamMember) return false;
+        setIsAuthenticated(true);
+        setActualTeamMember(teamMember);
+        let viewedTeamMember = teamMember;
+        const previewId = sessionStorage.getItem("adams_view_as_team_member");
+        if ((teamMember.role === "admin" || teamMember.role === "superadmin") && previewId) {
+          const previewMember = await getTeamMemberById(previewId);
+          if (previewMember) viewedTeamMember = previewMember;
+        }
+        setLinkedTeamMember(viewedTeamMember);
+        const mappedProfile = mapTeamMemberToProfile(viewedTeamMember);
+        setProfile((prev) => ({
+          ...prev,
+          ...mappedProfile,
+          updatedAt: new Date().toISOString(),
+        }));
+        return true;
+      } catch (error) {
+        console.error("Error resolving Entra session:", error);
+        return false;
+      }
+    };
+
     if (!auth) {
+      if (entraSignInEnabled()) {
+        void resolveEntraSession().then((resolved) => {
+          if (!resolved) {
+            setIsAuthenticated(false);
+            setActualTeamMember(null);
+            setLinkedTeamMember(null);
+            setProfile(defaultProfile);
+          }
+          setIsLoading(false);
+        });
+        return;
+      }
       console.warn("Firebase Auth not initialized");
       setIsLoading(false);
       return;
@@ -281,6 +326,11 @@ export function UserProfileProvider({ children }: { children: ReactNode }) {
           console.error("Error fetching Team Member:", error);
         }
       } else {
+        // Entra session (no Firebase user) — resolve before demo/reset paths
+        if (await resolveEntraSession()) {
+          setIsLoading(false);
+          return;
+        }
         const demoRole = sessionStorage.getItem("adams_demo_role");
         if (process.env.NODE_ENV !== "production" && process.env.NEXT_PUBLIC_ENABLE_DEMO_LOGIN === "true" && demoRole) {
           const isDemoAdmin = demoRole === "admin";

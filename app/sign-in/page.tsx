@@ -14,6 +14,7 @@ import { Loader2, Eye, EyeOff, AlertCircle } from "lucide-react";
 import { auth, reconnectFirestore } from "@/lib/firebase";
 import { signInWithEmailAndPassword, signInWithCustomToken, signOut } from "firebase/auth";
 import { findAndLinkTeamMember } from "@/lib/auth-team-member-link";
+import { signInWithEntra, entraSignInEnabled } from "@/lib/auth/entra-session";
 
 export default function SignInPage() {
   const router = useRouter();
@@ -63,6 +64,40 @@ export default function SignInPage() {
       router.replace("/portal");
     } catch {
       setError("Dev login failed");
+      setIsLoading(false);
+    }
+  };
+
+  // Microsoft Entra SSO — id_token carries the Entra oid; server resolves the
+  // Team Member record and backfills entraOid on first sign-in.
+  const handleEntraSignIn = async () => {
+    setError("");
+    setIsLoading(true);
+    try {
+      const session = await signInWithEntra();
+      const syncResponse = await fetch("/api/auth/sync-team-member", {
+        method: "POST",
+        headers: { Authorization: `Bearer ${session.idToken}` },
+      });
+      const syncResult = await syncResponse.json().catch(() => ({}));
+      if (!syncResponse.ok || !syncResult.linked) {
+        setError("Your account is not linked to an active Adams Electric Team Member record.");
+        setIsLoading(false);
+        return;
+      }
+      sessionStorage.setItem("adams_authenticated", "true");
+      sessionStorage.setItem("adams_user_email", session.email);
+      sessionStorage.setItem("adams_user_name", session.name);
+      sessionStorage.setItem("adams_entra_oid", session.oid);
+      if (syncResult.teamMemberId) sessionStorage.setItem("adams_team_member_id", syncResult.teamMemberId);
+      if (syncResult.role) sessionStorage.setItem("adams_user_role", syncResult.role);
+      router.replace("/portal");
+      return;
+    } catch (err: any) {
+      if (err?.errorCode !== "user_cancelled") {
+        console.error("Entra sign-in error:", err);
+        setError("Microsoft sign-in failed. Please try again.");
+      }
       setIsLoading(false);
     }
   };
@@ -323,6 +358,35 @@ export default function SignInPage() {
                   "Sign In"
                 )}
               </Button>
+              {entraSignInEnabled() && (
+                <>
+                  <div className="relative py-1">
+                    <div className="absolute inset-0 flex items-center"><span className="w-full border-t" /></div>
+                    <div className="relative flex justify-center text-xs uppercase">
+                      <span className="bg-white dark:bg-slate-900 px-2 text-muted-foreground">or</span>
+                    </div>
+                  </div>
+                  <Button
+                    type="button"
+                    variant="outline"
+                    className="w-full h-11"
+                    disabled={isLoading}
+                    onClick={handleEntraSignIn}
+                  >
+                    {isLoading ? (
+                      <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                    ) : (
+                      <svg className="mr-2 h-4 w-4" viewBox="0 0 21 21" fill="none" aria-hidden="true">
+                        <rect x="1" y="1" width="9" height="9" fill="#f25022" />
+                        <rect x="11" y="1" width="9" height="9" fill="#7fba00" />
+                        <rect x="1" y="11" width="9" height="9" fill="#00a4ef" />
+                        <rect x="11" y="11" width="9" height="9" fill="#ffb900" />
+                      </svg>
+                    )}
+                    Sign in with Microsoft
+                  </Button>
+                </>
+              )}
             </form>
           </CardContent>
           <CardFooter className="flex flex-col gap-4 pt-0">

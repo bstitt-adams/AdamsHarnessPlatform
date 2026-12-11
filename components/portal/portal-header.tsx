@@ -79,9 +79,12 @@ export function PortalHeader() {
       if (auth) {
         await auth.signOut();
       }
+      const { signOutEntra } = await import("@/lib/auth/entra-session");
+      await signOutEntra();
       sessionStorage.removeItem("adams_authenticated");
       sessionStorage.removeItem("adams_user_email");
       sessionStorage.removeItem("adams_firebase_uid");
+      sessionStorage.removeItem("adams_entra_oid");
       sessionStorage.removeItem("adams_user_name");
       sessionStorage.removeItem("adams_team_member_id");
       sessionStorage.removeItem("adams_user_role");

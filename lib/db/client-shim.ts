@@ -19,6 +19,7 @@ import {
   type QuerySpec, type WhereOp, type DocData,
 } from "./types";
 import { encodeValue, decodeValue } from "./serialize";
+import { getEntraIdToken } from "@/lib/auth/entra-session";
 
 export interface PgDb { __pgDb: true }
 export const PG_DB: PgDb = { __pgDb: true };
@@ -123,7 +124,11 @@ export function query(ref: unknown, ...constraints: fs.QueryConstraint[]): fs.Qu
 // ---------- http ------------------------------------------------------------------
 
 async function authHeaders(): Promise<HeadersInit> {
-  const token = await auth?.currentUser?.getIdToken?.();
+  let token = await auth?.currentUser?.getIdToken?.();
+  if (!token) {
+    // Entra session (MSAL) — used when Firebase auth is absent/disabled
+    token = (await getEntraIdToken()) ?? undefined;
+  }
   const h: Record<string, string> = { "Content-Type": "application/json" };
   if (token) h.Authorization = `Bearer ${token}`;
   return h;

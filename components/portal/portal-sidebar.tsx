@@ -452,10 +452,14 @@ export function PortalSidebar() {
       if (auth) {
         await auth.signOut();
       }
+      // Sign out from Microsoft Entra (MSAL popup clears cached tokens)
+      const { signOutEntra } = await import("@/lib/auth/entra-session");
+      await signOutEntra();
       // Clear session storage
       sessionStorage.removeItem("adams_authenticated");
       sessionStorage.removeItem("adams_user_email");
       sessionStorage.removeItem("adams_firebase_uid");
+      sessionStorage.removeItem("adams_entra_oid");
       sessionStorage.removeItem("adams_user_name");
       sessionStorage.removeItem("adams_team_member_id");
       sessionStorage.removeItem("adams_user_role");

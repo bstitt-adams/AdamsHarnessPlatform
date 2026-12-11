@@ -1,10 +1,10 @@
 import { NextRequest, NextResponse } from "next/server";
 import { adminDb } from "@/lib/firebase-admin";
 import { ruleFor } from "@/lib/db/access-rules";
+import { decodeValue } from "@/lib/db/serialize";
 import type { QuerySpec } from "@/lib/db/types";
 import type { AuthenticatedActor } from "@/lib/auth/server-auth";
-import { ApiAuthError, authErrorResponse } from "@/lib/auth/server-auth";
-import { adminAuth } from "@/lib/firebase-admin";
+import { ApiAuthError, authErrorResponse, requireUser } from "@/lib/auth/server-auth";
 
 /**
  * Universal document gateway — Postgres mode only.
@@ -20,18 +20,9 @@ import { adminAuth } from "@/lib/firebase-admin";
 type RouteCtx = { params: Promise<{ path?: string[] }> };
 
 async function actor(request: NextRequest): Promise<AuthenticatedActor | null> {
-  const header = request.headers.get("authorization");
-  if (!header?.startsWith("Bearer ") || !adminAuth) return null;
+  if (!request.headers.get("authorization")?.startsWith("Bearer ")) return null;
   try {
-    const decoded = await adminAuth.verifyIdToken(header.slice(7));
-    // Minimal actor — role resolution happens in requireUser paths; for the
-    // data gateway we need uid/email/role for access checks.
-    return {
-      uid: decoded.uid,
-      email: typeof decoded.email === "string" ? decoded.email : "",
-      role: "team" as AuthenticatedActor["role"],
-      departmentIds: [],
-    };
+    return await requireUser(request);
   } catch {
     return null;
   }
@@ -107,7 +98,13 @@ export async function POST(request: NextRequest, { params }: RouteCtx) {
       const rule = ruleFor(spec.collection);
       if (rule.read === "admin" && !isAdminRole(a)) return NextResponse.json({ error: "Forbidden" }, { status: 403 });
       if ((rule.read === "auth" || rule.read === "owner") && !a) return NextResponse.json({ error: "Forbidden" }, { status: 403 });
-      const snap = await adminDb!.collection(spec.collection).get();
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      let q: any = adminDb!.collection(spec.collection);
+      for (const w of spec.wheres ?? []) q = q.where(w.field, w.op, decodeValue(w.value));
+      for (const o of spec.orderBys ?? []) q = q.orderBy(o.field, o.dir);
+      if (spec.startAfterValues?.length) q = q.startAfter(...spec.startAfterValues);
+      if (spec.limitCount) q = q.limit(spec.limitCount);
+      const snap = await q.get();
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
       let docs = (snap as any).docs.map((d: any) => ({ id: d.id, data: d.data() }));
       if (rule.read === "publishedOnly" && !a) docs = docs.filter((d: { data: { isPublished?: boolean } }) => d.data.isPublished === true);

@@ -73,7 +73,11 @@ export type Timestamp = import("firebase-admin/firestore").Timestamp;
 // ----- snapshots -----------------------------------------------------------------
 
 class DocSnapshot {
-  constructor(public readonly id: string, private readonly _data: DocData | undefined) {}
+  constructor(
+    public readonly id: string,
+    private readonly _data: DocData | undefined,
+    public readonly ref?: DocRef,
+  ) {}
   get exists() { return this._data !== undefined; }
   data() { return this._data; }
 }
@@ -93,7 +97,7 @@ class DocRef {
   collection(name: string) { return new CollectionRef(`${this.collectionPath}/${this.id}/${name}`); }
   async get() {
     const s = await pgStore.getDoc(this.collectionPath, this.id);
-    return new DocSnapshot(s.id, s.exists ? s.data() : undefined);
+    return new DocSnapshot(s.id, s.exists ? s.data() : undefined, this);
   }
   async set(data: DocData, opts?: { merge?: boolean }) {
     return pgStore.setDoc(this.collectionPath, this.id, data, opts?.merge ?? false);
@@ -137,7 +141,7 @@ class PgQuery {
   }
   async get() {
     const snaps = await pgStore.getDocs({ collection: this.collectionPath, ...this.spec });
-    return new PgQuerySnap(snaps.map((s) => new DocSnapshot(s.id, s.data())));
+    return new PgQuerySnap(snaps.map((s) => new DocSnapshot(s.id, s.data(), new DocRef(this.collectionPath, s.id))));
   }
 }
 
@@ -175,10 +179,10 @@ class TxAdapter {
   async get(refOrQuery: DocRef | PgQuery) {
     if (refOrQuery instanceof DocRef) {
       const s = await this.tx.getDoc(refOrQuery.collectionPath, refOrQuery.id);
-      return new DocSnapshot(s.id, s.exists ? s.data() : undefined);
+      return new DocSnapshot(s.id, s.exists ? s.data() : undefined, refOrQuery);
     }
     const snaps = await this.tx.getDocs({ collection: refOrQuery.collectionPath, ...refOrQuery.spec });
-    return new PgQuerySnap(snaps.map((s) => new DocSnapshot(s.id, s.data())));
+    return new PgQuerySnap(snaps.map((s) => new DocSnapshot(s.id, s.data(), new DocRef(refOrQuery.collectionPath, s.id))));
   }
   set(ref: DocRef, data: DocData, opts?: { merge?: boolean }) {
     this.tx.set(ref.collectionPath, ref.id, data, opts?.merge ?? false);

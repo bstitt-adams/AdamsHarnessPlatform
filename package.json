@@ -24,6 +24,7 @@
     "test:admin:teardown": "npx -y tsx scripts/admin-crud-tests.ts teardown"
   },
   "dependencies": {
+    "@azure/msal-browser": "^4.30.0",
     "@hello-pangea/dnd": "^18.0.1",
     "@hookform/resolvers": "^5.2.2",
     "@radix-ui/react-accordion": "^1.2.12",
