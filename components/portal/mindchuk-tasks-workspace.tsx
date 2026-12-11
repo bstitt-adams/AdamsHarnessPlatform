@@ -9,11 +9,23 @@ import {
   updateDoc,
   deleteDoc,
   doc,
+  query,
+  where,
   Timestamp,
 } from "firebase/firestore";
 import { auth, db } from "@/lib/firebase";
 import { COLLECTIONS } from "@/lib/schema";
 import { useUserProfile } from "@/contexts/user-profile-context";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
 import {
   Card,
   CardContent,
@@ -103,6 +115,8 @@ export interface UserTaskItem {
   ownerId?: string;
   ownerName?: string;
   sharedByName?: string;
+  sharedFromId?: string;
+  sharedFromSource?: "todo" | "rock" | "action";
 }
 
 const MAX_IMAGE_BYTES = 650 * 1024;
@@ -290,6 +304,14 @@ export function MindChukTasksWorkspace({
           ownerName: String(data.ownerName || viewedName),
           sharedByName:
             typeof data.sharedByName === "string" ? data.sharedByName : undefined,
+          sharedFromId:
+            typeof data.sharedFromId === "string" ? data.sharedFromId : undefined,
+          sharedFromSource:
+            data.sharedFromSource === "todo" ||
+            data.sharedFromSource === "rock" ||
+            data.sharedFromSource === "action"
+              ? data.sharedFromSource
+              : undefined,
         });
       });
 
@@ -486,6 +508,43 @@ export function MindChukTasksWorkspace({
         completed: nextCompleted,
         updatedAt: Timestamp.now(),
       });
+
+      // Keep linked copies in sync: completing a shared task updates the
+      // assigner's original, and completing the original completes shared copies.
+      const statusFor = (source: UserTaskItem["source"]) =>
+        nextCompleted
+          ? source === "action"
+            ? "completed"
+            : "complete"
+          : "in-progress";
+      const linked: Promise<unknown>[] = [];
+      if (item.sharedFromId && item.sharedFromSource) {
+        linked.push(
+          updateDoc(doc(db, getCollectionForSource(item.sharedFromSource), item.sharedFromId), {
+            status: statusFor(item.sharedFromSource),
+            completed: nextCompleted,
+            updatedAt: Timestamp.now(),
+          }),
+        );
+      }
+      const copies = await getDocs(
+        query(
+          collection(db, COLLECTIONS.TRACTION_TODOS),
+          where("sharedFromId", "==", item.id),
+          where("sharedFromSource", "==", item.source),
+        ),
+      );
+      copies.forEach((copyDoc) => {
+        linked.push(
+          updateDoc(copyDoc.ref, {
+            status: statusFor("todo"),
+            completed: nextCompleted,
+            updatedAt: Timestamp.now(),
+          }),
+        );
+      });
+      await Promise.all(linked);
+
       toast.success(nextCompleted ? "Marked done" : "Reopened");
       await loadTasks();
     } catch {
@@ -586,6 +645,13 @@ export function MindChukTasksWorkspace({
         completed: false,
         pinned: false,
         tags: Array.from(new Set([...item.tags, "shared"])),
+        ...(item.url ? { url: item.url } : {}),
+        ...(item.attachmentBase64
+          ? {
+              attachmentBase64: item.attachmentBase64,
+              attachmentName: item.attachmentName || "attachment",
+            }
+          : {}),
         dueDate,
         sharedById: currentMemberId || currentUid,
         sharedByName: viewedName,
@@ -605,16 +671,22 @@ export function MindChukTasksWorkspace({
     }
   };
 
-  const handleDeleteTask = async (item: UserTaskItem) => {
-    if (!db) return;
-    if (!confirm(`Delete "${item.title}"?`)) return;
+  const [itemToDelete, setItemToDelete] = useState<UserTaskItem | null>(null);
+  const [isDeleting, setIsDeleting] = useState(false);
+
+  const confirmDelete = async () => {
+    if (!db || !itemToDelete) return;
+    setIsDeleting(true);
     try {
-      const colName = getCollectionForSource(item.source);
-      await deleteDoc(doc(db, colName, item.id));
+      const colName = getCollectionForSource(itemToDelete.source);
+      await deleteDoc(doc(db, colName, itemToDelete.id));
       toast.success("Item deleted");
+      setItemToDelete(null);
       await loadTasks();
     } catch {
       toast.error("Failed to delete item");
+    } finally {
+      setIsDeleting(false);
     }
   };
 
@@ -1271,7 +1343,7 @@ export function MindChukTasksWorkspace({
                           size="icon"
                           className="h-8 w-8"
                           title="Delete"
-                          onClick={() => void handleDeleteTask(item)}
+                          onClick={() => setItemToDelete(item)}
                         >
                           <Trash2 className="h-4 w-4 text-destructive" />
                         </Button>
@@ -1430,7 +1502,7 @@ export function MindChukTasksWorkspace({
                           <Button
                             variant="ghost"
                             size="icon"
-                            onClick={() => void handleDeleteTask(task)}
+                            onClick={() => setItemToDelete(task)}
                           >
                             <Trash2 className="h-4 w-4 text-destructive" />
                           </Button>
@@ -1444,6 +1516,37 @@ export function MindChukTasksWorkspace({
           )}
         </CardContent>
       </Card>
+
+      <AlertDialog
+        open={itemToDelete !== null}
+        onOpenChange={(open) => {
+          if (!open && !isDeleting) setItemToDelete(null);
+        }}
+      >
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Delete this item?</AlertDialogTitle>
+            <AlertDialogDescription>
+              <span className="font-medium text-foreground">
+                {itemToDelete?.title}
+              </span>
+              <br />
+              This {getKindMeta(itemToDelete?.kind || "task").label.toLowerCase()} will be
+              permanently removed. This action cannot be undone.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel disabled={isDeleting}>Cancel</AlertDialogCancel>
+            <AlertDialogAction
+              onClick={confirmDelete}
+              disabled={isDeleting}
+              className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+            >
+              {isDeleting ? "Deleting…" : "Delete"}
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </div>
   );
 }
