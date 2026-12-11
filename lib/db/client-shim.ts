@@ -101,7 +101,7 @@ export function limitToLast(n: number): fs.QueryConstraint {
   return fs.limitToLast(n);
 }
 export function startAfter(...values: unknown[]): fs.QueryConstraint {
-  if (usePg()) return { __pgStartAfter: true, values } as unknown as fs.QueryConstraint;
+  if (usePg()) return { __pgStartAfter: true, values: values.map(encodeValue) } as unknown as fs.QueryConstraint;
   return fs.startAfter(...(values as never[]));
 }
 
@@ -154,6 +154,7 @@ class DocSnap {
   ) {}
   exists(): boolean { return this._data !== undefined; }
   data() { return this._data; }
+  get(field: string) { return this._data?.[field]; }
   get ref() { return this._ref; }
 }
 class QuerySnap {

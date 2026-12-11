@@ -128,7 +128,7 @@ export async function POST(request: NextRequest, { params }: RouteCtx) {
       let q: any = adminDb!.collection(spec.collection);
       for (const w of spec.wheres ?? []) q = q.where(w.field, w.op, decodeValue(w.value));
       for (const o of spec.orderBys ?? []) q = q.orderBy(o.field, o.dir);
-      if (spec.startAfterValues?.length) q = q.startAfter(...spec.startAfterValues);
+      if (spec.startAfterValues?.length) q = q.startAfter(...spec.startAfterValues.map(decodeValue));
       if (spec.limitCount) q = q.limit(spec.limitCount);
       const snap = await q.get();
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
