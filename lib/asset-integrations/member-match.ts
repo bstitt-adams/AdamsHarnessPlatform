@@ -186,6 +186,19 @@ function scoreMember(
 }
 
 /**
+ * Strip MDM naming decorations so device displayNames like "OLD Alex Helvey",
+ * "Jery Zelaya OLD", "(new) Davis Lough" reduce to the embedded person name.
+ */
+export function stripDeviceNameDecor(name: string): string {
+  return name
+    .replace(/\((old|new|retired|spare|decommissioned)\)/gi, " ")
+    .replace(/^\s*(old|new)\s*[-_:]?\s+/i, "")
+    .replace(/\s+[-_:]?\s*(old|new)\s*$/i, "")
+    .replace(/\s{2,}/g, " ")
+    .trim();
+}
+
+/**
  * Exact-email match when decisive, plus ranked fuzzy candidates (top `limit`,
  * score ≥ 0.45). Deterministic — no AI required.
  */

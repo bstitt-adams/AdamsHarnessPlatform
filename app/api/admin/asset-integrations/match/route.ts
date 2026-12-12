@@ -3,7 +3,7 @@ import { ApiAuthError, authErrorResponse, requireAdmin } from "@/lib/auth/server
 import { adminDb } from "@/lib/firebase-admin";
 import { COLLECTIONS, type AssetProvider, type TeamMemberDoc } from "@/lib/schema";
 import { Timestamp } from "@/lib/db/admin-shim";
-import { aiRecommendMembers, matchRemoteOwner } from "@/lib/asset-integrations/member-match";
+import { aiRecommendMembers, matchRemoteOwner, stripDeviceNameDecor } from "@/lib/asset-integrations/member-match";
 import type { HermesRemoteRow } from "@/lib/asset-integrations/hermes-remote";
 
 /**
@@ -46,7 +46,7 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: "remote record required" }, { status: 400 });
 
     const memberQuery = {
-      ownerName: remote.ownerName || (provider === "jamf" ? remote.displayName : ""),
+      ownerName: remote.ownerName || (provider === "jamf" ? stripDeviceNameDecor(remote.displayName ?? "") : ""),
       ownerEmail: remote.ownerEmail,
       provider,
       displayName: remote.displayName ?? remote.remoteId,

@@ -3,7 +3,7 @@ import { ApiAuthError, authErrorResponse, requireAdmin } from "@/lib/auth/server
 import { adminDb } from "@/lib/firebase-admin";
 import { COLLECTIONS, type AssetProvider, type AssetExternalLinkDoc, type TeamMemberDoc, type UserAssetDoc } from "@/lib/schema";
 import { searchRemoteViaHermes, type HermesRemoteRow } from "@/lib/asset-integrations/hermes-remote";
-import { matchRemoteOwner } from "@/lib/asset-integrations/member-match";
+import { matchRemoteOwner, stripDeviceNameDecor } from "@/lib/asset-integrations/member-match";
 
 /**
  * GET /api/admin/asset-integrations/search?provider=jamf|ninjaOne&q=...
@@ -56,7 +56,7 @@ export async function GET(request: NextRequest) {
       // Jamf mobile device names often ARE the person's name ("Elias Camargo")
       // while ownerName is empty — fall back to displayName as match subject.
       const match = matchRemoteOwner(
-        { ownerName: r.ownerName || (provider === "jamf" ? r.displayName : ""), ownerEmail: r.ownerEmail },
+        { ownerName: r.ownerName || (provider === "jamf" ? stripDeviceNameDecor(r.displayName) : ""), ownerEmail: r.ownerEmail },
         members,
         3,
       );
