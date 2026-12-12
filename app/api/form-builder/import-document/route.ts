@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { ApiAuthError, authErrorResponse, requireUser } from "@/lib/auth/server-auth";
 import type {
   FormControlType,
   FormFieldDefinition,
@@ -153,6 +154,7 @@ function inferControlFromLabel(label: string): {
 
 export async function POST(request: NextRequest) {
   try {
+    await requireUser(request);
     const formData = await request.formData();
     const file = formData.get("file");
     if (!(file instanceof File)) {
@@ -287,6 +289,7 @@ export async function POST(request: NextRequest) {
       fields,
     });
   } catch (error) {
+    if (error instanceof ApiAuthError) return authErrorResponse(error);
     console.error("Error importing PDF/Word form:", error);
     return NextResponse.json(
       { error: error instanceof Error ? error.message : "Failed to import document form" },

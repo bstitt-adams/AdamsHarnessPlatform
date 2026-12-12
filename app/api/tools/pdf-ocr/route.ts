@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import OpenAI from "openai";
+import { ApiAuthError, authErrorResponse, requireUser } from "@/lib/auth/server-auth";
 
 interface ExtractedField {
   id: number;
@@ -11,6 +12,7 @@ interface ExtractedField {
 
 export async function POST(request: NextRequest) {
   try {
+    await requireUser(request);
     const apiKey = process.env.OPENAI_API_KEY;
     if (!apiKey) {
       return NextResponse.json(
@@ -129,6 +131,7 @@ Generate realistic extracted data as if OCR was performed on a handwritten form.
     });
 
   } catch (error: any) {
+    if (error instanceof ApiAuthError) return authErrorResponse(error);
     console.error("PDF OCR error:", error);
 
     if (error?.status === 401) {

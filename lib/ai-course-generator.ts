@@ -1,3 +1,4 @@
+import { adamsFetch } from "@/lib/adams-harness/client-api";
 /**
  * AI Course Content Generator
  * Provides AI-powered generation for course syllabi, lessons, quizzes, and exams
@@ -72,7 +73,7 @@ export interface GeneratedExam {
 
 // API call helper
 async function callAI(systemPrompt: string, userPrompt: string): Promise<string> {
-  const response = await fetch("/api/ai/course-generate", {
+  const response = await adamsFetch("/api/ai/course-generate", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ systemPrompt, userPrompt }),

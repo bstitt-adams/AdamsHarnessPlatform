@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { ApiAuthError, authErrorResponse, requireUser } from "@/lib/auth/server-auth";
 
 interface CourseGenerateRequest {
   systemPrompt: string;
@@ -7,6 +8,7 @@ interface CourseGenerateRequest {
 
 export async function POST(request: NextRequest) {
   try {
+    await requireUser(request);
     const body: CourseGenerateRequest = await request.json();
     const { systemPrompt, userPrompt } = body;
 
@@ -40,6 +42,7 @@ export async function POST(request: NextRequest) {
 
     return NextResponse.json({ success: true, content });
   } catch (error) {
+    if (error instanceof ApiAuthError) return authErrorResponse(error);
     console.error("AI Course Generate error:", error);
     return NextResponse.json(
       { success: false, error: "Failed to generate content" },

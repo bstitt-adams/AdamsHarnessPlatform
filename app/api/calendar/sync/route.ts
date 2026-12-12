@@ -1,8 +1,10 @@
 import { NextRequest, NextResponse } from "next/server";
 import { syncMeetingToCalendars, updateMeetingOnCalendars, deleteMeetingFromCalendars, PlatformMeeting } from "@/lib/calendar-sync-service";
+import { ApiAuthError, authErrorResponse, requireUser } from "@/lib/auth/server-auth";
 
 export async function POST(request: NextRequest) {
   try {
+    await requireUser(request);
     const body = await request.json();
     const { userId, meeting, action, externalIds } = body;
 
@@ -57,6 +59,7 @@ export async function POST(request: NextRequest) {
 
     return NextResponse.json(result);
   } catch (error) {
+    if (error instanceof ApiAuthError) return authErrorResponse(error);
     console.error("Calendar sync error:", error);
     return NextResponse.json(
       { error: error instanceof Error ? error.message : "Internal server error" },

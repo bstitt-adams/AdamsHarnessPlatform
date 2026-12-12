@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { ApiAuthError, authErrorResponse, requireUser } from "@/lib/auth/server-auth";
 
 const ANALYSIS_PROMPT = `You are an expert document analyzer for proposals, grants, RFPs, contracts, and agreements. Analyze the provided document and extract structured information.
 
@@ -110,6 +111,7 @@ Identify all parties that may require signatures.`;
 
 export async function POST(request: NextRequest) {
   try {
+    await requireUser(request);
     const formData = await request.formData();
     const file = formData.get("file") as File | null;
     const documentType = formData.get("documentType") as string | null;
@@ -192,6 +194,7 @@ export async function POST(request: NextRequest) {
       extractedTextLength: extractedText.length,
     });
   } catch (error) {
+    if (error instanceof ApiAuthError) return authErrorResponse(error);
     console.error("Document analysis error:", error);
     return NextResponse.json(
       { success: false, error: "Failed to analyze document" },

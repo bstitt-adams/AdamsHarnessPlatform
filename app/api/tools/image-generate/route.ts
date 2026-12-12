@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import OpenAI from "openai";
+import { ApiAuthError, authErrorResponse, requireUser } from "@/lib/auth/server-auth";
 
 // Valid sizes for DALL-E 3
 const VALID_SIZES = ["1024x1024", "1792x1024", "1024x1792"] as const;
@@ -11,6 +12,7 @@ type ImageQuality = typeof VALID_QUALITY[number];
 
 export async function POST(request: NextRequest) {
   try {
+    await requireUser(request);
     const apiKey = process.env.OPENAI_API_KEY;
     if (!apiKey) {
       return NextResponse.json(
@@ -87,6 +89,8 @@ export async function POST(request: NextRequest) {
     });
 
   } catch (error: any) {
+    if (error instanceof ApiAuthError) return authErrorResponse(error);
+
     console.error("Image generation error:", error);
 
     if (error?.status === 401) {

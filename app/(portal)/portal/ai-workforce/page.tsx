@@ -62,6 +62,7 @@ import { COLLECTIONS, type AIEmployeeDoc, type AIEmployeeChatDoc } from "@/lib/s
 import { toast } from "sonner";
 import { useUserProfile } from "@/contexts/user-profile-context";
 import Link from "next/link";
+import { adamsFetch } from "@/lib/adams-harness/client-api";
 import {
   AI_EMPLOYEE_CONFIGS,
   AI_EMPLOYEE_ROLES,
@@ -118,7 +119,7 @@ export default function AIWorkforcePage() {
   const checkAIStatus = async () => {
     setAiStatus("checking");
     try {
-      const response = await fetch("/api/ai/chat", {
+      const response = await adamsFetch("/api/ai/chat", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -442,7 +443,7 @@ export default function AIWorkforcePage() {
 
     try {
       // Call the AI API
-      const response = await fetch("/api/ai/chat", {
+      const response = await adamsFetch("/api/ai/chat", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({

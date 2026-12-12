@@ -1,5 +1,55 @@
 import { NextRequest, NextResponse } from "next/server";
 import OpenAI from "openai";
+import { promises as dns } from "dns";
+import { ApiAuthError, authErrorResponse, requireUser } from "@/lib/auth/server-auth";
+
+// SSRF guard — block private/link-local/metadata targets (incl. the Hermes
+// sidecar at 127.0.0.1:8642 and Azure IMDS at 169.254.169.254).
+const BLOCKED_HOSTS = new Set(["localhost", "metadata.google.internal"]);
+const BLOCKED_HOST_SUFFIXES = [".internal", ".local", ".localhost", ".azurecontainerapps.io"];
+
+function isPrivateIp(ip: string): boolean {
+  if (ip === "::1" || ip === "::") return true;
+  if (ip.startsWith("fe80:") || ip.startsWith("fc") || ip.startsWith("fd")) return true;
+  const v6Mapped = ip.match(/^::ffff:(\d+\.\d+\.\d+\.\d+)$/);
+  const v4 = v6Mapped ? v6Mapped[1] : ip;
+  const parts = v4.split(".");
+  if (parts.length !== 4 || parts.some((p) => !/^\d+$/.test(p))) return true; // non-ipv4 → block
+  const [a, b] = parts.map(Number);
+  if (a === 0 || a === 10 || a === 127) return true;
+  if (a === 169 && b === 254) return true; // link-local / IMDS
+  if (a === 172 && b >= 16 && b <= 31) return true;
+  if (a === 192 && b === 168) return true;
+  if (a === 100 && b >= 64 && b <= 127) return true; // CGNAT
+  if (a >= 224) return true; // multicast/reserved/broadcast
+  return false;
+}
+
+async function assertFetchableUrl(rawUrl: string): Promise<void> {
+  const url = new URL(rawUrl);
+  if (url.protocol !== "http:" && url.protocol !== "https:") {
+    throw new Error("Only http(s) URLs are allowed");
+  }
+  const host = url.hostname.toLowerCase();
+  if (BLOCKED_HOSTS.has(host) || BLOCKED_HOST_SUFFIXES.some((s) => host.endsWith(s))) {
+    throw new Error("This URL is not allowed");
+  }
+  // Literal IP in the URL
+  if (/^[\d.]+$/.test(host) || host.includes(":")) {
+    if (isPrivateIp(host)) throw new Error("This URL is not allowed");
+    return;
+  }
+  // Resolve and check every address the name points at
+  let addrs: string[] = [];
+  try {
+    addrs = (await dns.lookup(host, { all: true })).map((r) => r.address);
+  } catch {
+    throw new Error("Could not resolve hostname");
+  }
+  if (!addrs.length || addrs.some(isPrivateIp)) {
+    throw new Error("This URL is not allowed");
+  }
+}
 
 interface CrawlResult {
   url: string;
@@ -13,6 +63,8 @@ interface CrawlResult {
 
 export async function POST(request: NextRequest) {
   try {
+    // Authenticated users only — this performs server-side fetches.
+    await requireUser(request);
     const body = await request.json();
     const { url, depth = 1, extractType = "all" } = body;
 
@@ -23,12 +75,12 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    // Validate URL
+    // Validate URL + SSRF blocklist
     try {
-      new URL(url);
-    } catch {
+      await assertFetchableUrl(url);
+    } catch (err) {
       return NextResponse.json(
-        { success: false, error: "Invalid URL format" },
+        { success: false, error: err instanceof Error ? err.message : "Invalid URL format" },
         { status: 400 }
       );
     }
@@ -138,6 +190,7 @@ export async function POST(request: NextRequest) {
     });
 
   } catch (error: any) {
+    if (error instanceof ApiAuthError) return authErrorResponse(error);
     console.error("Crawl error:", error);
 
     return NextResponse.json(

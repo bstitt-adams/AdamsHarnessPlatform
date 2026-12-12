@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getLLMConfig, createOpenAIClient } from "@/lib/openai-config";
+import { ApiAuthError, authErrorResponse, requireUser } from "@/lib/auth/server-auth";
 
 interface GenerateMilestonesRequest {
   proposalName: string;
@@ -179,6 +180,7 @@ function generateFallbackMilestones(request: GenerateMilestonesRequest): Milesto
 
 export async function POST(request: NextRequest) {
   try {
+    await requireUser(request);
     const body: GenerateMilestonesRequest = await request.json();
     const { proposalName, proposalType, description, startDate, endDate, existingMilestones } = body;
 
@@ -242,6 +244,7 @@ Respond ONLY with a JSON array in this format:
     return NextResponse.json({ success: true, milestones });
 
   } catch (error) {
+    if (error instanceof ApiAuthError) return authErrorResponse(error);
     console.error("Generate milestones error:", error);
     return NextResponse.json(
       { success: false, error: "Failed to generate milestones" },

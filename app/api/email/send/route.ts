@@ -1,8 +1,11 @@
 import { NextRequest, NextResponse } from "next/server";
 import { sendEmail, sendNotificationEmail, sendMeetingInvitation, EMAIL_ACCOUNTS } from "@/lib/email-service";
+import { ApiAuthError, authErrorResponse, requireUser } from "@/lib/auth/server-auth";
 
 export async function POST(request: NextRequest) {
   try {
+    // Sends as @adams-electric.com — must never be an open relay.
+    await requireUser(request);
     const body = await request.json();
     const { 
       accountId, 
@@ -91,6 +94,7 @@ export async function POST(request: NextRequest) {
       );
     }
   } catch (error) {
+    if (error instanceof ApiAuthError) return authErrorResponse(error);
     console.error("Error in email send API:", error);
     return NextResponse.json(
       { error: error instanceof Error ? error.message : "Internal server error" },

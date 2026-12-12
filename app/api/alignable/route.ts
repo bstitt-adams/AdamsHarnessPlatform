@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { ApiAuthError, authErrorResponse, requireUser } from "@/lib/auth/server-auth";
 
 const ALIGNABLE_API_BASE = "https://api.alignable.com/v1";
 
@@ -16,6 +17,7 @@ const ALIGNABLE_API_BASE = "https://api.alignable.com/v1";
 
 export async function POST(request: NextRequest) {
   try {
+    await requireUser(request);
     const body = await request.json();
     const { action, apiKey, accessToken, searchParams, data } = body;
 
@@ -286,6 +288,7 @@ export async function POST(request: NextRequest) {
         );
     }
   } catch (error) {
+    if (error instanceof ApiAuthError) return authErrorResponse(error);
     console.error("Alignable API error:", error);
     return NextResponse.json(
       { error: "Internal server error", details: (error as Error).message },

@@ -11,6 +11,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Loader2, RefreshCw, Send, Unlink, Link2, MessageCircle, MessageSquare } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { adamsFetch } from "@/lib/adams-harness/client-api";
 
 interface UserRow {
   id: string;
@@ -87,7 +88,7 @@ export default function MailAdminPage() {
   async function handleVerify(userId: string) {
     setWorking((w) => ({ ...w, [userId]: true }));
     try {
-      const response = await fetch("/api/mail/verify", {
+      const response = await adamsFetch("/api/mail/verify", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ userId }),
@@ -109,7 +110,7 @@ export default function MailAdminPage() {
   async function handleTestSend(userId: string) {
     setWorking((w) => ({ ...w, [userId]: true }));
     try {
-      const response = await fetch("/api/mail/test-send", {
+      const response = await adamsFetch("/api/mail/test-send", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ userId }),

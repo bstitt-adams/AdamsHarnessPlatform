@@ -44,6 +44,7 @@ import {
 import { cn } from "@/lib/utils";
 import { toast } from "sonner";
 import { useUserProfile } from "@/contexts/user-profile-context";
+import { adamsFetch } from "@/lib/adams-harness/client-api";
 
 // Alignable integration types
 interface AlignableProfile {
@@ -116,7 +117,6 @@ export default function AlignableAdminPage() {
 
   // Integration states
   const [integrations, setIntegrations] = useState({
-    ghlCrm: { enabled: false, status: "Not Connected", apiKey: "" },
     emailMarketing: { enabled: false, status: "Not Connected", provider: "" },
     socialMedia: { enabled: false, status: "Not Connected", platforms: [] as string[] },
     accounting: { enabled: false, status: "Not Connected", provider: "" },
@@ -140,7 +140,7 @@ export default function AlignableAdminPage() {
     
     setIsLoading(true);
     try {
-      const response = await fetch("/api/alignable", {
+      const response = await adamsFetch("/api/alignable", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -194,7 +194,7 @@ export default function AlignableAdminPage() {
 
   const fetchProfile = async (key: string, token: string) => {
     try {
-      const response = await fetch("/api/alignable", {
+      const response = await adamsFetch("/api/alignable", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -216,7 +216,7 @@ export default function AlignableAdminPage() {
   const fetchConnections = async () => {
     setIsLoading(true);
     try {
-      const response = await fetch("/api/alignable", {
+      const response = await adamsFetch("/api/alignable", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -240,7 +240,7 @@ export default function AlignableAdminPage() {
   const fetchPosts = async () => {
     setIsLoading(true);
     try {
-      const response = await fetch("/api/alignable", {
+      const response = await adamsFetch("/api/alignable", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -264,7 +264,7 @@ export default function AlignableAdminPage() {
   const fetchRecommendations = async () => {
     setIsLoading(true);
     try {
-      const response = await fetch("/api/alignable", {
+      const response = await adamsFetch("/api/alignable", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -293,7 +293,7 @@ export default function AlignableAdminPage() {
 
     setIsLoading(true);
     try {
-      const response = await fetch("/api/alignable", {
+      const response = await adamsFetch("/api/alignable", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -330,7 +330,7 @@ export default function AlignableAdminPage() {
 
     setIsLoading(true);
     try {
-      const response = await fetch("/api/alignable", {
+      const response = await adamsFetch("/api/alignable", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -751,96 +751,6 @@ export default function AlignableAdminPage() {
 
             {/* Integrations Tab */}
             <TabsContent value="integrations" className="space-y-4">
-              <Card>
-                <CardHeader>
-                  <CardTitle className="flex items-center gap-2">
-                    <Plug className="h-5 w-5" />
-                    GoHighLevel (GHL) Integration
-                  </CardTitle>
-                  <CardDescription>
-                    Connect Alignable with your GoHighLevel CRM to sync customer data and interactions
-                  </CardDescription>
-                </CardHeader>
-                <CardContent className="space-y-6">
-                  <div className="flex items-center justify-between">
-                    <div className="flex items-start gap-3">
-                      <div className="p-2 bg-primary/10 rounded-lg">
-                        <Database className="h-5 w-5 text-primary" />
-                      </div>
-                      <div>
-                        <Label className="font-medium">CRM Sync</Label>
-                        <p className="text-sm text-muted-foreground">
-                          Connect your GHL CRM to sync customer data and interactions from Alignable
-                        </p>
-                      </div>
-                    </div>
-                    <div className="flex items-center gap-2">
-                      <Badge variant={integrations.ghlCrm.enabled ? "default" : "outline"}>
-                        {integrations.ghlCrm.status}
-                      </Badge>
-                      <Switch 
-                        checked={integrations.ghlCrm.enabled}
-                        onCheckedChange={(checked) => {
-                          setIntegrations(prev => ({
-                            ...prev,
-                            ghlCrm: { ...prev.ghlCrm, enabled: checked, status: checked ? "Connected" : "Not Connected" }
-                          }));
-                          toast.success(checked ? "GHL CRM integration enabled" : "GHL CRM integration disabled");
-                        }}
-                      />
-                    </div>
-                  </div>
-
-                  {integrations.ghlCrm.enabled && (
-                    <div className="space-y-4 pl-11">
-                      <div className="space-y-2">
-                        <Label>GHL API Key</Label>
-                        <Input 
-                          type="password" 
-                          placeholder="Enter your GoHighLevel API key"
-                          value={integrations.ghlCrm.apiKey}
-                          onChange={(e) => setIntegrations(prev => ({
-                            ...prev,
-                            ghlCrm: { ...prev.ghlCrm, apiKey: e.target.value }
-                          }))}
-                        />
-                        <p className="text-xs text-muted-foreground">
-                          Your API key is stored securely and used to sync data between Alignable and GHL
-                        </p>
-                      </div>
-                      <div className="flex items-center gap-2">
-                        <Button size="sm" variant="outline" onClick={() => toast.success("GHL connection test initiated")}>
-                          Test Connection
-                        </Button>
-                        <Button size="sm" onClick={() => toast.success("GHL settings saved")}>
-                          Save Settings
-                        </Button>
-                      </div>
-                    </div>
-                  )}
-
-                  <div className="pt-4 border-t">
-                    <h4 className="font-medium mb-3">Sync Options</h4>
-                    <div className="space-y-3">
-                      {[
-                        { label: "Import Alignable connections as GHL contacts", desc: "Automatically create contacts in GHL from your Alignable network" },
-                        { label: "Sync interaction history", desc: "Track messages, recommendations, and engagement in GHL" },
-                        { label: "Create opportunities from Alignable leads", desc: "Convert business connections into sales opportunities" },
-                        { label: "Map Alignable industries to GHL tags", desc: "Organize contacts by business industry" },
-                      ].map((option, i) => (
-                        <div key={i} className="flex items-start gap-3">
-                          <Switch defaultChecked={i < 2} id={`ghl-option-${i}`} />
-                          <div>
-                            <Label htmlFor={`ghl-option-${i}`} className="font-medium">{option.label}</Label>
-                            <p className="text-sm text-muted-foreground">{option.desc}</p>
-                          </div>
-                        </div>
-                      ))}
-                    </div>
-                  </div>
-                </CardContent>
-              </Card>
-
               <div className="grid gap-4 md:grid-cols-2">
                 <Card>
                   <CardHeader>
@@ -874,7 +784,6 @@ export default function AlignableAdminPage() {
                         <SelectItem value="convertkit">ConvertKit</SelectItem>
                         <SelectItem value="activecampaign">ActiveCampaign</SelectItem>
                         <SelectItem value="klaviyo">Klaviyo</SelectItem>
-                        <SelectItem value="ghl">GoHighLevel (Built-in)</SelectItem>
                       </SelectContent>
                     </Select>
                     <div className="space-y-2 text-sm text-muted-foreground">
@@ -963,7 +872,6 @@ export default function AlignableAdminPage() {
                         <SelectItem value="xero">Xero</SelectItem>
                         <SelectItem value="freshbooks">FreshBooks</SelectItem>
                         <SelectItem value="wave">Wave</SelectItem>
-                        <SelectItem value="stripe">Stripe</SelectItem>
                       </SelectContent>
                     </Select>
                     <div className="space-y-2 text-sm text-muted-foreground">
@@ -1007,7 +915,6 @@ export default function AlignableAdminPage() {
                         <SelectItem value="monday">Monday.com</SelectItem>
                         <SelectItem value="clickup">ClickUp</SelectItem>
                         <SelectItem value="notion">Notion</SelectItem>
-                        <SelectItem value="ghl">GoHighLevel</SelectItem>
                       </SelectContent>
                     </Select>
                     <div className="space-y-2 text-sm text-muted-foreground">

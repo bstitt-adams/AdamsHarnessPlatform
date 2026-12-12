@@ -1,6 +1,7 @@
 "use client";
 
 import { auth } from "@/lib/firebase";
+import { getEntraIdToken } from "@/lib/auth/entra-session";
 
 export async function adamsFetch(
   path: string,
@@ -9,10 +10,10 @@ export async function adamsFetch(
   // On direct loads/refreshes, wait for Firebase to restore the persisted session.
   await auth?.authStateReady();
   const user = auth?.currentUser;
-  if (!user) {
+  const token = user ? await user.getIdToken() : await getEntraIdToken();
+  if (!token) {
     throw new Error("Not signed in");
   }
-  const token = await user.getIdToken();
   const headers = new Headers(init.headers);
   headers.set("Authorization", `Bearer ${token}`);
   if (init.body && !headers.has("Content-Type")) {

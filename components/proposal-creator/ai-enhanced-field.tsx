@@ -9,6 +9,7 @@ import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/comp
 import { Sparkles, Loader2, Check, RotateCcw } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { toast } from "sonner";
+import { adamsFetch } from "@/lib/adams-harness/client-api";
 
 interface AIEnhancedFieldProps {
   id: string;
@@ -46,7 +47,7 @@ export function AIEnhancedField({
     setPreviousValue(value);
     try {
       const prompt = buildPrompt(documentType, fieldContext, value, additionalContext);
-      const response = await fetch("/api/ai/enhance-text", {
+      const response = await adamsFetch("/api/ai/enhance-text", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ text: value || "", context: { type: documentType + "_" + fieldContext, documentType, fieldContext, ...additionalContext }, prompt }),

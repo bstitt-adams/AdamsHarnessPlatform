@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { ApiAuthError, authErrorResponse, requireUser } from "@/lib/auth/server-auth";
 
 interface GenerateBudgetRequest {
   proposalName: string;
@@ -115,6 +116,7 @@ function generateFallbackBudget(request: GenerateBudgetRequest): { totalBudget: 
 
 export async function POST(request: NextRequest) {
   try {
+    await requireUser(request);
     const body: GenerateBudgetRequest = await request.json();
     const { proposalName, proposalType, description, startDate, endDate, milestones, entities } = body;
 
@@ -183,6 +185,7 @@ Respond ONLY with JSON in this format:
     return NextResponse.json({ success: true, totalBudget, breakdown });
 
   } catch (error) {
+    if (error instanceof ApiAuthError) return authErrorResponse(error);
     console.error("Generate budget error:", error);
     return NextResponse.json(
       { success: false, error: "Failed to generate budget" },

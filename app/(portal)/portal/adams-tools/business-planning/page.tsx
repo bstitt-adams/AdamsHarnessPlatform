@@ -58,6 +58,7 @@ import {
   AlertCircle,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { adamsFetch } from "@/lib/adams-harness/client-api";
 
 // Mary the Adams Analyst - AI Facilitator Configuration
 const MARY_CONFIG = {
@@ -329,7 +330,7 @@ Based on the conversation, continue facilitating the brainstorming session. Ask 
 
 When you identify that a phase is complete, indicate readiness to move to the next phase.`;
 
-      const response = await fetch("/api/ai/chat", {
+      const response = await adamsFetch("/api/ai/chat", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -435,7 +436,7 @@ Generate a structured report with:
 5. Next Steps
 6. Success Metrics`;
 
-      const response = await fetch("/api/ai/chat", {
+      const response = await adamsFetch("/api/ai/chat", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({

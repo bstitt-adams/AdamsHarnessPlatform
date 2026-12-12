@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import type { FormFieldDefinition } from "@/lib/form-builder/types";
+import { ApiAuthError, authErrorResponse, requireUser } from "@/lib/auth/server-auth";
 
 interface AiAssistRequest {
   mode: "generate" | "optimize_for_reporting";
@@ -337,6 +338,7 @@ function generateFormFromPrompt(prompt: string): {
 
 export async function POST(request: NextRequest) {
   try {
+    await requireUser(request);
     const body = (await request.json()) as AiAssistRequest;
     if (body.mode === "optimize_for_reporting") {
       const result = optimizeFieldsWithDataAnalystRules(body.fields || []);
@@ -346,6 +348,7 @@ export async function POST(request: NextRequest) {
     const generated = generateFormFromPrompt(body.prompt || body.title || "");
     return NextResponse.json(generated);
   } catch (error) {
+    if (error instanceof ApiAuthError) return authErrorResponse(error);
     console.error("Form AI assist error:", error);
     return NextResponse.json(
       { error: "Failed to run AI Form Developer & Data Analyst" },

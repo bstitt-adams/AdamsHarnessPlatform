@@ -2,16 +2,11 @@ import { NextRequest, NextResponse } from "next/server";
 import { adminAuth } from "@/lib/firebase-admin";
 
 // Login bypass minting a REAL Firebase session via custom token.
-// Allowed when either:
-//   - development build with ENABLE_DEV_LOGIN=true, or
-//   - caller supplies ?token= matching the DEV_LOGIN_TOKEN secret
+// Development builds only — requires ENABLE_DEV_LOGIN=true.
+// Intentionally unavailable in production (no token path at all).
 export async function POST(req: NextRequest) {
   const devEnabled = process.env.NODE_ENV !== "production" && process.env.ENABLE_DEV_LOGIN === "true";
-  const secret = process.env.DEV_LOGIN_TOKEN || "";
-  const provided = req.nextUrl.searchParams.get("token") || req.headers.get("x-dev-token") || "";
-  const tokenOk = secret.length >= 16 && provided === secret;
-
-  if (!devEnabled && !tokenOk) {
+  if (!devEnabled) {
     return NextResponse.json({ error: "Not found" }, { status: 404 });
   }
   if (!adminAuth) {

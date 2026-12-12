@@ -1,3 +1,4 @@
+import { adamsFetch } from "@/lib/adams-harness/client-api";
 /**
  * Alignable Integration Service
  * 
@@ -101,7 +102,7 @@ export async function alignableApiRequest(
   searchParams?: Record<string, any>,
   data?: Record<string, any>
 ) {
-  const response = await fetch("/api/alignable", {
+  const response = await adamsFetch("/api/alignable", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({

@@ -1,8 +1,10 @@
 import { NextRequest, NextResponse } from "next/server";
 import OpenAI from "openai";
+import { ApiAuthError, authErrorResponse, requireUser } from "@/lib/auth/server-auth";
 
 export async function POST(request: NextRequest) {
   try {
+    await requireUser(request);
     const apiKey = process.env.OPENAI_API_KEY;
     if (!apiKey) {
       return NextResponse.json(
@@ -84,6 +86,8 @@ export async function POST(request: NextRequest) {
     });
 
   } catch (error: any) {
+    if (error instanceof ApiAuthError) return authErrorResponse(error);
+
     console.error("Translation error:", error);
 
     if (error?.status === 401) {

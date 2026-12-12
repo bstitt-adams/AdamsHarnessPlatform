@@ -67,6 +67,7 @@ import { cn } from "@/lib/utils";
 import { db } from "@/lib/firebase";
 import { doc, getDoc, collection, getDocs, addDoc, updateDoc, query, where, Timestamp } from "@/lib/db/client-shim";
 import { COLLECTIONS, type ApolloPurchasedContactDoc, type ApolloSavedListDoc, type SavedListContact } from "@/lib/schema";
+import { adamsFetch } from "@/lib/adams-harness/client-api";
 
 // Connection status type
 type ConnectionStatus = "connected" | "disconnected" | "checking" | "error" | "no_key";
@@ -436,7 +437,7 @@ export default function ApolloSearchPage() {
   // Test Apollo API connection
   const testApolloConnection = async (apiKey: string) => {
     try {
-      const response = await fetch("/api/apollo", {
+      const response = await adamsFetch("/api/apollo", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ action: "test_connection", apiKey }),
@@ -696,7 +697,7 @@ export default function ApolloSearchPage() {
       // Determine which action to use based on search criteria
       const useCompanySearch = searchCriteria.companyName && searchCriteria.companyName.trim();
       
-      const response = await fetch("/api/apollo", {
+      const response = await adamsFetch("/api/apollo", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -814,7 +815,7 @@ export default function ApolloSearchPage() {
     setRevealingContacts(prev => new Set(prev).add(`email-${result.id}`));
 
     try {
-      const response = await fetch("/api/apollo", {
+      const response = await adamsFetch("/api/apollo", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -863,7 +864,7 @@ export default function ApolloSearchPage() {
     setRevealingContacts(prev => new Set(prev).add(`phone-${result.id}`));
 
     try {
-      const response = await fetch("/api/apollo", {
+      const response = await adamsFetch("/api/apollo", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -911,7 +912,7 @@ export default function ApolloSearchPage() {
     const personIds = Array.from(selectedResults);
 
     try {
-      const response = await fetch("/api/apollo", {
+      const response = await adamsFetch("/api/apollo", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -975,7 +976,7 @@ export default function ApolloSearchPage() {
         lastName = nameParts.slice(1).join(" ") || "";
       }
 
-      const response = await fetch("/api/apollo", {
+      const response = await adamsFetch("/api/apollo", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -1072,7 +1073,7 @@ export default function ApolloSearchPage() {
         lastName = nameParts.slice(1).join(" ") || "";
       }
 
-      const response = await fetch("/api/apollo", {
+      const response = await adamsFetch("/api/apollo", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({

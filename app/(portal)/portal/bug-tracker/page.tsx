@@ -82,7 +82,8 @@ import {
   Timestamp,
   serverTimestamp,
 } from "@/lib/db/client-shim";
-import { db } from "@/lib/firebase";
+import { auth, db } from "@/lib/firebase";
+import { getEntraIdToken } from "@/lib/auth/entra-session";
 import {
   COLLECTIONS,
   type BugTrackerItemDoc,
@@ -132,11 +133,10 @@ const pageOptions = [
   { value: "/portal/customers", label: "Customers" },
   { value: "/portal/documents", label: "Documents" },
   { value: "/portal/calendar", label: "Calendar" },
-  { value: "/portal/meetings", label: "Meetings" },
+  { value: "/portal/meetings", label: "Meetings" },
   { value: "/portal/deals", label: "Deals" },
   { value: "/portal/linkedin-content", label: "LinkedIn Content" },
   { value: "/portal/traction", label: "Traction Dashboard" },
-  { value: "/portal/gohighlevel", label: "GoHighLevel" },
   { value: "/portal/settings", label: "Settings" },
   { value: "/portal/admin", label: "Admin Pages" },
   { value: "other", label: "Other (specify in description)" },
@@ -314,9 +314,11 @@ export default function BugTrackerPage() {
       // Send email notification when item is resolved/completed
       if (status === "resolved" && item && profile) {
         try {
+          let notifyToken = await auth?.currentUser?.getIdToken();
+          if (!notifyToken) notifyToken = (await getEntraIdToken()) ?? undefined;
           await fetch("/api/bug-tracker/notify", {
             method: "POST",
-            headers: { "Content-Type": "application/json" },
+            headers: { "Content-Type": "application/json", ...(notifyToken ? { Authorization: `Bearer ${notifyToken}` } : {}) },
             body: JSON.stringify({
               id: item.id,
               title: item.title,

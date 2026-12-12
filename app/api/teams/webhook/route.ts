@@ -17,6 +17,17 @@ const hermesReplySchema = z.object({
 });
 
 export async function POST(request: NextRequest) {
+  // Shared-secret gate — the Bot Framework messaging endpoint must be
+  // registered as /api/teams/webhook?token=<TEAMS_WEBHOOK_SECRET>. Fails
+  // closed when the secret is unset so forged activities can't drive the bot.
+  const secret = process.env.TEAMS_WEBHOOK_SECRET || "";
+  if (secret.length < 16) {
+    return NextResponse.json({ success: false, error: "Webhook secret not configured" }, { status: 503 });
+  }
+  if (request.nextUrl.searchParams.get("token") !== secret) {
+    return NextResponse.json({ success: false, error: "Unauthorized" }, { status: 401 });
+  }
+
   const teamsConfig = await resolveTeamsConfig();
   if (teamsConfig.enabled === false) {
     return NextResponse.json({ success: false, error: "Microsoft Teams bot is disabled" }, { status: 503 });

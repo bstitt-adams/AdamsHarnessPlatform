@@ -43,6 +43,7 @@ import { collection, addDoc, getDocs, query, orderBy, Timestamp } from "@/lib/db
 import { COLLECTIONS, type TeamMemberDoc } from "@/lib/schema";
 import { logOpportunityCreated } from "@/lib/activity-logger";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { adamsFetch } from "@/lib/adams-harness/client-api";
 
 interface OpportunityForm {
   name: string;
@@ -299,7 +300,7 @@ function NewOpportunityContent() {
     
     setIsEnhancingDescription(true);
     try {
-      const response = await fetch("/api/ai/enhance-text", {
+      const response = await adamsFetch("/api/ai/enhance-text", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -338,7 +339,7 @@ function NewOpportunityContent() {
     
     setIsEnhancingNotes(true);
     try {
-      const response = await fetch("/api/ai/enhance-text", {
+      const response = await adamsFetch("/api/ai/enhance-text", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({

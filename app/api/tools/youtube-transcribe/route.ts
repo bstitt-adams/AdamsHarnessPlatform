@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { ApiAuthError, authErrorResponse, requireUser } from "@/lib/auth/server-auth";
 
 // Extract video ID from various YouTube URL formats
 function extractYouTubeVideoId(url: string): string | null {
@@ -75,6 +76,7 @@ function formatVttTime(seconds: number): string {
 
 export async function POST(request: NextRequest) {
   try {
+    await requireUser(request);
     const body = await request.json();
     const { url, format = "txt" } = body;
 
@@ -116,6 +118,8 @@ export async function POST(request: NextRequest) {
     // 3. Format and return transcript
 
   } catch (error: any) {
+    if (error instanceof ApiAuthError) return authErrorResponse(error);
+
     console.error("YouTube transcription error:", error);
 
     return NextResponse.json(

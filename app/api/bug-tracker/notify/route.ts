@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import nodemailer from "nodemailer";
+import { ApiAuthError, authErrorResponse, requireUser } from "@/lib/auth/server-auth";
 
 const INTERNAL_NOTIFY_EMAIL = "info@adams-electric.com";
 const CC_EMAIL = "brianstittsr@gmail.com";
@@ -35,6 +36,8 @@ interface BugTrackerNotificationRequest {
 
 export async function POST(request: NextRequest) {
   try {
+    // Sends email to the internal inbox — authenticated users only.
+    await requireUser(request);
     const body: BugTrackerNotificationRequest = await request.json();
 
     const {
@@ -214,6 +217,7 @@ export async function POST(request: NextRequest) {
 
     return NextResponse.json({ success: true });
   } catch (error) {
+    if (error instanceof ApiAuthError) return authErrorResponse(error);
     console.error("Error sending bug tracker notification:", error);
     const errorMessage = error instanceof Error ? error.message : "Unknown error";
     return NextResponse.json(

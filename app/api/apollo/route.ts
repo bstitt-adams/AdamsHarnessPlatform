@@ -1,10 +1,12 @@
 import { NextRequest, NextResponse } from "next/server";
+import { ApiAuthError, authErrorResponse, requireUser } from "@/lib/auth/server-auth";
 
 const APOLLO_API_BASE = "https://api.apollo.io/v1";
 
 // Apollo API endpoints
 export async function POST(request: NextRequest) {
   try {
+    await requireUser(request);
     const body = await request.json();
     const { action, apiKey, searchParams } = body;
 
@@ -460,6 +462,7 @@ export async function POST(request: NextRequest) {
         );
     }
   } catch (error) {
+    if (error instanceof ApiAuthError) return authErrorResponse(error);
     console.error("Apollo API error:", error);
     return NextResponse.json(
       { error: "Internal server error", connected: false },
@@ -477,6 +480,7 @@ export async function GET(request: NextRequest) {
   }
 
   try {
+    await requireUser(request);
     const response = await fetch(`${APOLLO_API_BASE}/auth/health`, {
       method: "GET",
       headers: {
@@ -491,6 +495,7 @@ export async function GET(request: NextRequest) {
       return NextResponse.json({ connected: false, error: "Invalid API key or connection failed" });
     }
   } catch (error) {
+    if (error instanceof ApiAuthError) return authErrorResponse(error);
     return NextResponse.json({ connected: false, error: "Failed to connect to Apollo" });
   }
 }

@@ -1,6 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
 import nodemailer from "nodemailer";
 import { buildGoogleCalendarLink, buildOutlookCalendarLink, encodeICSForDataUri } from "@/lib/calendar-invite";
+import { adminDb } from "@/lib/firebase-admin";
+import { COLLECTIONS, type BookingDoc } from "@/lib/schema";
 
 const INTERNAL_NOTIFY_EMAIL = "info@adams-electric.com";
 const FROM_EMAIL = process.env.GMAIL_SMTP_USER || "bookings@adams-electric.com";
@@ -262,22 +264,35 @@ function buildInternalHTML(params: {
 export async function POST(request: NextRequest) {
   try {
     const body: BookingNotificationRequest = await request.json();
-    const {
-      bookingId,
-      teamMemberName,
-      teamMemberEmail,
-      clientName,
-      clientEmail,
-      clientPhone,
-      clientCompany,
-      meetingType,
-      date,
-      time,
-      duration,
-      timezone = "America/New_York",
-      notes,
-      icsContent,
-    } = body;
+    const { bookingId } = body;
+    if (!bookingId) {
+      return NextResponse.json({ success: false, error: "bookingId is required" }, { status: 400 });
+    }
+
+    // Public booking-confirmation endpoint — recipients and details MUST come
+    // from the stored booking, not the request body. Otherwise this is an open
+    // relay for email to arbitrary addresses.
+    if (!adminDb) {
+      return NextResponse.json({ success: false, error: "Database unavailable" }, { status: 503 });
+    }
+    const bookingSnap = await adminDb.collection(COLLECTIONS.BOOKINGS).doc(bookingId).get();
+    if (!bookingSnap.exists) {
+      return NextResponse.json({ success: false, error: "Booking not found" }, { status: 404 });
+    }
+    const booking = bookingSnap.data() as BookingDoc;
+
+    const teamMemberName = booking.teamMemberName;
+    const teamMemberEmail = booking.teamMemberEmail;
+    const clientName = booking.clientName;
+    const clientEmail = booking.clientEmail;
+    const clientPhone = booking.clientPhone;
+    const clientCompany = booking.clientCompany;
+    const meetingType = booking.meetingTypeName;
+    const date = booking.date;
+    const time = booking.startTime;
+    const duration = booking.duration;
+    const timezone = booking.timezone || "America/New_York";
+    const notes = booking.clientNotes;
 
     const gmailUser = process.env.GMAIL_SMTP_USER;
     const gmailAppPassword = process.env.GMAIL_APP_PASSWORD;
@@ -313,7 +328,7 @@ export async function POST(request: NextRequest) {
       .filter(Boolean)
       .join("\n");
 
-    const generatedIcsContent = icsContent || buildICS({
+    const generatedIcsContent = buildICS({
       uid,
       summary: calendarSummary,
       description: calendarDescription,

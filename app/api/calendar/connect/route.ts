@@ -1,9 +1,11 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getGoogleAuthUrl, GOOGLE_CALENDAR_SCOPES } from "@/lib/google-calendar";
 import { getMicrosoftAuthUrl, TRACTION_MS_SCOPES } from "@/lib/microsoft-graph";
+import { ApiAuthError, authErrorResponse, requireUser } from "@/lib/auth/server-auth";
 
 export async function GET(request: NextRequest) {
   try {
+    await requireUser(request);
     const searchParams = request.nextUrl.searchParams;
     const provider = searchParams.get("provider");
     const userId = searchParams.get("userId");
@@ -63,6 +65,7 @@ export async function GET(request: NextRequest) {
 
     return NextResponse.json({ error: "Unknown provider" }, { status: 400 });
   } catch (error) {
+    if (error instanceof ApiAuthError) return authErrorResponse(error);
     console.error("Calendar connect error:", error);
     return NextResponse.json(
       { error: error instanceof Error ? error.message : "Internal server error" },

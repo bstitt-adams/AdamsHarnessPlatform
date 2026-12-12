@@ -1,11 +1,13 @@
 import { NextRequest, NextResponse } from "next/server";
 import OpenAI from "openai";
+import { ApiAuthError, authErrorResponse, requireUser } from "@/lib/auth/server-auth";
 
 // Maximum file size: 25MB (OpenAI Whisper limit)
 const MAX_FILE_SIZE = 25 * 1024 * 1024;
 
 export async function POST(request: NextRequest) {
   try {
+    await requireUser(request);
     // Get API key from environment variable
     const apiKey = process.env.OPENAI_API_KEY;
     if (!apiKey) {
@@ -97,6 +99,7 @@ export async function POST(request: NextRequest) {
     });
 
   } catch (error: any) {
+    if (error instanceof ApiAuthError) return authErrorResponse(error);
     console.error("Transcription error:", error);
     
     if (error?.status === 401) {

@@ -39,6 +39,7 @@ import { db } from "@/lib/firebase";
 import { doc, getDoc, updateDoc, Timestamp, collection, query, orderBy, getDocs } from "@/lib/db/client-shim";
 import { COLLECTIONS, type OpportunityDoc, type TeamMemberDoc } from "@/lib/schema";
 import { toast } from "sonner";
+import { adamsFetch } from "@/lib/adams-harness/client-api";
 
 const stages = [
   { value: "lead", label: "Lead", probability: 10 },
@@ -251,7 +252,7 @@ export default function OpportunityEditPage() {
 
     setIsEnhancingDescription(true);
     try {
-      const response = await fetch("/api/ai/enhance-text", {
+      const response = await adamsFetch("/api/ai/enhance-text", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -285,7 +286,7 @@ export default function OpportunityEditPage() {
 
     setIsEnhancingNotes(true);
     try {
-      const response = await fetch("/api/ai/enhance-text", {
+      const response = await adamsFetch("/api/ai/enhance-text", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({

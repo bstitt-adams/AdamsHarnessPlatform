@@ -27,6 +27,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Badge } from "@/components/ui/badge";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { adamsFetch } from "@/lib/adams-harness/client-api";
 import {
   Select,
   SelectContent,
@@ -404,7 +405,7 @@ export default function FormBuilderStudioPage() {
     }
     setRunningAi(true);
     try {
-      const res = await fetch("/api/form-builder/ai-assist", {
+      const res = await adamsFetch("/api/form-builder/ai-assist", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ mode: "generate", prompt: aiPrompt }),
@@ -431,7 +432,7 @@ export default function FormBuilderStudioPage() {
   const handleRunAiDataAnalystOptimizer = async () => {
     setRunningAi(true);
     try {
-      const res = await fetch("/api/form-builder/ai-assist", {
+      const res = await adamsFetch("/api/form-builder/ai-assist", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -461,7 +462,7 @@ export default function FormBuilderStudioPage() {
     try {
       const form = new FormData();
       form.append("file", file);
-      const res = await fetch("/api/form-builder/import-document", {
+      const res = await adamsFetch("/api/form-builder/import-document", {
         method: "POST",
         body: form,
       });

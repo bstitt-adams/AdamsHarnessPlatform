@@ -57,6 +57,7 @@ import {
   CheckCircle,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { adamsFetch } from "@/lib/adams-harness/client-api";
 import {
   type Proposal,
   type CollaboratingEntity,
@@ -536,7 +537,7 @@ export function ProposalWizard({ open, onOpenChange, onComplete }: ProposalWizar
     }
     setEnhancingSection(sectionId);
     try {
-      const response = await fetch("/api/ai/enhance-text", {
+      const response = await adamsFetch("/api/ai/enhance-text", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -940,13 +941,12 @@ export function ProposalWizard({ open, onOpenChange, onComplete }: ProposalWizar
                       <FileSignature className="h-5 w-5" />
                       Digital Signature
                     </CardTitle>
-                    <CardDescription>Send for electronic signature via DocuSeal</CardDescription>
+                    <CardDescription>Send for electronic signature</CardDescription>
                   </CardHeader>
                   <CardContent>
                     <div className="p-4 bg-muted rounded-lg">
                       <p className="text-sm text-muted-foreground">
-                        Configure DocuSeal integration in Settings to enable digital signatures.
-                        Once configured, you can send documents for electronic signature directly from here.
+                        Digital signature delivery is not currently configured.
                       </p>
                     </div>
                     <Button disabled className="mt-4">

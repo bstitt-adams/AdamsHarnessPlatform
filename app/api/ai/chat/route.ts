@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { ApiAuthError, authErrorResponse, requireUser } from "@/lib/auth/server-auth";
 
 interface ChatMessage {
   role: "user" | "assistant";
@@ -13,6 +14,7 @@ interface ChatRequest {
 
 export async function POST(request: NextRequest) {
   try {
+    await requireUser(request);
     const body: ChatRequest = await request.json();
     const { message, systemPrompt, conversationHistory } = body;
 
@@ -53,6 +55,7 @@ export async function POST(request: NextRequest) {
 
     return NextResponse.json({ response });
   } catch (error) {
+    if (error instanceof ApiAuthError) return authErrorResponse(error);
     console.error("AI Chat error:", error);
     return NextResponse.json(
       { error: "Failed to generate response" },

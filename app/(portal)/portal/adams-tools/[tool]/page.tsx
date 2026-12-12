@@ -13,6 +13,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Progress } from "@/components/ui/progress";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Slider } from "@/components/ui/slider";
+import { adamsFetch } from "@/lib/adams-harness/client-api";
 import {
   Select,
   SelectContent,
@@ -252,7 +253,7 @@ export default function ToolPage() {
       }
       
       setProgress(30);
-      const response = await fetch("/api/tools/transcribe", {
+      const response = await adamsFetch("/api/tools/transcribe", {
         method: "POST",
         body: formData,
       });
@@ -282,7 +283,7 @@ export default function ToolPage() {
     
     try {
       setProgress(30);
-      const response = await fetch("/api/tools/tts", {
+      const response = await adamsFetch("/api/tools/tts", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ text: ttsText, voice: selectedVoice }),
@@ -315,7 +316,7 @@ export default function ToolPage() {
     
     try {
       setProgress(30);
-      const response = await fetch("/api/tools/image-generate", {
+      const response = await adamsFetch("/api/tools/image-generate", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ prompt: imagePrompt }),
@@ -350,7 +351,7 @@ export default function ToolPage() {
     setIsProcessing(true);
     
     try {
-      const response = await fetch("/api/ai/chat", {
+      const response = await adamsFetch("/api/ai/chat", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -394,7 +395,7 @@ export default function ToolPage() {
       formData.append("style", headshotStyle);
       
       setProgress(30);
-      const response = await fetch("/api/tools/headshot", {
+      const response = await adamsFetch("/api/tools/headshot", {
         method: "POST",
         body: formData,
       });
@@ -424,7 +425,7 @@ export default function ToolPage() {
     
     try {
       setProgress(30);
-      const response = await fetch("/api/tools/crawl", {
+      const response = await adamsFetch("/api/tools/crawl", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ url: crawlUrl, depth: crawlDepth[0] }),
@@ -455,7 +456,7 @@ export default function ToolPage() {
     
     try {
       setProgress(30);
-      const response = await fetch("/api/tools/youtube-transcribe", {
+      const response = await adamsFetch("/api/tools/youtube-transcribe", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ url: youtubeUrl, format: exportFormat }),
@@ -489,7 +490,7 @@ export default function ToolPage() {
       formData.append("file", pdfFile);
       
       setProgress(30);
-      const response = await fetch("/api/tools/pdf-ocr", {
+      const response = await adamsFetch("/api/tools/pdf-ocr", {
         method: "POST",
         body: formData,
       });

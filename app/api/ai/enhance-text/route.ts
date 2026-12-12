@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getLLMConfig, createOpenAIClient } from "@/lib/openai-config";
+import { ApiAuthError, authErrorResponse, requireUser } from "@/lib/auth/server-auth";
 
 interface EnhanceTextRequest {
   text: string;
@@ -16,6 +17,7 @@ interface EnhanceTextRequest {
 
 export async function POST(request: NextRequest) {
   try {
+    await requireUser(request);
     const body: EnhanceTextRequest = await request.json();
     const { text, context, prompt } = body;
 
@@ -105,6 +107,7 @@ Please provide enhanced notes that:
 
     return NextResponse.json({ success: true, enhancedText });
   } catch (error) {
+    if (error instanceof ApiAuthError) return authErrorResponse(error);
     console.error("AI Enhance Text error:", error);
     return NextResponse.json(
       { success: false, error: "Failed to enhance text" },
