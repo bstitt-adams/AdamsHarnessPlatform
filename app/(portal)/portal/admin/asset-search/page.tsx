@@ -115,7 +115,7 @@ export default function AssetSearchPage() {
       try {
         const res = await authedFetch("/api/admin/asset-integrations/match", {
           method: "POST",
-          body: JSON.stringify({ action: "recommend", provider, remoteType: row.remote.remoteType, remoteId: row.remote.remoteId }),
+          body: JSON.stringify({ action: "recommend", provider, remote: row.remote }),
         });
         const data = await res.json();
         if (!res.ok) throw new Error(data.error || "Recommendations failed");
@@ -134,7 +134,7 @@ export default function AssetSearchPage() {
       try {
         const res = await authedFetch("/api/admin/asset-integrations/match", {
           method: "POST",
-          body: JSON.stringify({ action: "link", provider, remoteType: matchDialog.row.remote.remoteType, remoteId: matchDialog.row.remote.remoteId, teamMemberId: memberId }),
+          body: JSON.stringify({ action: "link", provider, remote: matchDialog.row.remote, teamMemberId: memberId }),
         });
         const data = await res.json();
         if (!res.ok) throw new Error(data.error || "Link failed");

@@ -2,19 +2,16 @@ import { NextRequest, NextResponse } from "next/server";
 import { ApiAuthError, authErrorResponse, requireAdmin } from "@/lib/auth/server-auth";
 import { adminDb } from "@/lib/firebase-admin";
 import { COLLECTIONS, type AssetProvider, type AssetExternalLinkDoc, type TeamMemberDoc, type UserAssetDoc } from "@/lib/schema";
-import { resolveAssetIntegrationConfig } from "@/lib/asset-integrations/config";
-import { listRemoteAssets } from "@/lib/asset-integrations/sync";
+import { searchRemoteViaHermes, type HermesRemoteRow } from "@/lib/asset-integrations/hermes-remote";
 import { matchRemoteOwner } from "@/lib/asset-integrations/member-match";
-import { normalizeKey } from "@/lib/asset-integrations/mapper";
-import { errorPayload } from "@/lib/asset-integrations/errors";
 
 /**
  * GET /api/admin/asset-integrations/search?provider=jamf|ninjaOne&q=...
  *
- * Searches remote MDM inventory (Jamf computers/mobile, NinjaOne devices),
- * joined against local link state + teamMember owner matching. Results include
- * per-row member match status: linked | matched (exact email) | suggested
- * (fuzzy candidates) | unmatched.
+ * Searches live MDM inventory THROUGH HERMES — the agent holds the working
+ * Jamf Pro / NinjaOne integrations, so no direct OAuth config is needed on
+ * this platform. Results are joined against local link state + teamMember
+ * owner matching (exact email → fuzzy-name candidates).
  */
 export async function GET(request: NextRequest) {
   try {
@@ -22,12 +19,12 @@ export async function GET(request: NextRequest) {
     if (!adminDb) return NextResponse.json({ error: "Database unavailable" }, { status: 503 });
 
     const provider = request.nextUrl.searchParams.get("provider") as AssetProvider | null;
-    const q = (request.nextUrl.searchParams.get("q") ?? "").trim().toLowerCase();
+    const q = (request.nextUrl.searchParams.get("q") ?? "").trim();
     if (provider !== "jamf" && provider !== "ninjaOne")
       return NextResponse.json({ error: "provider must be jamf or ninjaOne" }, { status: 400 });
 
-    const config = await resolveAssetIntegrationConfig();
-    const remotes = await listRemoteAssets(provider, config, 8);
+    const { rows, total, error } = await searchRemoteViaHermes(provider, q);
+    if (error && !rows.length) return NextResponse.json({ error, provider }, { status: 502 });
 
     const [linksSnap, assetsSnap, membersSnap] = await Promise.all([
       adminDb.collection(COLLECTIONS.ASSET_EXTERNAL_LINKS).get(),
@@ -36,69 +33,60 @@ export async function GET(request: NextRequest) {
     ]);
     const links = linksSnap.docs.map((d) => d.data() as AssetExternalLinkDoc);
     const linkByRemote = new Map(
-      links.filter((l) => l.provider === provider).map((l) => [`${l.remoteType}:${l.remoteId}`, l]),
+      links.filter((l) => l.provider === provider).map((l) => [String(l.remoteId), l]),
     );
     const assetById = new Map(
       assetsSnap.docs.map((d) => [d.id, { ...(d.data() as UserAssetDoc), id: d.id }]),
     );
     const members = membersSnap.docs.map((d) => ({ ...(d.data() as TeamMemberDoc), id: d.id }));
-    const memberById = new Map(members.map((m) => [m.id, m]));
+    // serial-keyed lookup for asset links the agent's remoteId may not share
+    const assetBySerial = new Map(
+      assetsSnap.docs
+        .map((d) => ({ ...(d.data() as UserAssetDoc), id: d.id }))
+        .filter((a) => a.serialNumber)
+        .map((a) => [String(a.serialNumber).toLowerCase(), a]),
+    );
 
-    const hits = remotes
-      .filter((r) => {
-        if (!q) return true;
-        const hay = [
-          r.displayName, r.serialNumber, r.assetTag, r.manufacturer, r.model,
-          r.ownerName, r.ownerEmail, r.remoteId,
-        ].map((v) => normalizeKey(String(v ?? "")).toLowerCase());
-        return hay.some((h) => h.includes(q));
-      })
-      .slice(0, 100)
-      .map((r) => {
-        const link = linkByRemote.get(`${r.remoteType}:${r.remoteId}`);
-        const linkedAsset = link?.assetId ? assetById.get(link.assetId) : undefined;
+    const hits = rows.map((r: HermesRemoteRow) => {
+      const link = linkByRemote.get(r.remoteId) ?? linkByRemote.get(r.displayName);
+      const linkedAsset =
+        (link?.assetId ? assetById.get(link.assetId) : undefined) ??
+        (r.serialNumber ? assetBySerial.get(r.serialNumber.toLowerCase()) : undefined);
 
-        const match = matchRemoteOwner(r, members, 3);
-        // Member already linked to this provider identity?
-        const linkedMember = members.find((m) => {
-          const ri = m.remoteIdentities?.[provider];
-          return ri && (r.ownerUid && ri.ownerUid === r.ownerUid || r.ownerEmail && ri.ownerEmail?.toLowerCase() === r.ownerEmail.toLowerCase());
-        });
-
-        return {
-          remote: {
-            remoteType: r.remoteType,
-            remoteId: r.remoteId,
-            displayName: r.displayName,
-            serialNumber: r.serialNumber,
-            assetTag: r.assetTag,
-            manufacturer: r.manufacturer,
-            model: r.model,
-            status: r.status,
-            approvalStatus: r.approvalStatus,
-            ownerUid: r.ownerUid,
-            ownerName: r.ownerName,
-            ownerEmail: r.ownerEmail,
-            lastContact: r.lastContact,
-          },
-          assetLink: linkedAsset
-            ? { assetId: linkedAsset.id, assetName: linkedAsset.assetName, status: link!.status }
-            : null,
-          member: linkedMember
-            ? { status: "linked" as const, memberId: linkedMember.id, name: `${linkedMember.firstName} ${linkedMember.lastName}`.trim(), email: linkedMember.emailPrimary }
-            : match.matched
-              ? { status: "matched" as const, memberId: match.matched.memberId, name: match.matched.name, email: match.matched.email }
-              : match.candidates.length
-                ? { status: "suggested" as const, candidates: match.candidates }
-                : { status: "unmatched" as const },
-        };
+      // Jamf mobile device names often ARE the person's name ("Elias Camargo")
+      // while ownerName is empty — fall back to displayName as match subject.
+      const match = matchRemoteOwner(
+        { ownerName: r.ownerName || (provider === "jamf" ? r.displayName : ""), ownerEmail: r.ownerEmail },
+        members,
+        3,
+      );
+      const linkedMember = members.find((m) => {
+        const ri = m.remoteIdentities?.[provider];
+        return ri && (
+          (r.ownerUid && ri.ownerUid === r.ownerUid) ||
+          (r.ownerEmail && ri.ownerEmail?.toLowerCase() === r.ownerEmail.toLowerCase()) ||
+          (r.ownerName && ri.ownerName?.toLowerCase() === r.ownerName.toLowerCase())
+        );
       });
 
-    return NextResponse.json({ ok: true, provider, total: remotes.length, results: hits });
+      return {
+        remote: r,
+        assetLink: linkedAsset ? { assetId: linkedAsset.id, assetName: linkedAsset.assetName, status: link?.status ?? "matched" } : null,
+        member: linkedMember
+          ? { status: "linked" as const, memberId: linkedMember.id, name: `${linkedMember.firstName} ${linkedMember.lastName}`.trim(), email: linkedMember.emailPrimary }
+          : match.matched
+            ? { status: "matched" as const, memberId: match.matched.memberId, name: match.matched.name, email: match.matched.email }
+            : match.candidates.length
+              ? { status: "suggested" as const, candidates: match.candidates }
+              : { status: "unmatched" as const },
+      };
+    });
+
+    return NextResponse.json({ ok: true, provider, total: total ?? rows.length, results: hits, ...(error ? { warning: error } : {}) });
   } catch (e) {
     if (e instanceof ApiAuthError) return authErrorResponse(e);
-    const payload = errorPayload(e, "jamf", "read");
-    return NextResponse.json({ error: payload.error, remediation: payload.remediation }, { status: 502 });
+    const msg = e instanceof Error ? e.message : "Search failed";
+    return NextResponse.json({ error: `Hermes MDM search failed: ${msg}` }, { status: 502 });
   }
 }
 

@@ -1,26 +1,20 @@
 import { NextRequest, NextResponse } from "next/server";
 import { ApiAuthError, authErrorResponse, requireAdmin } from "@/lib/auth/server-auth";
 import { adminDb } from "@/lib/firebase-admin";
-import { COLLECTIONS, type AssetProvider, type AssetRemoteType, type TeamMemberDoc } from "@/lib/schema";
+import { COLLECTIONS, type AssetProvider, type TeamMemberDoc } from "@/lib/schema";
 import { Timestamp } from "@/lib/db/admin-shim";
-import { resolveAssetIntegrationConfig } from "@/lib/asset-integrations/config";
-import { getProviderClient } from "@/lib/asset-integrations/providers";
 import { aiRecommendMembers, matchRemoteOwner } from "@/lib/asset-integrations/member-match";
-import { errorPayload } from "@/lib/asset-integrations/errors";
+import type { HermesRemoteRow } from "@/lib/asset-integrations/hermes-remote";
 
 /**
  * POST /api/admin/asset-integrations/match
  *
- * { action: "recommend", provider, remoteType, remoteId }
- *   → AI-ranked member recommendations for a remote owner identity
- *     (Hermes-structured rerank over heuristic candidates).
+ * Body carries the remote row returned by the search endpoint — no provider
+ * re-fetch (remote data comes through Hermes, which has no per-id getter).
  *
- * { action: "link", provider, remoteType, remoteId, teamMemberId }
- *   → Persist remote owner identity → teamMember link; updates linked
- *     local assets' assignment to the member.
- *
- * { action: "unlink", provider, teamMemberId }
- *   → Remove the provider identity link from the member.
+ * { action: "recommend", provider, remote }   → AI-ranked member suggestions
+ * { action: "link", provider, remote, teamMemberId } → persist identity link
+ * { action: "unlink", provider, teamMemberId } → remove provider identity link
  */
 export async function POST(request: NextRequest) {
   try {
@@ -28,11 +22,10 @@ export async function POST(request: NextRequest) {
     if (!adminDb) return NextResponse.json({ error: "Database unavailable" }, { status: 503 });
 
     const body = await request.json().catch(() => ({}));
-    const { action, provider, remoteType, remoteId, teamMemberId } = body as {
+    const { action, provider, remote, teamMemberId } = body as {
       action?: string;
       provider?: AssetProvider;
-      remoteType?: AssetRemoteType;
-      remoteId?: string;
+      remote?: HermesRemoteRow;
       teamMemberId?: string;
     };
     if (provider !== "jamf" && provider !== "ninjaOne")
@@ -49,19 +42,22 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ ok: true });
     }
 
-    if (!remoteType || !remoteId)
-      return NextResponse.json({ error: "remoteType and remoteId required" }, { status: 400 });
+    if (!remote || (!remote.remoteId && !remote.displayName))
+      return NextResponse.json({ error: "remote record required" }, { status: 400 });
 
-    const config = await resolveAssetIntegrationConfig();
-    const client = getProviderClient(provider, config);
-    const remote = await client.getDevice(remoteType, remoteId);
+    const memberQuery = {
+      ownerName: remote.ownerName || (provider === "jamf" ? remote.displayName : ""),
+      ownerEmail: remote.ownerEmail,
+      provider,
+      displayName: remote.displayName ?? remote.remoteId,
+    };
 
     if (action === "recommend") {
       const membersSnap = await adminDb.collection(COLLECTIONS.TEAM_MEMBERS).get();
       const members = membersSnap.docs.map((d) => ({ ...(d.data() as TeamMemberDoc), id: d.id }));
       const membersById = new Map(members.map((m) => [m.id, m]));
-      const { candidates } = matchRemoteOwner(remote, members, 8);
-      const ai = await aiRecommendMembers(remote, candidates, membersById);
+      const { candidates } = matchRemoteOwner(memberQuery, members, 8);
+      const ai = await aiRecommendMembers(memberQuery, candidates, membersById);
       return NextResponse.json({
         ok: true,
         aiPowered: ai !== null,
@@ -86,7 +82,7 @@ export async function POST(request: NextRequest) {
           ...(member.remoteIdentities ?? {}),
           [provider]: {
             ownerUid: remote.ownerUid ?? undefined,
-            ownerName: remote.ownerName ?? undefined,
+            ownerName: remote.ownerName ?? (provider === "jamf" ? remote.displayName : undefined),
             ownerEmail: remote.ownerEmail ?? undefined,
             linkedBy: actor.email ?? actor.uid,
             linkedAt: Timestamp.now(),
@@ -95,16 +91,22 @@ export async function POST(request: NextRequest) {
         updatedAt: Timestamp.now(),
       }, { merge: true });
 
-      // Assign any local assets linked to this remote record to the member
+      // Assign local assets matching this remote record (remoteId or serial)
+      let assetsAssigned = 0;
       const linksSnap = await adminDb
         .collection(COLLECTIONS.ASSET_EXTERNAL_LINKS)
-        .where("remoteId", "==", remoteId)
+        .where("remoteId", "==", remote.remoteId)
         .get();
-      let assetsAssigned = 0;
-      for (const doc of linksSnap.docs) {
-        const link = doc.data();
-        if (link.provider !== provider || !link.assetId) continue;
-        await adminDb.collection(COLLECTIONS.USER_ASSETS).doc(link.assetId).set({
+      const assetIds = new Set(linksSnap.docs.map((d) => d.data().assetId).filter(Boolean));
+      if (!assetIds.size && remote.serialNumber) {
+        const bySerial = await adminDb
+          .collection(COLLECTIONS.USER_ASSETS)
+          .where("serialNumber", "==", remote.serialNumber)
+          .get();
+        bySerial.docs.forEach((d) => assetIds.add(d.id));
+      }
+      for (const assetId of assetIds) {
+        await adminDb.collection(COLLECTIONS.USER_ASSETS).doc(assetId).set({
           assignedToTeamMemberId: member.id,
           assignedToName: name,
           assignedToEmail: member.emailPrimary,
@@ -115,17 +117,13 @@ export async function POST(request: NextRequest) {
         assetsAssigned++;
       }
 
-      return NextResponse.json({
-        ok: true,
-        linked: { memberId: member.id, name, provider },
-        assetsAssigned,
-      });
+      return NextResponse.json({ ok: true, linked: { memberId: member.id, name, provider }, assetsAssigned });
     }
 
     return NextResponse.json({ error: "action must be recommend | link | unlink" }, { status: 400 });
   } catch (e) {
     if (e instanceof ApiAuthError) return authErrorResponse(e);
-    const payload = errorPayload(e, "jamf", "link");
-    return NextResponse.json({ error: payload.error, remediation: payload.remediation }, { status: 502 });
+    const msg = e instanceof Error ? e.message : "Match failed";
+    return NextResponse.json({ error: msg }, { status: 502 });
   }
 }
