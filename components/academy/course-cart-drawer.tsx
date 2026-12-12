@@ -51,37 +51,10 @@ export function CourseCartDrawer() {
     }
 
     setIsCheckingOut(true);
-    try {
-      const response = await fetch("/api/stripe/checkout", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({
-          items: items.map(item => ({
-            courseId: item.courseId,
-            courseTitle: item.courseTitle,
-            price: item.price,
-          })),
-          userId: profile.id,
-          userEmail: profile.email,
-        }),
-      });
-
-      const data = await response.json();
-
-      if (!response.ok) {
-        throw new Error(data.error || "Failed to create checkout session");
-      }
-
-      // Redirect to Stripe Checkout
-      window.location.href = data.url;
-    } catch (error) {
-      console.error("Checkout error:", error);
-      toast.error("Failed to start checkout. Please try again.");
-    } finally {
-      setIsCheckingOut(false);
-    }
+    // Online checkout is currently unavailable — direct the learner to
+    // enrollment contact instead of a payment processor.
+    toast.info("Online checkout is unavailable right now — email training@adams-electric.com to complete enrollment.");
+    setIsCheckingOut(false);
   };
 
   const subtotal = getSubtotal();

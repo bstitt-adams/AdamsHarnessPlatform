@@ -23,7 +23,7 @@ import {
   BookOpen,
   Loader2,
 } from "lucide-react";
-import { formatPrice } from "@/lib/stripe";
+import { formatPrice } from "@/lib/format-price";
 
 export function ShoppingCartButton() {
   const { itemCount, isOpen, openCart, closeCart } = useCart();
@@ -156,7 +156,7 @@ function CartContents() {
         </div>
         
         <p className="text-xs text-center text-muted-foreground">
-          Secure checkout powered by Stripe
+          Checkout currently offline — contact training@adams-electric.com to enroll
         </p>
       </div>
     </>

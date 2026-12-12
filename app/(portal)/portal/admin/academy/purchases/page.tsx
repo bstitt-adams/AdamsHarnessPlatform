@@ -41,7 +41,7 @@ import {
   getPurchaseStats,
   type CoursePurchaseDoc,
 } from "@/lib/firebase-lms";
-import { formatPrice } from "@/lib/stripe";
+import { formatPrice } from "@/lib/format-price";
 
 type PaymentStatus = "all" | "paid" | "pending" | "failed" | "refunded";
 

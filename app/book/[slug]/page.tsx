@@ -339,7 +339,7 @@ export default function BookingPage() {
       const startDateTime = new Date(`${dateStr}T${selectedTime}`);
       const endDateTime = new Date(`${dateStr}T${endTime}`);
 
-      // Build calendar invite links and ICS content for GHL email
+      // Build calendar invite links and ICS content for the confirmation email
       const calendarSummary = `${selectedMeetingType.name} with ${availability.teamMemberName}`;
       const calendarDescription = [
         `Meeting: ${selectedMeetingType.name}`,
@@ -403,31 +403,6 @@ export default function BookingPage() {
         // Don't fail the booking if calendar event creation fails
       }
 
-      // 2. Create the appointment in the connected GoHighLevel calendar
-      try {
-        const ghlResponse = await fetch('/api/gohighlevel/calendar-events/create', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            title: `${selectedMeetingType.name} with ${bookingDetails.name}`,
-            description: calendarEvent.description,
-            startTime: startDateTime.toISOString(),
-            endTime: endDateTime.toISOString(),
-            location: 'Virtual Meeting',
-          }),
-        });
-
-        const ghlResult = await ghlResponse.json();
-        if (ghlResult.success) {
-          console.log("GHL calendar event created for booking:", bookingRef.id, ghlResult.event?.ghlEventId);
-        } else {
-          console.error("GHL calendar event creation returned error:", ghlResult.error);
-        }
-      } catch (ghlError) {
-        console.error("Error creating GHL calendar event for booking:", ghlError);
-        // Don't fail the booking if GHL calendar creation fails
-      }
-
       // 1. Send email confirmation with iCal attachment
       let confirmationEmailSent = false;
       try {
@@ -460,38 +435,6 @@ export default function BookingPage() {
         // Don't fail the booking if email fails, but still log it
       }
 
-      // 2. Submit webhook to GHL to start appointment reminder workflow
-      try {
-        await fetch('https://services.leadconnectorhq.com/hooks/o1rlj177UVXuz2i8tHHJ/webhook-trigger/5d08cd4b-d5b3-4db4-9e16-26b7bb6b6fa1', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            bookingId: bookingRef.id,
-            teamMemberName: availability.teamMemberName,
-            teamMemberEmail: availability.teamMemberEmail,
-            clientName: bookingDetails.name,
-            clientEmail: bookingDetails.email,
-            clientPhone: bookingDetails.phone || undefined,
-            clientCompany: bookingDetails.company || undefined,
-            clientNotes: bookingDetails.notes || undefined,
-            meetingType: selectedMeetingType.name,
-            date: dateStr,
-            startTime: selectedTime,
-            endTime: endTime,
-            duration: selectedMeetingType.duration,
-            timezone: availability.timezone,
-            status: 'confirmed',
-            bookedAt: new Date().toISOString(),
-            confirmationEmailSent,
-            triggerType: 'appointment_reminder',
-            calendar: calendarLinks,
-          }),
-        });
-      } catch (webhookError) {
-        console.error("Error sending booking to LeadConnector webhook:", webhookError);
-        // Don't fail the booking if webhook fails
-      }
-      
       // Set confirmed state
       setConfirmedBooking({
         date: selectedDate.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' }),

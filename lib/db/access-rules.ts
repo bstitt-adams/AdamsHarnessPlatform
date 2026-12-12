@@ -130,11 +130,9 @@ export const ACCESS_RULES: Record<string, AccessRule> = {
   interviewAttachmentFiles: ADMIN_ONLY,
   sitedocsSyncRuns: ADMIN_ONLY,
 
-  // ── Apollo / ThomasNet (dev-open in rules) ───────────────────────────────
+  // ── Apollo (dev-open in rules) ───────────────────────────────────────────
   apolloPurchasedContacts: PUBLIC_RW,
   apolloSavedLists: PUBLIC_RW,
-  thomasnetSavedSuppliers: PUBLIC_RW,
-  thomasnetSavedLists: PUBLIC_RW,
 
   // ── License keys ─────────────────────────────────────────────────────────
   softwareKeys: ADMIN_ONLY,
@@ -145,13 +143,6 @@ export const ACCESS_RULES: Record<string, AccessRule> = {
   deploymentAnalytics: ADMIN_ONLY,
   deploymentAuditLogs: AUTH_RW,
 
-  // ── GoHighLevel (dev-open in rules) ──────────────────────────────────────
-  gohighlevelIntegrations: PUBLIC_RW,
-  gohighlevelSyncLogs: PUBLIC_RW,
-  ghlWorkflows: PUBLIC_RW,
-  ghlImportedWorkflows: PUBLIC_RW,
-  ghlCalendarEvents: PUBLIC_RW,
-  ghlSyncStatus: PUBLIC_RW,
 
   // ── Calendar & scheduling (dev-open in rules) ────────────────────────────
   calendarEvents: PUBLIC_RW,
@@ -214,8 +205,7 @@ export const ACCESS_RULES: Record<string, AccessRule> = {
   platformSecrets: ADMIN_ONLY,
   platformDevTasks: ADMIN_ONLY,
   platformDevReports: ADMIN_ONLY,
-  docusealSubmissions: ADMIN_ONLY,
-  docusealTemplates: ADMIN_ONLY,
+
   meetingTypes: ADMIN_ONLY,
   navigation_header: ADMIN_ONLY,
   navigation_footer: ADMIN_ONLY,

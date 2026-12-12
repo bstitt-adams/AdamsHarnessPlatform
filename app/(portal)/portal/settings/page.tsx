@@ -228,13 +228,6 @@ function SettingsPageContent() {
                 accountId: data.integrations.apollo.accountId || "",
               };
             }
-            if (data.integrations.gohighlevel) {
-              loadedApiKeys.gohighlevel = {
-                apiKey: data.integrations.gohighlevel.apiKey || "",
-                locationId: data.integrations.gohighlevel.locationId || "",
-                agencyId: data.integrations.gohighlevel.agencyId || "",
-              };
-            }
             if (data.integrations.zoom) {
               loadedApiKeys.zoom = {
                 apiKey: data.integrations.zoom.apiKey || "",
@@ -242,20 +235,6 @@ function SettingsPageContent() {
                 accountId: data.integrations.zoom.accountId || "",
               };
             }
-            if (data.integrations.docuseal) {
-              loadedApiKeys.docuseal = {
-                apiKey: data.integrations.docuseal.apiKey || "",
-                webhookSecret: data.integrations.docuseal.webhookSecret || "",
-              };
-            }
-            if (data.integrations.stripe) {
-              loadedApiKeys.stripe = {
-                apiKey: data.integrations.stripe.secretKey || "",
-                publishableKey: data.integrations.stripe.publishableKey || "",
-                webhookSecret: data.integrations.stripe.webhookSecret || "",
-              };
-            }
-            
             setApiKeys(loadedApiKeys);
           }
           
@@ -360,28 +339,11 @@ function SettingsPageContent() {
             accountId: apiKeys.apollo?.accountId || "",
             status: testingStatus.apollo === "success" ? "connected" : "disconnected",
           },
-          gohighlevel: {
-            apiKey: apiKeys.gohighlevel?.apiKey || "",
-            locationId: apiKeys.gohighlevel?.locationId || "",
-            agencyId: apiKeys.gohighlevel?.agencyId || "",
-            status: testingStatus.gohighlevel === "success" ? "connected" : "disconnected",
-          },
           zoom: {
             apiKey: apiKeys.zoom?.apiKey || "",
             apiSecret: apiKeys.zoom?.apiSecret || "",
             accountId: apiKeys.zoom?.accountId || "",
             status: testingStatus.zoom === "success" ? "connected" : "disconnected",
-          },
-          docuseal: {
-            apiKey: apiKeys.docuseal?.apiKey || "",
-            webhookSecret: apiKeys.docuseal?.webhookSecret || "",
-            status: testingStatus.docuseal === "success" ? "connected" : "disconnected",
-          },
-          stripe: {
-            secretKey: apiKeys.stripe?.apiKey || "",
-            publishableKey: apiKeys.stripe?.publishableKey || "",
-            webhookSecret: apiKeys.stripe?.webhookSecret || "",
-            status: testingStatus.stripe === "success" ? "connected" : "disconnected",
           },
         },
         llmConfig: {
@@ -528,38 +490,6 @@ function SettingsPageContent() {
       return;
     }
 
-    if (configId === "stripe") {
-      // Test Stripe connection
-      const secretKey = apiKeys["stripe"]?.apiKey;
-      if (!secretKey) {
-        setTestingStatus(prev => ({ ...prev, [configId]: "error" }));
-        toast.error("Please enter your Stripe Secret Key");
-        return;
-      }
-      try {
-        const response = await fetch("/api/stripe/test-connection", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ secretKey }),
-        });
-        const result = await response.json();
-        setTestingStatus(prev => ({ 
-          ...prev, 
-          [configId]: result.success ? "success" : "error" 
-        }));
-        if (result.success) {
-          toast.success("Stripe connection successful!");
-        } else {
-          toast.error(`Stripe test failed: ${result.error}`);
-        }
-        return;
-      } catch (error) {
-        setTestingStatus(prev => ({ ...prev, [configId]: "error" }));
-        toast.error("Failed to test Stripe connection");
-        return;
-      }
-    }
-    
     // Simulate API test for other integrations
     await new Promise(resolve => setTimeout(resolve, 2000));
     setTestingStatus(prev => ({ 

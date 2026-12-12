@@ -52,32 +52,8 @@ import { COLLECTIONS, type OneToOneQueueItemDoc, type CalendarEventDoc, type Use
 import { showError, showSuccess } from "@/lib/toast";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 
-// GoHighLevel event type
-interface GHLCalendarEvent {
-  id: string;
-  title: string;
-  description?: string;
-  startTime: string;
-  endTime: string;
-  calendarId: string;
-  calendarName?: string;
-  integrationId: string;
-  integrationName: string;
-  contactId?: string;
-  contactName?: string;
-  status?: string;
-  appointmentStatus?: string;
-  location?: string;
-  source: "gohighlevel";
-}
-
 export default function CalendarPage() {
   const [events, setEvents] = useState<CalendarEventData[]>([]);
-  const [ghlEvents, setGhlEvents] = useState<GHLCalendarEvent[]>([]);
-  const [loadingGhlEvents, setLoadingGhlEvents] = useState(false);
-  const [lastSyncTime, setLastSyncTime] = useState<Date | null>(null);
-  const [syncType, setSyncType] = useState<"full" | "incremental">("incremental");
-  const [hasCompletedInitialSync, setHasCompletedInitialSync] = useState(false);
   const [view, setView] = useState<"month" | "week" | "day">("month");
   const [filterType, setFilterType] = useState<string | null>(null);
   const [filterTeamMember, setFilterTeamMember] = useState<string | null>(null);
@@ -99,53 +75,6 @@ export default function CalendarPage() {
     meetingType: "virtual" as "virtual" | "in-person",
     location: "",
   });
-
-  // Fetch GoHighLevel calendar events
-  const fetchGhlCalendarEvents = async (type: "full" | "incremental" = "incremental", forceRefresh = false) => {
-    setLoadingGhlEvents(true);
-    setSyncType(type);
-    try {
-      const params = new URLSearchParams({
-        syncType: type,
-        forceRefresh: forceRefresh.toString(),
-      });
-      const response = await fetch(`/api/gohighlevel/calendar-events?${params}`);
-      const data = await response.json();
-      if (data.success && data.events && data.events.length > 0) {
-        setGhlEvents(data.events);
-        // Convert GHL events to CalendarEventData format and add to events
-        const ghlCalendarEvents: CalendarEventData[] = data.events.map((event: GHLCalendarEvent) => ({
-          id: `ghl-${event.id}`,
-          title: event.title,
-          description: event.description || `${event.calendarName || "GoHighLevel"} - ${event.integrationName}`,
-          startDate: new Date(event.startTime),
-          endDate: new Date(event.endTime),
-          type: "meeting" as const,
-          color: "#f97316", // Orange for GHL events
-          location: event.location,
-          attendees: event.contactName ? [event.contactName] : [],
-        }));
-        setEvents(prev => {
-          // Remove old GHL events and add new ones
-          const nonGhlEvents = prev.filter(e => !e.id.startsWith("ghl-"));
-          return [...nonGhlEvents, ...ghlCalendarEvents];
-        });
-        setLastSyncTime(new Date());
-        if (type === "full") {
-          setHasCompletedInitialSync(true);
-        }
-      } else {
-        // No events or no active integrations - clear GHL events
-        setGhlEvents([]);
-        setLastSyncTime(new Date());
-      }
-    } catch (error) {
-      console.error("Error fetching GHL calendar events:", error);
-      setGhlEvents([]);
-    } finally {
-      setLoadingGhlEvents(false);
-    }
-  };
 
   // Fetch 1-to-1 queue from Firebase
   const fetchOneToOneQueue = async () => {
@@ -207,10 +136,7 @@ export default function CalendarPage() {
         deduped.push(ev);
       }
 
-      setEvents((prev) => {
-        const ghlOnly = prev.filter((event) => event.id.startsWith("ghl-"));
-        return [...ghlOnly, ...deduped];
-      });
+      setEvents(deduped);
     };
 
     const eventsQuery = query(
@@ -350,28 +276,7 @@ export default function CalendarPage() {
 
     const unsubscribeCalendar = loadCalendarEvents();
 
-    // Check if we need to do a full historical sync (first time)
-    const checkAndSync = async () => {
-      // First try incremental (will use cache if available)
-      await fetchGhlCalendarEvents("incremental", false);
-
-      // If no events found, do a full historical sync
-      if (ghlEvents.length === 0 && !hasCompletedInitialSync) {
-        console.log("No cached events found, performing full historical sync...");
-        await fetchGhlCalendarEvents("full", true);
-      }
-    };
-
-    checkAndSync();
-
-    // Set up auto-refresh interval (5 minutes = 300000ms) for incremental syncs
-    const syncInterval = setInterval(() => {
-      console.log("Auto-syncing GHL calendar events (incremental)...");
-      fetchGhlCalendarEvents("incremental", true);
-    }, 300000);
-
     return () => {
-      clearInterval(syncInterval);
       unsubscribeCalendar?.();
     };
   }, []);
@@ -517,9 +422,8 @@ export default function CalendarPage() {
       });
     }
     
-    // Save each event to Firestore AND sync to GHL immediately
+    // Save each event to Firestore
     const savedEvents: CalendarEventData[] = [];
-    let ghlSyncCount = 0;
 
     const getDefaultHexColor = (type: CalendarEventData["type"]): string => {
       switch (type) {
@@ -559,39 +463,6 @@ export default function CalendarPage() {
         const docRef = await addDoc(collection(db, COLLECTIONS.CALENDAR_EVENTS), firestoreEvent);
         const savedEvent = { ...newEvent, id: docRef.id, color: firestoreEvent.color };
         savedEvents.push(savedEvent);
-        
-        // 2. Sync to GoHighLevel immediately
-        try {
-          const response = await fetch("/api/gohighlevel/calendar-events/create", {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({
-              title: newEvent.title,
-              description: newEvent.description || `${newEvent.type} event`,
-              startTime: newEvent.startDate.toISOString(),
-              endTime: newEvent.endDate.toISOString(),
-              location: newEvent.location,
-            }),
-          });
-          const data = await response.json();
-          if (data.success) {
-            console.log("Event synced to GoHighLevel:", data.event);
-            ghlSyncCount++;
-            // Update Firestore with GHL ID
-            const ghlEventId = data.event.ghlEventId || data.event.id;
-            if (ghlEventId) {
-              await updateDoc(doc(db, COLLECTIONS.CALENDAR_EVENTS, docRef.id), {
-                ghlEventId: ghlEventId,
-                syncedToGhl: true,
-                updatedAt: Timestamp.now(),
-              });
-            }
-          } else {
-            console.warn("Failed to sync event to GHL:", data.error);
-          }
-        } catch (ghlError) {
-          console.error("Error syncing event to GHL:", ghlError);
-        }
       } catch (error) {
         console.error("Error saving event to Firestore:", error);
         showError("Failed to save event");
@@ -607,12 +478,6 @@ export default function CalendarPage() {
   };
 
   const handleEventUpdate = async (id: string, updates: Partial<CalendarEventData>) => {
-    // Skip GHL events (they're read-only from external source)
-    if (id.startsWith("ghl-")) {
-      showError("Cannot edit GoHighLevel events directly");
-      return;
-    }
-    
     try {
       // Update in Firebase
       if (db) {
@@ -650,7 +515,6 @@ export default function CalendarPage() {
     setEvents((prev) => prev.filter((event) => event.id !== id));
     if (
       db &&
-      !id.startsWith("ghl-") &&
       !id.startsWith("cert-") &&
       !id.startsWith("workshop-")
     ) {
@@ -702,29 +566,6 @@ export default function CalendarPage() {
           </p>
         </div>
         <div className="flex items-center gap-2">
-          {lastSyncTime && (
-            <span className="text-xs text-muted-foreground">
-              Last sync: {lastSyncTime.toLocaleTimeString()}
-            </span>
-          )}
-          <Button 
-            variant="outline" 
-            size="sm" 
-            onClick={() => fetchGhlCalendarEvents("incremental", true)}
-            disabled={loadingGhlEvents}
-          >
-            <RefreshCw className={`mr-2 h-4 w-4 ${loadingGhlEvents ? "animate-spin" : ""}`} />
-            {loadingGhlEvents ? "Syncing..." : "Sync"}
-          </Button>
-          <Button 
-            variant="outline" 
-            size="sm" 
-            onClick={() => fetchGhlCalendarEvents("full", true)}
-            disabled={loadingGhlEvents}
-          >
-            <RefreshCw className={`mr-2 h-4 w-4 ${loadingGhlEvents ? "animate-spin" : ""}`} />
-            {loadingGhlEvents ? "Syncing..." : "Full Sync"}
-          </Button>
           <Button variant="outline" size="sm">
             <Download className="mr-2 h-4 w-4" />
             Export
@@ -946,23 +787,10 @@ export default function CalendarPage() {
                   <span className="text-sm">1-to-1 Meetings</span>
                 </div>
                 <div className="flex items-center gap-2">
-                  <div className="w-3 h-3 rounded-full bg-orange-500" />
-                  <span className="text-sm">GoHighLevel Events</span>
-                </div>
-                <div className="flex items-center gap-2">
                   <div className="w-3 h-3 rounded-full bg-gray-500" />
                   <span className="text-sm">Custom Events</span>
                 </div>
               </div>
-              {ghlEvents.length > 0 ? (
-                <p className="text-xs text-muted-foreground mt-2">
-                  {ghlEvents.length} GoHighLevel event{ghlEvents.length !== 1 ? "s" : ""} synced
-                </p>
-              ) : (
-                <p className="text-xs text-muted-foreground mt-2">
-                  No GoHighLevel events synced. Ensure you have an active integration with calendar sync enabled.
-                </p>
-              )}
             </CardContent>
           </Card>
         </TabsContent>

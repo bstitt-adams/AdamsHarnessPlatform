@@ -80,12 +80,6 @@ export default function ContactPage() {
         submittedAt: new Date().toISOString(),
       };
 
-      await fetch("https://services.leadconnectorhq.com/hooks/o1rlj177UVXuz2i8tHHJ/webhook-trigger/TpKQ9HtCcac86vGd6sc7", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(payload),
-      });
-
       // Create an Opportunity for this contact form submission
       if (db) {
         try {

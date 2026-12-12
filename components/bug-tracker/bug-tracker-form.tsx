@@ -38,7 +38,6 @@ const pageOptions = [
   { value: "/portal/deals", label: "Deals" },
   { value: "/portal/linkedin-content", label: "LinkedIn Content" },
   { value: "/portal/traction", label: "Traction Dashboard" },
-  { value: "/portal/gohighlevel", label: "GoHighLevel" },
   { value: "/portal/settings", label: "Settings" },
   { value: "/portal/admin", label: "Admin Pages" },
   { value: "other", label: "Other (specify in description)" },

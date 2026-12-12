@@ -21,7 +21,7 @@ import {
   Lock,
   AlertCircle,
 } from "lucide-react";
-import { formatPrice } from "@/lib/stripe";
+import { formatPrice } from "@/lib/format-price";
 import { CoursePrice } from "@/components/academy/shopping-cart";
 import { toast } from "sonner";
 import { Alert, AlertDescription } from "@/components/ui/alert";
@@ -50,47 +50,10 @@ function CartPageContent() {
     }
 
     setIsProcessing(true);
-
-    try {
-      const response = await fetch("/api/stripe/course-checkout", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          courseIds: items.map((item) => item.courseId),
-          customerInfo: {
-            userId: `guest-${Date.now()}`, // In production, use actual user ID
-            name: customerInfo.name,
-            email: customerInfo.email,
-          },
-        }),
-      });
-
-      const data = await response.json();
-
-      if (!response.ok) {
-        throw new Error(data.error || "Failed to create checkout session");
-      }
-
-      if (data.isFree) {
-        // Free courses - enrolled directly
-        clearCart();
-        router.push(data.redirectUrl);
-        return;
-      }
-
-      // Redirect to Stripe checkout
-      if (data.sessionUrl) {
-        clearCart();
-        window.location.href = data.sessionUrl;
-      } else {
-        throw new Error("No checkout URL returned");
-      }
-    } catch (error) {
-      console.error("Checkout error:", error);
-      toast.error(error instanceof Error ? error.message : "Checkout failed");
-    } finally {
-      setIsProcessing(false);
-    }
+    // Online checkout is currently unavailable — route the learner to
+    // enrollment contact instead of a payment processor.
+    toast.info("Online checkout is unavailable right now — email training@adams-electric.com to complete enrollment.");
+    setIsProcessing(false);
   };
 
   if (items.length === 0) {
@@ -291,13 +254,9 @@ function CartPageContent() {
 
           {/* Trust Badges */}
           <div className="text-center space-y-2">
-            <p className="text-sm text-muted-foreground">Secure payment powered by</p>
-            <div className="flex justify-center">
-              <Badge variant="outline" className="text-sm">
-                <CreditCard className="mr-1 h-3 w-3" />
-                Stripe
-              </Badge>
-            </div>
+            <p className="text-sm text-muted-foreground">
+              Online checkout is temporarily unavailable — email training@adams-electric.com to complete enrollment.
+            </p>
           </div>
         </div>
       </div>

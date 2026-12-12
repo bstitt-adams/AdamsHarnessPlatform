@@ -20,11 +20,6 @@ export const TOOL_DEFINITIONS: Record<ToolType, { name: string; description: str
     description: 'Search and enrich contact data from Apollo.io',
     icon: 'Search'
   },
-  'supplier-search': { 
-    name: 'Supplier Search', 
-    description: 'Search ThomasNet for manufacturing suppliers',
-    icon: 'Factory'
-  },
   'ai-workforce': { 
     name: 'AI Workforce', 
     description: 'AI-powered virtual team members and assistants',
@@ -34,16 +29,6 @@ export const TOOL_DEFINITIONS: Record<ToolType, { name: string; description: str
     name: 'Proposal Creator', 
     description: 'Create and manage professional proposals',
     icon: 'FileText'
-  },
-  'docuseal': { 
-    name: 'DocuSeal', 
-    description: 'Electronic document signing and management',
-    icon: 'PenTool'
-  },
-  'gohighlevel': { 
-    name: 'GoHighLevel CRM', 
-    description: 'CRM integration with GoHighLevel',
-    icon: 'Users'
   },
   'linkedin-content': { 
     name: 'LinkedIn Content', 

@@ -1,7 +1,7 @@
 /**
  * Revenue Configuration Module
  * 
- * Manages course bundles, pricing, and Stripe integration for direct sales.
+ * Manages course bundles, pricing, and purchase records for direct sales.
  */
 
 import { db } from "./firebase";
@@ -40,9 +40,6 @@ export interface CourseBundle {
   priceInCents: number; // Bundle price
   compareAtPriceInCents: number | null; // Sum of individual course prices for discount display
   
-  // Stripe
-  stripeProductId: string | null;
-  stripePriceId: string | null;
   
   // Display
   isFeatured: boolean;
@@ -148,10 +145,6 @@ export interface RevenueSettings {
   sendReceiptEmail: boolean;
   receiptEmailTemplate: string;
   
-  // Stripe settings
-  stripeConnected: boolean;
-  stripeAccountId: string | null;
-  
   updatedAt: Timestamp;
   updatedBy: string;
 }
@@ -215,8 +208,8 @@ export async function createBundle(data: {
     courses,
     priceInCents: data.priceInCents,
     compareAtPriceInCents: data.compareAtPriceInCents || totalOriginalPrice,
-    stripeProductId: null,
-    stripePriceId: null,
+
+
     isFeatured: data.isFeatured || false,
     badgeText: data.badgeText || null,
     createdAt: Timestamp.now(),
@@ -278,20 +271,8 @@ export async function deleteBundle(bundleId: string): Promise<void> {
   await deleteDoc(docRef);
 }
 
-export async function updateBundleStripeIds(
-  bundleId: string,
-  stripeProductId: string,
-  stripePriceId: string
-): Promise<void> {
-  if (!db) throw new Error("Firebase not initialized");
 
-  const docRef = doc(db, REVENUE_COLLECTIONS.BUNDLES, bundleId);
-  await updateDoc(docRef, {
-    stripeProductId,
-    stripePriceId,
-    updatedAt: Timestamp.now(),
-  });
-}
+
 
 // ============================================================================
 // COUPON OPERATIONS
@@ -612,8 +593,6 @@ export async function getRevenueSettings(): Promise<RevenueSettings> {
       requireBillingAddress: false,
       sendReceiptEmail: true,
       receiptEmailTemplate: "default",
-      stripeConnected: false,
-      stripeAccountId: null,
       updatedAt: Timestamp.now(),
       updatedBy: "system",
     };

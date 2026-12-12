@@ -700,42 +700,6 @@ export default function RevenueConfigurationPage() {
                 </CardContent>
               </Card>
 
-              <Card>
-                <CardHeader>
-                  <CardTitle>Stripe Integration</CardTitle>
-                  <CardDescription>
-                    Connect your Stripe account to process payments
-                  </CardDescription>
-                </CardHeader>
-                <CardContent className="space-y-4">
-                  <div className="flex items-center gap-4 p-4 bg-slate-50 rounded-lg">
-                    {settings.stripeConnected ? (
-                      <>
-                        <CheckCircle className="h-8 w-8 text-green-500" />
-                        <div className="flex-1">
-                          <p className="font-medium">Stripe Connected</p>
-                          <p className="text-sm text-muted-foreground">
-                            Account: {settings.stripeAccountId}
-                          </p>
-                        </div>
-                        <Button variant="outline">Manage</Button>
-                      </>
-                    ) : (
-                      <>
-                        <AlertCircle className="h-8 w-8 text-blue-500" />
-                        <div className="flex-1">
-                          <p className="font-medium">Stripe Not Connected</p>
-                          <p className="text-sm text-muted-foreground">
-                            Connect Stripe to start accepting payments
-                          </p>
-                        </div>
-                        <Button>Connect Stripe</Button>
-                      </>
-                    )}
-                  </div>
-                </CardContent>
-              </Card>
-
               <div className="flex justify-end">
                 <Button onClick={handleSaveSettings}>
                   Save Settings

@@ -112,47 +112,11 @@ export default function EventCheckoutPage() {
 
     setProcessing(true);
 
-    try {
-      const tickets = cartItems.map((item) => ({
-        ticketTypeId: item.ticketTypeId,
-        quantity: item.quantity,
-      }));
-
-      const response = await fetch("/api/stripe/create-checkout", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          eventId: event.id,
-          tickets,
-          customerInfo,
-        }),
-      });
-
-      const data = await response.json();
-
-      if (!response.ok) {
-        throw new Error(data.error || "Failed to create checkout session");
-      }
-
-      // Handle free events
-      if (data.isFree) {
-        clearEventItems(event.id);
-        router.push(data.redirectUrl);
-        return;
-      }
-
-      // Redirect to Stripe Checkout URL
-      if (data.sessionUrl) {
-        window.location.href = data.sessionUrl;
-      } else {
-        throw new Error("No checkout URL returned");
-      }
-    } catch (error) {
-      console.error("Checkout error:", error);
-      toast.error(error instanceof Error ? error.message : "Checkout failed");
-    } finally {
-      setProcessing(false);
-    }
+    // Online checkout is currently unavailable — direct registrants to
+    // contact instead of a payment processor.
+    setProcessing(true);
+    toast.info("Online checkout is unavailable right now — contact events@adams-electric.com to complete registration.");
+    setProcessing(false);
   };
 
   if (loading) {
@@ -281,16 +245,16 @@ export default function EventCheckoutPage() {
                   Payment
                 </CardTitle>
                 <CardDescription>
-                  Secure payment powered by Stripe
+                  Online checkout is temporarily unavailable
                 </CardDescription>
               </CardHeader>
               <CardContent>
                 <div className="bg-muted/50 rounded-lg p-4 flex items-center gap-3">
                   <ShieldCheck className="h-8 w-8 text-green-600" />
                   <div>
-                    <p className="font-medium">Secure Checkout</p>
+                    <p className="font-medium">Register by email</p>
                     <p className="text-sm text-muted-foreground">
-                      You'll be redirected to Stripe's secure payment page to complete your purchase.
+                      Contact events@adams-electric.com to complete your registration.
                     </p>
                   </div>
                 </div>

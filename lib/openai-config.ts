@@ -170,32 +170,6 @@ export async function getApolloApiKey(): Promise<{ apiKey: string; accountId?: s
 }
 
 /**
- * Get GoHighLevel API key from Firebase settings
- */
-export async function getGoHighLevelApiKey(): Promise<{ apiKey: string; locationId?: string; agencyId?: string } | null> {
-  const settings = await getSettings();
-  
-  if (settings?.integrations?.gohighlevel?.apiKey) {
-    return {
-      apiKey: settings.integrations.gohighlevel.apiKey,
-      locationId: settings.integrations.gohighlevel.locationId,
-      agencyId: settings.integrations.gohighlevel.agencyId,
-    };
-  }
-
-  // Fallback: Environment variable
-  if (process.env.GOHIGHLEVEL_API_KEY) {
-    return {
-      apiKey: process.env.GOHIGHLEVEL_API_KEY,
-      locationId: process.env.GOHIGHLEVEL_LOCATION_ID,
-      agencyId: process.env.GOHIGHLEVEL_AGENCY_ID,
-    };
-  }
-
-  return null;
-}
-
-/**
  * Get Mattermost config from Firebase settings
  */
 export async function getMattermostConfig(): Promise<{ apiKey: string; webhookUrl?: string; serverUrl?: string; teamId?: string } | null> {
@@ -250,29 +224,6 @@ export async function getZoomConfig(): Promise<{ apiKey: string; apiSecret?: str
 }
 
 /**
- * Get DocuSeal config from Firebase settings
- */
-export async function getDocuSealConfig(): Promise<{ apiKey: string; webhookSecret?: string } | null> {
-  const settings = await getSettings();
-  
-  if (settings?.integrations?.docuseal?.apiKey) {
-    return {
-      apiKey: settings.integrations.docuseal.apiKey,
-      webhookSecret: settings.integrations.docuseal.webhookSecret,
-    };
-  }
-
-  // Fallback: Environment variable
-  if (process.env.DOCUSEAL_API_KEY) {
-    return {
-      apiKey: process.env.DOCUSEAL_API_KEY,
-      webhookSecret: process.env.DOCUSEAL_WEBHOOK_SECRET,
-    };
-  }
-
-  return null;
-}
-
 /**
  * Get LinkedIn config from Firebase settings
  */

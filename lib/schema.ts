@@ -250,7 +250,7 @@ export interface PlatformDocumentDoc {
   tags?: string[];
 
   // Source tracking
-  source: "upload" | "proposal-creator" | "growth-iq-quiz" | "ai-generated" | "docuseal" | "other";
+  source: "upload" | "proposal-creator" | "growth-iq-quiz" | "ai-generated" | "other";
   sourceId?: string; // ID of the source (e.g., proposal ID, quiz submission ID)
 
   // Versioning
@@ -1421,8 +1421,7 @@ export interface EventRegistration {
   subtotal: number;
   discount: number;
   total: number;
-  stripePaymentIntentId?: string;
-  stripeSessionId?: string;
+
   paymentStatus: "pending" | "paid" | "failed" | "refunded";
   // Status
   status: "pending" | "confirmed" | "cancelled" | "checked_in";
@@ -1522,9 +1521,7 @@ export interface EventDoc {
   // Status
   status: "draft" | "published" | "cancelled" | "completed";
   isFeatured?: boolean;
-  // Stripe Integration
-  stripeProductId?: string;
-  stripePriceIds?: Record<string, string>; // ticketTypeId -> stripePriceId
+  // Stripe Integration fields removed with the payment processor
   // Metadata
   createdBy?: string;
   createdAt: Timestamp;
@@ -1550,30 +1547,10 @@ export interface PlatformSettingsDoc {
       status: "connected" | "disconnected" | "error";
       lastTested?: Timestamp;
     };
-    gohighlevel?: {
-      apiKey?: string;
-      locationId?: string;
-      agencyId?: string;
-      status: "connected" | "disconnected" | "error";
-      lastTested?: Timestamp;
-    };
     zoom?: {
       apiKey?: string;
       apiSecret?: string;
       accountId?: string;
-      status: "connected" | "disconnected" | "error";
-      lastTested?: Timestamp;
-    };
-    docuseal?: {
-      apiKey?: string;
-      webhookSecret?: string;
-      status: "connected" | "disconnected" | "error";
-      lastTested?: Timestamp;
-    };
-    stripe?: {
-      secretKey?: string;
-      publishableKey?: string;
-      webhookSecret?: string;
       status: "connected" | "disconnected" | "error";
       lastTested?: Timestamp;
     };
@@ -1723,171 +1700,6 @@ export interface ApolloSavedListDoc {
   updatedAt: Timestamp;
 }
 
-// ============================================================================
-// ThomasNet Supplier Search Types
-// ============================================================================
-
-/** ThomasNet saved supplier document */
-export interface ThomasNetSupplierDoc {
-  id: string;
-  thomasnetId?: string;
-  companyName: string;
-  description?: string;
-  location?: string;
-  city?: string;
-  state?: string;
-  country?: string;
-  phone?: string;
-  website?: string;
-  categories?: string[];
-  certifications?: string[];
-  annualRevenue?: string;
-  employeeCount?: string;
-  yearFounded?: string;
-  thomasnetUrl?: string;
-  savedAt: Timestamp;
-  updatedAt: Timestamp;
-  notes?: string;
-}
-
-/** Supplier entry in a saved list */
-export interface SavedSupplierContact {
-  thomasnetId?: string;
-  companyName: string;
-  description?: string;
-  location?: string;
-  city?: string;
-  state?: string;
-  phone?: string;
-  website?: string;
-  categories?: string[];
-  certifications?: string[];
-  employeeCount?: string;
-  thomasnetUrl?: string;
-  addedAt: Timestamp;
-}
-
-/** Saved supplier list */
-export interface ThomasNetSavedListDoc {
-  id: string;
-  name: string;
-  description?: string;
-  suppliers: SavedSupplierContact[];
-  createdAt: Timestamp;
-  updatedAt: Timestamp;
-}
-
-// ============================================================================
-// GoHighLevel Integration Types
-// ============================================================================
-
-/** GoHighLevel Integration configuration */
-export interface GHLIntegrationDoc {
-  id: string;
-  // API Configuration
-  apiToken: string;
-  locationId: string;
-  agencyId?: string;
-  // Integration Settings
-  name: string;
-  description?: string;
-  isActive: boolean;
-  // Sync Settings
-  syncContacts: boolean;
-  syncOpportunities: boolean;
-  syncCalendars: boolean;
-  syncPipelines: boolean;
-  syncCampaigns: boolean;
-  // Mapping Configuration
-  contactMapping: Record<string, string>;
-  // Pipeline Configuration
-  defaultPipelineId?: string;
-  defaultStageId?: string;
-  // Webhook Configuration
-  webhookUrl?: string;
-  webhookSecret?: string;
-  enableWebhooks: boolean;
-  // Last Sync Information
-  lastSyncAt?: Timestamp;
-  lastSyncStatus: 'success' | 'error' | 'pending' | 'never';
-  lastSyncError?: string;
-  totalContactsSynced: number;
-  totalOpportunitiesSynced: number;
-  // Rate Limiting
-  rateLimitRemaining?: number;
-  rateLimitReset?: Timestamp;
-  // Metadata
-  createdBy: string;
-  lastModifiedBy: string;
-  createdAt: Timestamp;
-  updatedAt: Timestamp;
-}
-
-/** GoHighLevel Sync Log */
-export interface GHLSyncLogDoc {
-  id: string;
-  integrationId: string;
-  // Sync Details
-  syncType: 'contacts' | 'opportunities' | 'calendars' | 'pipelines' | 'campaigns' | 'full';
-  status: 'started' | 'in_progress' | 'completed' | 'failed';
-  // Statistics
-  recordsProcessed: number;
-  recordsSuccessful: number;
-  recordsFailed: number;
-  // Timing
-  startedAt: Timestamp;
-  completedAt?: Timestamp;
-  duration?: number;
-  // Errors
-  errors: Array<{
-    recordId?: string;
-    error: string;
-    details?: unknown;
-  }>;
-  // Summary
-  summary?: {
-    contactsCreated: number;
-    contactsUpdated: number;
-    opportunitiesCreated: number;
-    opportunitiesUpdated: number;
-  };
-  // Metadata
-  triggeredBy: string;
-  triggerType: 'manual' | 'scheduled' | 'webhook' | 'event';
-  createdAt: Timestamp;
-  updatedAt: Timestamp;
-}
-
-/** GoHighLevel Workflow (AI-generated) */
-export interface GHLWorkflowDoc {
-  id: string;
-  name: string;
-  description: string;
-  workflow: object;
-  status: 'draft' | 'deployed' | 'archived';
-  ghlWorkflowId?: string;
-  createdBy: string;
-  createdAt: Timestamp;
-  updatedAt: Timestamp;
-  deployedAt?: Timestamp;
-}
-
-/** GoHighLevel Imported Workflow */
-export interface GHLImportedWorkflowDoc {
-  id: string;
-  ghlWorkflowId: string;
-  name: string;
-  description: string;
-  status: string;
-  originalFormat: object;
-  trigger: object;
-  actions: unknown[];
-  plainLanguagePrompt?: string;
-  importedAt: Timestamp;
-  convertedAt?: Timestamp;
-  locationId: string;
-}
-
 /** Calendar Event (built-in calendar) */
 export interface CalendarEventDoc {
   id: string;
@@ -1903,9 +1715,6 @@ export interface CalendarEventDoc {
   recurringFrequency?: 'daily' | 'weekly' | 'monthly';
   recurringUntil?: Timestamp;
   recurringParentId?: string; // ID of the parent recurring event
-  // GHL sync fields
-  ghlEventId?: string;
-  syncedToGhl?: boolean;
   // Traction & Training references
   rockId?: string;
   todoId?: string;
@@ -2119,73 +1928,13 @@ export interface BookingDoc {
 }
 
 // ============================================================================
-// DocuSeal Integration Types
-// ============================================================================
-
-/** DocuSeal Template (cached locally) */
-export interface DocuSealTemplateDoc {
-  id: string;
-  docusealId: number;
-  name: string;
-  slug: string;
-  description?: string;
-  category: 'nda' | 'engagement' | 'supplier_qualification' | 'msa' | 'sow' | 'other';
-  fields: Array<{
-    name: string;
-    type: string;
-    required?: boolean;
-  }>;
-  submitterRoles: string[];
-  isActive: boolean;
-  lastSyncedAt: Timestamp;
-  createdAt: Timestamp;
-  updatedAt: Timestamp;
-}
-
-/** DocuSeal Submission tracking */
-export interface DocuSealSubmissionDoc {
-  id: string;
-  docusealSubmissionId: number;
-  templateId: string;
-  templateName: string;
-  status: 'pending' | 'sent' | 'viewed' | 'completed' | 'declined' | 'expired';
-  // Related entities
-  organizationId?: string;
-  organizationName?: string;
-  opportunityId?: string;
-  projectId?: string;
-  // Submitters
-  submitters: Array<{
-    email: string;
-    name: string;
-    role: string;
-    status: 'pending' | 'sent' | 'opened' | 'completed' | 'declined';
-    completedAt?: Timestamp;
-    signedDocumentUrl?: string;
-  }>;
-  // Document URLs
-  combinedDocumentUrl?: string;
-  auditLogUrl?: string;
-  // Metadata
-  sentAt?: Timestamp;
-  completedAt?: Timestamp;
-  expiresAt?: Timestamp;
-  createdBy: string;
-  createdAt: Timestamp;
-  updatedAt: Timestamp;
-}
-
-// ============================================================================
 // Software License Keys
 // ============================================================================
 
 export type ToolType =
   | 'apollo-search'
-  | 'supplier-search'
   | 'ai-workforce'
   | 'proposal-creator'
-  | 'docuseal'
-  | 'gohighlevel'
   | 'linkedin-content'
   | 'bug-tracker'
   | 'traction'
@@ -2646,10 +2395,6 @@ export const COLLECTIONS = {
   APOLLO_PURCHASED_CONTACTS: "apolloPurchasedContacts",
   // Apollo Saved Lists
   APOLLO_SAVED_LISTS: "apolloSavedLists",
-  // ThomasNet Saved Suppliers
-  THOMASNET_SAVED_SUPPLIERS: "thomasnetSavedSuppliers",
-  // ThomasNet Saved Lists
-  THOMASNET_SAVED_LISTS: "thomasnetSavedLists",
   // Traction/EOS Collections
   TRACTION_ROCKS: "tractionRocks",
   TRACTION_SCORECARD_METRICS: "tractionScorecardMetrics",
@@ -2657,11 +2402,6 @@ export const COLLECTIONS = {
   TRACTION_TODOS: "tractionTodos",
   TRACTION_MEETINGS: "tractionMeetings",
   TRACTION_TEAM_MEMBERS: "tractionTeamMembers",
-  // GoHighLevel Integration Collections
-  GHL_INTEGRATIONS: "gohighlevelIntegrations",
-  GHL_SYNC_LOGS: "gohighlevelSyncLogs",
-  GHL_WORKFLOWS: "ghlWorkflows",
-  GHL_IMPORTED_WORKFLOWS: "ghlImportedWorkflows",
   // Calendar Events (built-in calendar)
   CALENDAR_EVENTS: "calendarEvents",
   // Site Calendars (safety office / job site TV displays)
@@ -2672,9 +2412,6 @@ export const COLLECTIONS = {
   // Team Member Availability & Bookings
   TEAM_MEMBER_AVAILABILITY: "teamMemberAvailability",
   BOOKINGS: "bookings",
-  // DocuSeal Integration Collections
-  DOCUSEAL_TEMPLATES: "docusealTemplates",
-  DOCUSEAL_SUBMISSIONS: "docusealSubmissions",
   // Software License Keys
   SOFTWARE_KEYS: "softwareKeys",
   KEY_ACTIVATIONS: "keyActivations",

@@ -234,8 +234,6 @@ export async function importSlidesAsCourse(slides: ParsedSlide[], options: Impor
     priceInCents: 0,
     compareAtPriceInCents: null,
     isFree: options.isFree ?? true,
-    stripePriceId: null,
-    stripeProductId: null,
     importedFrom: "pptx",
     createdAt: Timestamp.now(),
     updatedAt: Timestamp.now(),

@@ -25,7 +25,7 @@ function CheckoutSuccessContent() {
   } | null>(null);
 
   useEffect(() => {
-    // In production, you would verify the session with Stripe
+    // Checkout completed — registration records carry the details
     // and fetch the order details from your database
     const timer = setTimeout(() => {
       setLoading(false);

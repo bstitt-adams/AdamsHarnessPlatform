@@ -61,13 +61,8 @@ export default function EventConfirmationPage() {
               setRegistration({ id: regSnap.id, ...regSnap.data() } as EventRegistration);
             }
           } else if (sessionId) {
-            // Find registration by Stripe session ID
-            const regsRef = collection(db, COLLECTIONS.EVENT_REGISTRATIONS);
-            const regQuery = query(regsRef, where("stripeSessionId", "==", sessionId));
-            const regSnapshot = await getDocs(regQuery);
-            if (!regSnapshot.empty) {
-              setRegistration({ id: regSnapshot.docs[0].id, ...regSnapshot.docs[0].data() } as EventRegistration);
-            }
+            // Legacy Stripe-session lookups — processor removed; registration
+            // must be located by registrationId going forward.
           }
         }
       } catch (error) {

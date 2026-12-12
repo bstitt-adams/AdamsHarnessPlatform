@@ -87,8 +87,6 @@ export interface CoursePurchaseDoc {
   discountInCents: number;
   totalInCents: number;
   couponCode: string | null;
-  stripeSessionId: string | null;
-  stripePaymentIntentId: string | null;
   paymentStatus: "pending" | "paid" | "failed" | "refunded";
   purchasedAt: Timestamp;
   refundedAt: Timestamp | null;
@@ -134,8 +132,8 @@ export interface CourseDoc {
   priceInCents: number; // Price in cents (e.g., 9900 = $99.00)
   compareAtPriceInCents: number | null; // Original price for showing discount
   isFree: boolean; // Whether course is free
-  stripePriceId: string | null; // Stripe Price ID for recurring/one-time
-  stripeProductId: string | null; // Stripe Product ID
+  stripePriceId?: string | null; // legacy — payment processor removed
+  stripeProductId?: string | null; // legacy
   createdAt: Timestamp;
   updatedAt: Timestamp;
 }
@@ -420,8 +418,8 @@ export async function createCourse(data: {
     priceInCents: data.priceInCents || 0,
     compareAtPriceInCents: data.compareAtPriceInCents || null,
     isFree: data.isFree ?? true,
-    stripePriceId: null,
-    stripeProductId: null,
+
+
     createdAt: Timestamp.now(),
     updatedAt: Timestamp.now(),
   };
