@@ -11,6 +11,7 @@ import {
 } from "@/lib/schema";
 import { errorPayload } from "./errors";
 import { normalizeKey, remoteToAssetFields, toAssetPushPayload } from "./mapper";
+import { matchRemoteOwner } from "./member-match";
 import { getProviderClient, providerCapabilities, providerLabel } from "./providers";
 import type { AssetIntegrationConfig, AssetSyncOutcome, RemoteAsset } from "./types";
 
@@ -103,7 +104,7 @@ export async function getTeamMemberForAsset(asset: UserAssetDoc) {
   return snap.exists ? ({ id: snap.id, ...snap.data() } as TeamMemberDoc) : null;
 }
 
-async function listRemoteAssets(provider: AssetProvider, config: AssetIntegrationConfig, maxPages = 10) {
+export async function listRemoteAssets(provider: AssetProvider, config: AssetIntegrationConfig, maxPages = 10) {
   const client = getProviderClient(provider, config);
   const assets: RemoteAsset[] = [];
   let cursor = "";
@@ -203,7 +204,18 @@ export async function runInboundSync(provider: AssetProvider, config: AssetInteg
     let matched = 0, created = 0, updated = 0, skipped = 0;
     for (const remote of remotes) {
       const local = remoteMatchesLocal(remote, assets);
-      const member = remote.ownerEmail ? members.find((item) => normalizeKey(item.emailPrimary) === normalizeKey(remote.ownerEmail)) : undefined;
+      let member = remote.ownerEmail ? members.find((item) => normalizeKey(item.emailPrimary) === normalizeKey(remote.ownerEmail)) : undefined;
+      let matchStatus: "matched" | "unmatched" | "fuzzy-matched" = member ? "matched" : "unmatched";
+      // No exact email → auto-link only a strong, unambiguous name match;
+      // near-misses stay unmatched and surface in the MDM search UI for review.
+      if (!member && remote.ownerName) {
+        const { candidates } = matchRemoteOwner(remote, members, 2);
+        const top = candidates[0];
+        if (top && top.confidence === "strong" && top.score - (candidates[1]?.score ?? 0) >= 0.15) {
+          member = members.find((m) => m.id === top.memberId);
+          matchStatus = "fuzzy-matched";
+        }
+      }
       if (!local) {
         const shouldImport = provider === "jamf" ? config.jamf.importUnmatched : config.ninjaOne.importUnmatched;
         if (!shouldImport) {
@@ -220,7 +232,7 @@ export async function runInboundSync(provider: AssetProvider, config: AssetInteg
           assignedToName: member ? `${member.firstName} ${member.lastName}`.trim() : "Unassigned",
           assignedToEmail: member?.emailPrimary || remote.ownerEmail || "",
           assignedToUid: member?.firebaseUid || "",
-          assignmentMatchStatus: member ? "matched" : "unmatched",
+          assignmentMatchStatus: matchStatus,
           assignedByUid: actor.uid,
           assignedByName: actor.name,
           assignedAt: now,
@@ -242,7 +254,7 @@ export async function runInboundSync(provider: AssetProvider, config: AssetInteg
           assignedToName: `${member.firstName} ${member.lastName}`.trim(),
           assignedToEmail: member.emailPrimary,
           assignedToUid: member.firebaseUid,
-          assignmentMatchStatus: "matched",
+          assignmentMatchStatus: matchStatus,
         } : {}),
         updatedAt: Timestamp.now(),
       }), { merge: true });

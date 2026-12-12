@@ -822,6 +822,14 @@ export interface TeamMemberDoc {
     rowHash?: string;
     archived?: boolean;
   };
+  // MDM identity links (Jamf Pro / NinjaOne owner records ↔ this member)
+  remoteIdentities?: Partial<Record<"jamf" | "ninjaOne", {
+    ownerUid?: string;
+    ownerName?: string;
+    ownerEmail?: string;
+    linkedBy?: string;
+    linkedAt?: Timestamp;
+  }>>;
   // Leadership role flags for About/Leadership pages
   isCEO?: boolean;
   isCOO?: boolean;

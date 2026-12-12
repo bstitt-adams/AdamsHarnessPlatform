@@ -102,6 +102,7 @@ import {
   Lightbulb,
   Timer,
   UserPlus,
+  MonitorSmartphone,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 
@@ -301,6 +302,12 @@ const adminItems: { title: string; href: string; icon: React.ElementType; badge?
     href: "/portal/admin/asset-manager",
     icon: Laptop,
     featureKey: "assetManager",
+  },
+  {
+    title: "MDM Asset Search",
+    href: "/portal/admin/asset-search",
+    icon: MonitorSmartphone,
+    featureKey: "assetSearch",
   },
   {
     title: "Hardhat QR Codes",
