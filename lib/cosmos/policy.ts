@@ -27,7 +27,6 @@ const DENIED = new Set([
 const ADMIN_WRITE = new Set([
   "users", "teamMembers", "organizations", "platformSettings",
   "platformSettings__notifications", "platformAutomations", "automationRuns",
-  "apolloPurchasedContacts", "apolloSavedLists",
   "moduleSettings", "moduleScheduleRuns", "assetSyncRuns",
   "officeLocations", "conferenceLines", "workforceDepartments",
   "jobTitles", "businessUnits", "softwareKeys",

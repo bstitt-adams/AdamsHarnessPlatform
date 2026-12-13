@@ -24,7 +24,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     "/terms",
     "/accessibility",
     "/insights",
-    "/schedule-a-call",
+
     "/interview",
     "/quiz",
     "/quiz-intro",

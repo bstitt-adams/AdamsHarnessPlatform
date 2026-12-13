@@ -228,7 +228,7 @@ export default function FAQPage() {
               className="text-lg px-8 bg-blue-600 hover:bg-blue-700 text-white"
               asChild
             >
-              <Link href="/schedule-a-call">
+              <Link href="/contact">
                 Schedule a Call
                 <ArrowRight className="ml-2 h-5 w-5" />
               </Link>

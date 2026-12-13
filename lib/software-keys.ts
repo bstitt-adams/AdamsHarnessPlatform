@@ -15,11 +15,6 @@ import { COLLECTIONS, type SoftwareKeyDoc, type ToolType } from "@/lib/schema";
 
 // Tool definitions for display
 export const TOOL_DEFINITIONS: Record<ToolType, { name: string; description: string; icon: string }> = {
-  'apollo-search': { 
-    name: 'Apollo Search', 
-    description: 'Search and enrich contact data from Apollo.io',
-    icon: 'Search'
-  },
   'ai-workforce': { 
     name: 'AI Workforce', 
     description: 'AI-powered virtual team members and assistants',

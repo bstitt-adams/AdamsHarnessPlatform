@@ -242,12 +242,7 @@ const contentItems: { title: string; href: string; icon: React.ElementType; badg
 
 // Admin
 const adminItems: { title: string; href: string; icon: React.ElementType; badge?: string; featureKey: FeatureKey }[] = [
-  {
-    title: "Book a Call",
-    href: "/portal/admin/book-a-call",
-    icon: Calendar,
-    featureKey: "bookACall",
-  },
+
   {
     title: "Safety Calendar Admin",
     href: "/calendar-admin",

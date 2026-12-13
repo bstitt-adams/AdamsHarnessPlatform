@@ -439,19 +439,7 @@ export const PUBLIC_PAGES: PublicPage[] = [
       { id: "cta", name: "Book Consultation", type: "cta", order: 5, isEditable: true },
     ],
   },
-  {
-    id: "schedule-a-call",
-    path: "/schedule-a-call",
-    name: "Schedule a Call",
-    description: "Book a consultation with our team",
-    sections: [
-      { id: "hero", name: "Booking Hero", type: "hero", order: 1, isEditable: true },
-      { id: "calendar", name: "Booking Calendar", type: "contact", order: 2, isEditable: false },
-      { id: "expectations", name: "What to Expect", type: "features", order: 3, isEditable: true },
-      { id: "preparation", name: "How to Prepare", type: "content", order: 4, isEditable: true },
-      { id: "testimonials", name: "Client Experiences", type: "testimonials", order: 5, isEditable: true },
-    ],
-  },
+
   {
     id: "leadership",
     path: "/leadership",

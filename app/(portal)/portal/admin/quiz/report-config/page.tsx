@@ -198,7 +198,7 @@ const defaultTemplate: Omit<QuizReportTemplateDoc, 'id' | 'createdAt' | 'updated
     title: "Ready to Strengthen Your Next Project?",
     description: "Schedule a free 30-minute conversation to discuss your results and create a practical action plan for your project.",
     buttonText: "Schedule Your Free Call",
-    buttonUrl: "https://adams-electric.com/schedule-a-call",
+    buttonUrl: "https://adams-electric.com/contact",
   },
   branding: {
     logoUrl: "/images/adamselectric_logo.png",

@@ -317,7 +317,7 @@ export default function EventsPage() {
               className="text-lg px-8 bg-blue-500 hover:bg-blue-600 text-slate-900"
               asChild
             >
-              <Link href="/schedule-a-call">
+              <Link href="/contact">
                 Schedule a Call
                 <ArrowRight className="ml-2 h-5 w-5" />
               </Link>

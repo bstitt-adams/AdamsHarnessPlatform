@@ -4,7 +4,7 @@ import { ApiAuthError, authErrorResponse, requireUser } from "@/lib/auth/server-
 
 const INTERNAL_NOTIFY_EMAIL = "info@adams-electric.com";
 const CC_EMAIL = "brianstittsr@gmail.com";
-const FROM_EMAIL = process.env.GMAIL_SMTP_USER || "bookings@adams-electric.com";
+const FROM_EMAIL = process.env.GMAIL_SMTP_USER || "info@adams-electric.com";
 
 interface BugTrackerNotificationRequest {
   id: string;

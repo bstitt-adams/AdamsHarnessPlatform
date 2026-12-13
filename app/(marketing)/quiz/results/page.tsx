@@ -521,7 +521,7 @@ export default function QuizResultsPage() {
                 className="bg-slate-900 hover:bg-slate-800 text-white"
                 asChild
               >
-                <Link href="/schedule-a-call">
+                <Link href="/contact">
                   <Calendar className="mr-2 h-5 w-5" />
                   Schedule Your Free Call
                 </Link>

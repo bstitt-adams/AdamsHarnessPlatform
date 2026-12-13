@@ -79,18 +79,9 @@ const nextConfig: NextConfig = {
   // Redirects for SEO (www to non-www, etc.)
   async redirects() {
     return [
-      // Add any necessary redirects here
-      // Example: redirect old URLs to new ones
-    ];
-  },
-
-  // Rewrites for clean booking URLs
-  async rewrites() {
-    return [
-      {
-        source: "/schedule-a-call",
-        destination: "/book/schedule-a-call",
-      },
+      // Scheduling feature removed — external links land on the contact page
+      { source: "/schedule-a-call", destination: "/contact", permanent: true },
+      { source: "/book/:slug", destination: "/contact", permanent: true },
     ];
   },
 };

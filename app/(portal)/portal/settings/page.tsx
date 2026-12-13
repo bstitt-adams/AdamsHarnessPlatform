@@ -222,12 +222,7 @@ function SettingsPageContent() {
           if (data.integrations) {
             const loadedApiKeys: Record<string, Record<string, string>> = {};
             
-            if (data.integrations.apollo) {
-              loadedApiKeys.apollo = {
-                apiKey: data.integrations.apollo.apiKey || "",
-                accountId: data.integrations.apollo.accountId || "",
-              };
-            }
+
             if (data.integrations.zoom) {
               loadedApiKeys.zoom = {
                 apiKey: data.integrations.zoom.apiKey || "",
@@ -334,11 +329,7 @@ function SettingsPageContent() {
       const settingsData = {
         id: SETTINGS_DOC_ID,
         integrations: {
-          apollo: {
-            apiKey: apiKeys.apollo?.apiKey || "",
-            accountId: apiKeys.apollo?.accountId || "",
-            status: testingStatus.apollo === "success" ? "connected" : "disconnected",
-          },
+
           zoom: {
             apiKey: apiKeys.zoom?.apiKey || "",
             apiSecret: apiKeys.zoom?.apiSecret || "",

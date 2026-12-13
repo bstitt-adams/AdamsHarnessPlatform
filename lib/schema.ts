@@ -1541,12 +1541,6 @@ export interface PlatformSettingsDoc {
   };
   // API Integrations
   integrations: {
-    apollo?: {
-      apiKey?: string;
-      accountId?: string;
-      status: "connected" | "disconnected" | "error";
-      lastTested?: Timestamp;
-    };
     zoom?: {
       apiKey?: string;
       apiSecret?: string;
@@ -1642,62 +1636,6 @@ export interface PlatformSettingsDoc {
   };
   updatedAt: Timestamp;
   updatedBy?: string;
-}
-
-// ============================================================================
-// Apollo Purchased Contacts
-// ============================================================================
-
-/** Purchased contact from Apollo */
-export interface ApolloPurchasedContactDoc {
-  id: string;
-  apolloId: string;
-  firstName: string;
-  lastName: string;
-  name: string;
-  title: string;
-  company: string;
-  companyId?: string;
-  location?: string;
-  industry?: string;
-  companySize?: string;
-  email?: string;
-  phone?: string;
-  linkedIn?: string;
-  emailPurchased: boolean;
-  phonePurchased: boolean;
-  emailPurchasedAt?: Timestamp;
-  phonePurchasedAt?: Timestamp;
-  createdAt: Timestamp;
-  updatedAt: Timestamp;
-}
-
-/** Contact entry in a saved list */
-export interface SavedListContact {
-  apolloId: string;
-  name: string;
-  firstName?: string;
-  lastName?: string;
-  title: string;
-  company: string;
-  companyId?: string;
-  location?: string;
-  industry?: string;
-  companySize?: string;
-  email?: string;
-  phone?: string;
-  linkedIn?: string;
-  addedAt: Timestamp;
-}
-
-/** Saved prospect list */
-export interface ApolloSavedListDoc {
-  id: string;
-  name: string;
-  description?: string;
-  contacts: SavedListContact[];
-  createdAt: Timestamp;
-  updatedAt: Timestamp;
 }
 
 /** Calendar Event (built-in calendar) */
@@ -1835,104 +1773,10 @@ export interface OneToOneQueueItemDoc {
 }
 
 // ============================================================================
-// Team Member Availability & Booking Types
-// ============================================================================
-
-/** Weekly availability slot for a team member */
-export interface AvailabilitySlot {
-  dayOfWeek: 0 | 1 | 2 | 3 | 4 | 5 | 6; // 0 = Sunday, 6 = Saturday
-  startTime: string; // HH:mm format
-  endTime: string; // HH:mm format
-  isEnabled: boolean;
-}
-
-/** Team member availability settings */
-export interface TeamMemberAvailabilityDoc {
-  id: string; // Same as team member ID
-  teamMemberId: string;
-  teamMemberName: string;
-  teamMemberEmail: string;
-  // Booking page settings
-  bookingSlug: string; // Unique URL slug for booking page
-  bookingTitle?: string; // Custom title for booking page
-  bookingDescription?: string; // Description shown on booking page
-  timezone: string; // e.g., "America/New_York"
-  // Availability slots
-  weeklyAvailability: AvailabilitySlot[];
-  // Meeting settings
-  defaultMeetingDuration: number; // minutes
-  allowedDurations: number[]; // e.g., [30, 45, 60]
-  bufferBetweenMeetings: number; // minutes
-  maxAdvanceBookingDays: number; // How far in advance can book
-  minAdvanceBookingHours: number; // Minimum notice required
-  // Meeting types
-  meetingTypes: Array<{
-    id: string;
-    name: string;
-    duration: number;
-    description?: string;
-    location?: string;
-    isVirtual: boolean;
-    videoLink?: string;
-  }>;
-  // Blocked dates (specific dates unavailable)
-  blockedDates: Array<{
-    date: string; // YYYY-MM-DD
-    reason?: string;
-  }>;
-  // Status
-  isActive: boolean;
-  createdAt: Timestamp;
-  updatedAt: Timestamp;
-}
-
-/** Booking made by a client */
-export interface BookingDoc {
-  id: string;
-  // Team member being booked
-  teamMemberId: string;
-  teamMemberName: string;
-  teamMemberEmail: string;
-  // Client info
-  clientName: string;
-  clientEmail: string;
-  clientPhone?: string;
-  clientCompany?: string;
-  clientNotes?: string;
-  // Meeting details
-  meetingTypeId?: string;
-  meetingTypeName: string;
-  date: string; // YYYY-MM-DD
-  startTime: string; // HH:mm
-  endTime: string; // HH:mm
-  duration: number; // minutes
-  timezone: string;
-  // Location
-  isVirtual: boolean;
-  location?: string;
-  videoLink?: string;
-  // Status
-  status: 'pending' | 'confirmed' | 'cancelled' | 'completed' | 'no-show';
-  // Calendar integration
-  calendarEventId?: string;
-  // Email notifications
-  confirmationEmailSent: boolean;
-  reminderEmailSent: boolean;
-  // Timestamps
-  bookedAt: Timestamp;
-  confirmedAt?: Timestamp;
-  cancelledAt?: Timestamp;
-  cancelReason?: string;
-  createdAt: Timestamp;
-  updatedAt: Timestamp;
-}
-
-// ============================================================================
 // Software License Keys
 // ============================================================================
 
 export type ToolType =
-  | 'apollo-search'
   | 'ai-workforce'
   | 'proposal-creator'
   | 'linkedin-content'
@@ -2391,10 +2235,6 @@ export const COLLECTIONS = {
   TEAM_MEMBERS: "teamMembers",
   // Platform Settings
   PLATFORM_SETTINGS: "platformSettings",
-  // Apollo Purchased Contacts
-  APOLLO_PURCHASED_CONTACTS: "apolloPurchasedContacts",
-  // Apollo Saved Lists
-  APOLLO_SAVED_LISTS: "apolloSavedLists",
   // Traction/EOS Collections
   TRACTION_ROCKS: "tractionRocks",
   TRACTION_SCORECARD_METRICS: "tractionScorecardMetrics",
@@ -2409,9 +2249,6 @@ export const COLLECTIONS = {
   SITECALENDARITEMS: "siteCalendarItems",
   // 1-to-1 Scheduling Queue
   ONE_TO_ONE_QUEUE: "oneToOneQueue",
-  // Team Member Availability & Bookings
-  TEAM_MEMBER_AVAILABILITY: "teamMemberAvailability",
-  BOOKINGS: "bookings",
   // Software License Keys
   SOFTWARE_KEYS: "softwareKeys",
   KEY_ACTIVATIONS: "keyActivations",

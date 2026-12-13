@@ -45,7 +45,7 @@ export function AdamsCTASection() {
               className="text-lg px-8 border-blue-400 text-blue-400 hover:bg-blue-400/20 hover:text-blue-300" 
               asChild
             >
-              <Link href="/schedule-a-call">
+              <Link href="/contact">
                 <Phone className="mr-2 h-5 w-5" />
                 Schedule a Call
               </Link>

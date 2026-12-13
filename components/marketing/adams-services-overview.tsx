@@ -200,7 +200,7 @@ export function AdamsServicesOverview() {
               </Link>
             </Button>
             <Button size="lg" variant="outline" className="text-lg border-blue-400 text-blue-400 hover:bg-blue-400/20 hover:text-blue-300" asChild>
-              <Link href="/schedule-a-call">
+              <Link href="/contact">
                 Schedule a Call
               </Link>
             </Button>

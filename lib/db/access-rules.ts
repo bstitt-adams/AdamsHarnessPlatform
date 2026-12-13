@@ -130,10 +130,6 @@ export const ACCESS_RULES: Record<string, AccessRule> = {
   interviewAttachmentFiles: ADMIN_ONLY,
   sitedocsSyncRuns: ADMIN_ONLY,
 
-  // ── Apollo (dev-open in rules) ───────────────────────────────────────────
-  apolloPurchasedContacts: PUBLIC_RW,
-  apolloSavedLists: PUBLIC_RW,
-
   // ── License keys ─────────────────────────────────────────────────────────
   softwareKeys: ADMIN_ONLY,
   keyActivations: AUTH_RW,
@@ -147,8 +143,7 @@ export const ACCESS_RULES: Record<string, AccessRule> = {
   // ── Calendar & scheduling (dev-open in rules) ────────────────────────────
   calendarEvents: PUBLIC_RW,
   oneToOneQueue: PUBLIC_RW,
-  teamMemberAvailability: PUBLIC_RW,
-  bookings: PUBLIC_RW,
+
 
   // ── Traction/EOS — auth read/write in rules ──────────────────────────────
   tractionRocks: AUTH_RW,

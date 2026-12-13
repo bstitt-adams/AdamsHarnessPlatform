@@ -146,30 +146,6 @@ export async function getOpenAIApiKey(): Promise<string | null> {
 }
 
 /**
- * Get Apollo API key from Firebase settings
- */
-export async function getApolloApiKey(): Promise<{ apiKey: string; accountId?: string } | null> {
-  const settings = await getSettings();
-  
-  if (settings?.integrations?.apollo?.apiKey) {
-    return {
-      apiKey: settings.integrations.apollo.apiKey,
-      accountId: settings.integrations.apollo.accountId,
-    };
-  }
-
-  // Fallback: Environment variable
-  if (process.env.APOLLO_API_KEY) {
-    return {
-      apiKey: process.env.APOLLO_API_KEY,
-      accountId: process.env.APOLLO_ACCOUNT_ID,
-    };
-  }
-
-  return null;
-}
-
-/**
  * Get Mattermost config from Firebase settings
  */
 export async function getMattermostConfig(): Promise<{ apiKey: string; webhookUrl?: string; serverUrl?: string; teamId?: string } | null> {

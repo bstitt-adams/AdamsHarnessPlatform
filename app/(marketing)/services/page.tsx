@@ -351,7 +351,7 @@ export default function ServicesPage() {
               className="text-lg px-8 border-white/30 hover:bg-white/10"
               asChild
             >
-              <Link href="/schedule-a-call">
+              <Link href="/contact">
                 Schedule a Strategy Call
               </Link>
             </Button>

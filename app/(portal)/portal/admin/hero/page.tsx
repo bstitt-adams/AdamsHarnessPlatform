@@ -144,7 +144,7 @@ const animationTypes = [
 
 const leadMagnetTypes = [
   { value: "quiz", label: "Quiz", description: "Adams IQ™ Quiz" },
-  { value: "consultation", label: "Free Consultation", description: "Strategy call booking" },
+  { value: "consultation", label: "Free Consultation", description: "Strategy call request" },
   { value: "download", label: "Free Download", description: "Guide or resource" },
   { value: "demo", label: "Demo Request", description: "Product demonstration" },
 ];
@@ -951,7 +951,7 @@ export default function HeroManagementEnhancedPage() {
                       <Label htmlFor="secondaryCtaHref">Link URL</Label>
                       <Input
                         id="secondaryCtaHref"
-                        placeholder="e.g., /schedule-a-call"
+                        placeholder="e.g., /contact"
                         value={formData.secondaryCtaHref}
                         onChange={(e) => setFormData({ ...formData, secondaryCtaHref: e.target.value })}
                       />

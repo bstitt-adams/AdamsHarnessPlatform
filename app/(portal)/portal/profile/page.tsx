@@ -137,14 +137,14 @@ interface AdamsTool {
 }
 
 const adamsTools: AdamsTool[] = [
-  { id: "apollo", name: "Apollo Search", description: "Lead generation and prospecting", icon: "search", href: "/portal/apollo-search", teamAccess: true, affiliateAccess: false },
+
   { id: "deals", name: "Deals", description: "Track and manage deals", icon: "handshake", href: "/portal/deals", teamAccess: true, affiliateAccess: true },
   { id: "calendar", name: "Calendar", description: "Schedule and manage meetings", icon: "calendar", href: "/portal/calendar", teamAccess: true, affiliateAccess: true },
   { id: "proposal", name: "Proposal Creator", description: "Create professional proposals", icon: "file-text", href: "/portal/proposals", teamAccess: true, affiliateAccess: false },
   { id: "intelliedge", name: "Ask IntelliEdge", description: "AI-powered business intelligence", icon: "brain", href: "/portal/ask", teamAccess: true, affiliateAccess: false },
   { id: "linkedin", name: "LinkedIn Content", description: "Create and schedule LinkedIn posts", icon: "linkedin", href: "/portal/linkedin-content", teamAccess: true, affiliateAccess: false },
   { id: "bugtracker", name: "Bug Tracker", description: "Report and track issues", icon: "bug", href: "/portal/bug-tracker", teamAccess: true, affiliateAccess: false },
-  { id: "availability", name: "Availability", description: "Set your availability schedule", icon: "clock", href: "/portal/availability", teamAccess: true, affiliateAccess: false },
+
   { id: "translator", name: "Spanish Translator", description: "Real-time Spanish to English translation", icon: "languages", href: "/portal/adams-tools/translator", teamAccess: true, affiliateAccess: true },
 ];
 

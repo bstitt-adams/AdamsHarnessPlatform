@@ -552,7 +552,7 @@ export default function AcademyPage() {
                 </Link>
               </Button>
               <Button size="lg" variant="outline" asChild>
-                <Link href="/schedule-a-call">
+                <Link href="/contact">
                   Talk to an Advisor
                 </Link>
               </Button>
