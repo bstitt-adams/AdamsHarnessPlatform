@@ -16,7 +16,7 @@ UPSTREAM_IMAGE="${UPSTREAM_IMAGE:-nousresearch/hermes-agent}"
 UPSTREAM_TAG="${UPSTREAM_TAG:-latest}"
 REPO_URL="${REPO_URL:-https://github.com/bstitt-adams/AdamsHarnessPlatform.git}"
 REPO_REF="${REPO_REF:-main}"
-CONTEXT_PATH="${CONTEXT_PATH:-svp-platform/deploy/hermes}"
+CONTEXT_PATH="${CONTEXT_PATH:-deploy/hermes}"
 GH_REPO="${GH_REPO:-bstitt-adams/AdamsHarnessPlatform}"
 STATE_FILE="${STATE_FILE:-/opt/data/update-state.json}"
 
