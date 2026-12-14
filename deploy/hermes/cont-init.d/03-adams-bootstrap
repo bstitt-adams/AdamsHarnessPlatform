@@ -1,0 +1,79 @@
+#!/command/with-contenv bash
+# Runs as root after the upstream 01-hermes-setup hook, before services start.
+# Idempotent: safe on every boot.
+set -u
+log() { echo "[adams-bootstrap] $*"; }
+H=/opt/data
+as_hermes() { s6-setuidgid hermes env HOME="$H/home" HERMES_HOME="$H" "$@"; }
+
+# 1. Shared GBrain folder (website writes RESOLVER.md / HERMES_MEMORY.json here)
+mkdir -p "$H/memories/gbrain" && chown hermes:hermes "$H/memories/gbrain"
+
+# 1b. The gateway's control socket falls back to $XDG_RUNTIME_DIR when /opt/data
+#     can't hold an AF_UNIX socket (Azure Files/SMB). The image ships
+#     /tmp/hermes-runtime owned by root; the gateway runs as hermes and rejects
+#     a dir it doesn't own, then falls back to the SMB scratch dir and aborts.
+#     Ensure it exists, is private, and owned by hermes.
+install -d -m 700 -o hermes -g hermes /tmp/hermes-runtime
+
+# 2. Cron scripts must live under $HERMES_HOME/scripts
+mkdir -p "$H/scripts"
+cp -f /opt/adams/scripts/adams-*.sh "$H/scripts/"
+chown -R hermes:hermes "$H/scripts"
+
+# 3. CRON_SECRET for the cron scripts, on tmpfs (not persisted in the volume)
+mkdir -p /run/adams
+umask 077
+printf 'CRON_SECRET=%q\nADAMS_WEB_URL=%q\n' "${CRON_SECRET:-}" "${ADAMS_WEB_URL:-http://127.0.0.1:3000}" > /run/adams/cron.env
+chown -R hermes:hermes /run/adams
+umask 022
+
+# 4. Seed a fresh config (only if no provider is configured yet)
+cur_provider="$(as_hermes hermes config get model.provider 2>/dev/null | tr -d '[:space:]')"
+if { [ -z "$cur_provider" ] || [ "$cur_provider" = "auto" ]; } && [ -n "${HERMES_SEED_PROVIDER:-}" ]; then
+  log "seeding model.provider=${HERMES_SEED_PROVIDER} model.default=${HERMES_SEED_MODEL:-}"
+  as_hermes hermes config set model.provider "$HERMES_SEED_PROVIDER" >/dev/null || true
+  [ -n "${HERMES_SEED_MODEL:-}" ] && as_hermes hermes config set model.default "$HERMES_SEED_MODEL" >/dev/null || true
+fi
+
+# 5. Website repo checkout Hermes works in (branches/PRs only)
+WS="$H/workspace/AdamsHarnessPlatform"
+if [ -n "${ADAMS_REPO_URL:-}" ] && [ ! -d "$WS/.git" ]; then
+  log "cloning $ADAMS_REPO_URL -> $WS"
+  mkdir -p "$H/workspace" && chown hermes:hermes "$H/workspace"
+  as_hermes git clone --quiet "$ADAMS_REPO_URL" "$WS" || log "clone failed (non-fatal)"
+fi
+
+# 5b. Isolated "platformdata" profile for the platform Telegram bridge: the web
+# app sends natural-language intents to /p/platformdata/v1 — every API toolset
+# is disabled so it can only classify, never act. Idempotent.
+if ! as_hermes hermes profile list 2>/dev/null | grep -q '^platformdata$'; then
+  log "creating tool-disabled platformdata profile"
+  as_hermes hermes profile create platformdata --no-alias --no-skills \
+    || log "profile create failed (non-fatal)"
+fi
+as_hermes hermes -p platformdata config set platform_toolsets.api_server '[]' >/dev/null 2>&1 || true
+[ -n "${API_SERVER_KEY:-}" ] && as_hermes hermes -p platformdata config set API_SERVER_KEY "$API_SERVER_KEY" >/dev/null 2>&1 || true
+[ -n "${ANTHROPIC_API_KEY:-}" ] && as_hermes hermes -p platformdata config set ANTHROPIC_API_KEY "$ANTHROPIC_API_KEY" >/dev/null 2>&1 || true
+
+# 6. Register the cron jobs that replace vercel.json (once each, by name)
+/opt/adams/scripts/register-cron.sh || log "cron registration failed (non-fatal)"
+
+# 7. Azure Files (SMB/CIFS) can't hold s6-log's rotating logdirs (it needs hard links:
+#    "unable to finish current .u ... Not supported"). On SMB only, point logs/gateways at
+#    container-local storage. Hermes' own logs/*.log stay on the share. The share is mounted
+#    with mfsymlinks, so the symlink persists; its target is recreated every boot.
+fstype="$(stat -f -c %T "$H" 2>/dev/null || true)"
+case "$fstype" in
+  smb2|smb|cifs)
+    LOCAL_GW_LOGS=/var/log/hermes-gateways
+    mkdir -p "$LOCAL_GW_LOGS" && chown hermes:hermes "$LOCAL_GW_LOGS"
+    GW="$H/logs/gateways"
+    mkdir -p "$H/logs"
+    if [ ! -L "$GW" ]; then
+      [ -e "$GW" ] && mv "$GW" "$H/logs/gateways.smb-$(date +%s)"
+      ln -s "$LOCAL_GW_LOGS" "$GW" && log "logs/gateways -> $LOCAL_GW_LOGS ($fstype)"
+    fi
+    ;;
+esac
+exit 0
