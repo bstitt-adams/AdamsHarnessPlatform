@@ -28,6 +28,19 @@ notify() {
     -d "chat_id=${TELEGRAM_HOME_CHANNEL}" --data-urlencode "text=$1" >/dev/null || true
 }
 
+changelog() {
+  # Append-only platform changelog entry (fail-open). Needs CRON_SECRET.
+  [ -n "${CRON_SECRET:-}" ] || return 0
+  local fqdn
+  fqdn=$(az containerapp show -n "$APP_NAME" -g "$RESOURCE_GROUP" \
+    --query "properties.configuration.ingress.fqdn" -o tsv 2>/dev/null) || return 0
+  [ -n "$fqdn" ] || return 0
+  curl -fsS -m 15 -X POST "https://${fqdn}/api/system/changelog" \
+    -H "Authorization: Bearer ${CRON_SECRET}" \
+    -H "Content-Type: application/json" \
+    --data "$1" >/dev/null 2>&1 || true
+}
+
 if [ -n "${IDENTITY_CLIENT_ID:-}" ]; then
   az login --identity --client-id "$IDENTITY_CLIENT_ID" -o none
 else
@@ -81,5 +94,6 @@ log "container app updated — new revision rolling (hermes restarting)"
 printf '{"baseDigest": "%s", "contextSha": "%s", "image": "%s", "updatedAt": "%s"}\n' \
   "$remote_digest" "$ctx_sha" "${ACR_LOGIN_SERVER}/adams-hermes:${tag}" "$(date -u +%FT%TZ)" > "$STATE_FILE"
 
+changelog "$(printf '{"component":"hermes","environment":"azure","summary":"Hermes rebuilt and redeployed by daily update check","imageTag":"adams-hermes:%s","upstreamDigest":"%s","contextHash":"%s","actor":"hermes-update-job"}' "$tag" "$remote_digest" "$ctx_sha")"
 notify "Hermes updated on Azure → adams-hermes:${tag} (digest ${remote_digest:7:12}, ctx ${ctx_sha:0:7})"
 log "done"

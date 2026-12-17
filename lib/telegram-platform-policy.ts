@@ -9,6 +9,8 @@ const scalar = z.union([z.string().max(5000), z.number().finite(), z.boolean(), 
 
 export type PlatformModule = {
   dynamicModule?: boolean;
+  /** Module is answered from platform runtime metadata, not a collection. */
+  meta?: boolean;
   label: string;
   path: string;
   collection?: string;
@@ -39,10 +41,10 @@ export const platformModules: Record<string, PlatformModule> = {
   calendar: { label: "Adams Master Calendar", path: "/portal/calendar", collection: "calendarEvents", fields: ["title", "description", "startDate", "endDate", "allDay", "type", "location"], create: z.strictObject({ title, description: z.string().max(2000).default(""), startDate: z.iso.datetime({ offset: true }), endDate: z.iso.datetime({ offset: true }), allDay: z.boolean().default(false), location: z.string().max(200).default("") }).refine((v) => Date.parse(v.endDate) >= Date.parse(v.startDate), "End must not precede start"), update: z.strictObject({ title: title.optional(), description: z.string().max(2000).optional(), location: z.string().max(200).optional() }) },
   proposals: { label: "Proposal Creator", path: "/portal/proposals", collection: "proposals", fields: ["name", "description", "type", "status", "fundingSource", "totalBudget", "startDate", "endDate"] },
   forms: { label: "AI Form Builder", path: "/portal/form-builder", collection: "platformForms", fields: ["name", "title", "description", "status", "slug"] },
-  "team-members": { label: "Team Members", path: "/portal/admin/team-members", collection: "teamMembers", fields: ["firstName", "lastName", "title", "status", "workforceDepartmentName", "businessUnitNames"] },
+  "team-members": { label: "Team Members", path: "/portal/admin/team-members", collection: "teamMembers", fields: ["firstName", "lastName", "title", "status", "workforceDepartmentName", "businessUnitNames", "emailPrimary", "emailSecondary", "mobile", "workPhone", "hireDate", "location"] },
   documents: { label: "Documents", path: "/portal/documents", collection: "platformDocuments", fields: ["title", "name", "description", "category", "status"] },
   images: { label: "Image Manager", path: "/portal/admin/images", collection: "images", fields: ["name", "title", "alt", "category", "tags"] },
-  academy: { label: "Adams University", path: "/academy", collection: "lms_courses", fields: ["title", "description", "status", "instructorName", "difficultyLevel", "isFree", "priceInCents"] },
+  academy: { label: "Adams University", path: "/academy", collection: "lms_courses", fields: ["title", "description", "status", "instructorName", "difficultyLevel", "isFree", "priceInCents", "tags", "isFeatured", "isPublished", "estimatedDurationMinutes", "enrollmentCount"] },
   "academy-admin": { label: "Academy Admin", path: "/portal/admin/academy", collection: "lms_enrollments", fields: ["courseId", "userId", "teamMemberId", "enrolledAt", "progressPercentage", "completedAt"] },
   navigation: { label: "Navigation Manager", path: "/portal/admin/navigation", collection: "navigation_header", fields: ["label", "title", "href", "order", "isVisible"] },
   backups: { label: "Backup & Restore", path: "/portal/admin/backups", collection: "backupMetadata", fields: ["name", "status", "createdAt", "size", "type"] },
@@ -57,6 +59,9 @@ export const platformModules: Record<string, PlatformModule> = {
   "vehicle-inspections": { label: "Vehicle Inspection", path: "/portal/vehicle-inspection", collection: "vehicleInspections", fields: ["vehicleId", "vehicleNumber", "inspectionDate", "status", "outOfService", "odometer"] },
   "safety-requests": { label: "Safety Request Box", path: "/portal/safety-request-box", collection: "safetyRequests", fields: ["type", "title", "description", "jobsite", "anonymous", "status", "priority", "triageNotes"], create: z.strictObject({ type: z.enum(["request", "observation", "near_miss", "hazard"]), title, description: text, jobsite: z.string().max(200).default(""), anonymous: z.boolean().default(false) }), update: z.strictObject({ priority: z.enum(["low", "normal", "high", "urgent"]).optional(), triageNotes: z.string().max(2000).optional(), status: z.enum(["open", "triaged", "in_progress", "resolved", "closed"]).optional() }) },
   "order-tracking": { label: "Order Tracking", path: "/portal/order-tracking", fields: [], unavailable: "Order Tracking is a Coming Soon page. Use My Orders for existing persisted material requests; this is not a live procurement integration." },
+  assets: { label: "Asset Manager", path: "/portal/admin/asset-manager", collection: "userAssets", fields: ["assetType", "assetName", "manufacturer", "model", "serialNumber", "assetTag", "identifier", "phoneNumber", "carrier", "status", "condition", "assignedToName", "assignedToEmail", "assignedAt", "purchaseDate", "warrantyExpiration", "ownershipType", "notes"] },
+  changelog: { label: "System Changelog", path: "/portal/system-docs", collection: "systemChangelog", fields: ["component", "environment", "summary", "imageTag", "upstreamDigest", "revision", "actor", "createdAt", "ts"] },
+  "system-info": { label: "System Info", path: "/portal/admin", meta: true, fields: [], unavailable: "Runtime environment metadata (tenant, backend, region, revision). Answered directly by the platform — ask 'which tenant' or 'what environment'." },
   mindchuk: { label: "MindChuk Clone", path: "/portal/mindchuk-clone", collection: "tractionTodos", personal: { ownerId: "member", ownerEmail: "email" }, fields: ["description", "status", "priority", "completed", "dueDate", "mindchukKind"], create: taskCreate, update: taskUpdate },
 };
 
@@ -70,7 +75,7 @@ export const telegramUpdateSchema = z.object({
 });
 
 export const platformIntentSchema = z.strictObject({
-  action: z.enum(["help", "read", "create", "update", "clarify"]),
+  action: z.enum(["help", "read", "count", "create", "update", "clarify"]),
   module: z.string().max(60).optional(),
   recordId: id.optional(),
   search: z.string().max(200).optional(),

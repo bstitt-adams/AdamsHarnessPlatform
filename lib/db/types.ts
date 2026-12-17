@@ -104,6 +104,7 @@ export interface DocSnapshot {
 export interface DocumentStore {
   getDoc(collection: string, id: string): Promise<DocSnapshot>;
   getDocs(query: QuerySpec): Promise<DocSnapshot[]>;
+  countDocs(query: QuerySpec): Promise<number>;
   setDoc(collection: string, id: string, data: DocData, merge?: boolean): Promise<void>;
   addDoc(collection: string, data: DocData): Promise<string>;
   updateDoc(collection: string, id: string, data: DocData): Promise<void>;

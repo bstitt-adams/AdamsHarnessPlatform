@@ -15,7 +15,8 @@
 param(
   [string] $DockerRoot = 'C:\Users\BrianStitt\adams-hermes-docker',
   [string] $BuildContext = 'C:\Users\BrianStitt\OneDrive - Adams Electric Company\Documents\CascadeProjects\AdamsHarnessPlatform\svp-platform\deploy\hermes',
-  [string] $UpstreamImage = 'nousresearch/hermes-agent:latest'
+  [string] $UpstreamImage = 'nousresearch/hermes-agent:latest',
+  [string] $PlatformUrl = 'https://adams-platform.delightfulground-f63f4c08.eastus2.azurecontainerapps.io'
 )
 
 # Continue, not Stop: PS 5.1 turns native stderr (docker progress lines) into
@@ -30,6 +31,24 @@ function Log([string] $msg) {
   $line = "$(Get-Date -Format 'yyyy-MM-dd HH:mm:ss')  $msg"
   Add-Content $logFile $line
   Write-Host $line
+}
+
+function Send-Changelog([hashtable] $entry) {
+  # Append-only platform changelog (fail-open). CRON_SECRET comes from hermes.env.
+  $envFile = Join-Path $DockerRoot 'hermes.env'
+  $secret = ''
+  if (Test-Path $envFile) {
+    $m = Select-String -Path $envFile -Pattern '^\s*CRON_SECRET\s*=\s*(.+?)\s*$'
+    if ($m) { $secret = $m.Matches[0].Groups[1].Value }
+  }
+  if (-not $secret) { Log 'changelog skipped (no CRON_SECRET in hermes.env)'; return }
+  try {
+    $body = $entry | ConvertTo-Json -Compress
+    Invoke-RestMethod -Method Post -Uri "$PlatformUrl/api/system/changelog" `
+      -Headers @{ Authorization = "Bearer $secret" } -ContentType 'application/json' `
+      -Body $body -TimeoutSec 15 | Out-Null
+    Log 'changelog entry posted'
+  } catch { Log "changelog post failed: $($_.Exception.Message)" }
 }
 
 try {
@@ -79,6 +98,15 @@ try {
 
   Set-Content $knownDigestFile $remoteDigest
   Set-Content $knownCtxFile $contextHash
+  Send-Changelog @{
+    component      = 'hermes'
+    environment    = 'local-docker'
+    summary        = 'Hermes rebuilt and recreated by daily update check'
+    imageTag       = 'adams-hermes:local'
+    upstreamDigest = $remoteDigest
+    contextHash    = $contextHash
+    actor          = 'task-scheduler'
+  }
   Log "done: adams-hermes recreated on $($remoteDigest.Substring(7,12)) / ctx $($contextHash.Substring(0,12))"
 } catch {
   Log "ERROR: $($_.Exception.Message)"

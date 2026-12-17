@@ -80,6 +80,7 @@ class DocSnapshot {
   ) {}
   get exists() { return this._data !== undefined; }
   data() { return this._data; }
+  get(field: string) { return this._data?.[field]; }
 }
 class PgQuerySnap {
   constructor(private readonly _docs: DocSnapshot[]) {}
@@ -111,7 +112,7 @@ class DocRef {
   async delete() { return pgStore.deleteDoc(this.collectionPath, this.id); }
 }
 
-type Spec = Omit<QuerySpec, "collection"> & { ors?: WhereClause[][] };
+type Spec = Omit<QuerySpec, "collection"> & { ors?: WhereClause[][]; selectFields?: string[] };
 
 class PgQuery {
   constructor(public readonly collectionPath: string, public readonly spec: Spec) {}
@@ -135,13 +136,31 @@ class PgQuery {
     return new PgQuery(this.collectionPath, { ...this.spec, orderBys: [...this.spec.orderBys, { field: f, dir }] });
   }
   limit(n: number): PgQuery { return new PgQuery(this.collectionPath, { ...this.spec, limitCount: n }); }
+  select(...fields: string[]): PgQuery { return new PgQuery(this.collectionPath, { ...this.spec, selectFields: fields }); }
   offset(_n: number): PgQuery { return this; } // rare — ignore for now
   startAfter(...values: unknown[]): PgQuery {
     return new PgQuery(this.collectionPath, { ...this.spec, startAfterValues: values });
   }
   async get() {
     const snaps = await pgStore.getDocs({ collection: this.collectionPath, ...this.spec });
-    return new PgQuerySnap(snaps.map((s) => new DocSnapshot(s.id, s.data(), new DocRef(this.collectionPath, s.id))));
+    const fields = this.spec.selectFields;
+    return new PgQuerySnap(snaps.map((s) => {
+      const d = s.data();
+      const projected = fields && d
+        ? Object.fromEntries(fields.filter((f) => f in d).map((f) => [f, d[f]]))
+        : d;
+      return new DocSnapshot(s.id, projected, new DocRef(this.collectionPath, s.id));
+    }));
+  }
+  /** Mirrors Firestore's query.count().get() -> snapshot.data().count */
+  count() {
+    const spec = { collection: this.collectionPath, ...this.spec };
+    return {
+      get: async () => {
+        const n = await pgStore.countDocs(spec);
+        return { data: () => ({ count: n }) };
+      },
+    };
   }
 }
 

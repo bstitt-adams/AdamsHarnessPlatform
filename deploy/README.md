@@ -48,6 +48,8 @@ To force a rebuild: delete `state\context-hash.txt` (or the digest file).
   (swaps the sidecar image → new revision = restart)
 - **State:** `/mnt/hermes-data/update-state.json` on the share
 - **Alerts:** Telegram if `TELEGRAM_BOT_TOKEN`/`TELEGRAM_HOME_CHANNEL` secrets set
+- **Changelog:** POSTs to `POST /api/system/changelog` after each rebuild when
+  `CRON_SECRET` is provisioned (pulled from the app's secrets at provision time)
 
 Manual run / watch:
 
@@ -66,3 +68,19 @@ Edit `deploy/azure/hermes-update-check.sh`, then re-run:
 
 It re-uploads the script to the share and rewrites the job definition
 (idempotent — skips existing identities/role assignments).
+
+## Platform changelog
+
+Every automated change is recorded in the `systemChangelog` collection via
+`POST /api/system/changelog` (auth: `Authorization: Bearer $CRON_SECRET`,
+body `{component, environment, summary, imageTag?, upstreamDigest?, revision?}`)
+and is queryable from Telegram — e.g. "when was Hermes last updated" or
+"show the changelog".
+
+Writers: both hermes-update-check jobs (component `hermes`) and
+`deploy/azure/deploy-web.ps1` (component `web`). To log a web deploy, deploy
+through the wrapper:
+
+```powershell
+.\deploy\azure\deploy-web.ps1 -Tag my-feature -Summary "What changed and why"
+```

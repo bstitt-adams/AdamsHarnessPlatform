@@ -60,6 +60,17 @@ function whereSql(w: WhereClause, params: unknown[]): string {
   }
 }
 
+export function countSql(q: QuerySpec): { sql: string; params: unknown[] } {
+  const params: unknown[] = [q.collection];
+  const where = q.wheres.map((w) => whereSql(w, params));
+  for (const group of q.ors ?? []) {
+    if (group.length) where.push(`(${group.map((w) => whereSql(w, params)).join(" OR ")})`);
+  }
+  let sql = `SELECT COUNT(*)::int AS count FROM documents WHERE collection = $1`;
+  if (where.length) sql += ` AND ${where.join(" AND ")}`;
+  return { sql, params };
+}
+
 export function queryToSql(q: QuerySpec): { sql: string; params: unknown[] } {
   const params: unknown[] = [q.collection];
   const where = q.wheres.map((w) => whereSql(w, params));
@@ -256,6 +267,12 @@ export const pgStore: DocumentStore = {
     const { sql, params } = queryToSql(q);
     const r = await getPool().query(sql, params);
     return r.rows.map((row) => snap(row.id as string, row.data as DocData));
+  },
+
+  async countDocs(q) {
+    const { sql, params } = countSql(q);
+    const r = await getPool().query(sql, params);
+    return Number(r.rows[0]?.count ?? 0);
   },
 
   async setDoc(collection, id, data, merge = false) {

@@ -62,11 +62,14 @@ foreach ($scope in @($acrId, $appId)) {
 }
 
 Step "upload update script to share $ShareName"
+# Bash chokes on CRLF — normalize to LF before upload (git autocrlf checks out CRLF on Windows).
+$lfPath = Join-Path $env:TEMP 'hermes-update-check.sh'
+(Get-Content $ScriptPath -Raw) -replace "`r`n", "`n" | Set-Content $lfPath -NoNewline -Encoding ascii
 $acctKey = (az storage account keys list -n $StorageAccount -g $ResourceGroup --query "[0].value" -o tsv).Trim()
 Invoke-Native { az storage directory create --account-name $StorageAccount --account-key $acctKey `
   --share-name $ShareName --name jobs -o none 2>$null }
 Invoke-Native { az storage file upload --account-name $StorageAccount --account-key $acctKey `
-  --share-name $ShareName --source $ScriptPath --path "jobs/hermes-update-check.sh" -o none }
+  --share-name $ShareName --source $lfPath --path "jobs/hermes-update-check.sh" -o none }
 
 Step "create scheduled job $JobName ($Cron)"
 # az containerapp job create has no --azure-file-* flags on this CLI build, so the
@@ -79,6 +82,15 @@ if ($hermesEnv['GITHUB_TOKEN'])          { $secretList += @{ name='github-token'
 if ($hermesEnv['TELEGRAM_BOT_TOKEN'])    { $secretList += @{ name='telegram-bot-token';    value=$hermesEnv['TELEGRAM_BOT_TOKEN'] } }
 if ($hermesEnv['TELEGRAM_HOME_CHANNEL']) { $secretList += @{ name='telegram-home-channel'; value=$hermesEnv['TELEGRAM_HOME_CHANNEL'] } }
 
+# Reuse the app's CRON_SECRET so the job can post to /api/system/changelog.
+$cronSecret = $hermesEnv['CRON_SECRET']
+if (-not $cronSecret) {
+  $appSecrets = az rest --method post --url "https://management.azure.com$appId/listSecrets?api-version=2024-03-01" -o json | ConvertFrom-Json
+  $match = $appSecrets.properties.secrets | Where-Object { $_.name -eq 'cron-secret' }
+  if ($match) { $cronSecret = $match.value }
+}
+if ($cronSecret) { $secretList += @{ name='cron-secret'; value=$cronSecret } }
+
 $envList = @(
   @{ name='ACR_NAME';         value=$AcrName },
   @{ name='ACR_LOGIN_SERVER'; value="$AcrName.azurecr.io" },
@@ -90,6 +102,7 @@ $envList = @(
 if ($hermesEnv['GITHUB_TOKEN'])          { $envList += @{ name='GITHUB_TOKEN';          secretRef='github-token' } }
 if ($hermesEnv['TELEGRAM_BOT_TOKEN'])    { $envList += @{ name='TELEGRAM_BOT_TOKEN';    secretRef='telegram-bot-token' } }
 if ($hermesEnv['TELEGRAM_HOME_CHANNEL']) { $envList += @{ name='TELEGRAM_HOME_CHANNEL'; secretRef='telegram-home-channel' } }
+if ($cronSecret)                          { $envList += @{ name='CRON_SECRET';            secretRef='cron-secret' } }
 
 $body = @{
   location = $envLoc

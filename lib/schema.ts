@@ -772,6 +772,7 @@ export interface TeamMemberDoc {
   id: string;
   firebaseUid?: string; // Links to Firebase Auth user UID
   authUid?: string; // Legacy link to Firebase Auth user UID
+  entraOid?: string; // Links to Microsoft Entra object ID (OID)
   firstName: string;
   lastName: string;
   middleName?: string;
@@ -2197,6 +2198,22 @@ export interface BackupStorageProviderDoc {
   updatedAt: Timestamp;
 }
 
+
+/** Append-only log of platform changes (deploys, Hermes rebuilds, config changes). */
+export interface SystemChangelogDoc {
+  id: string;
+  component: string; // e.g. "hermes", "web", "postgres", "env"
+  environment: string; // "azure" | "local-docker" | "workstation"
+  summary: string; // human-readable description of the change
+  imageTag?: string;
+  upstreamDigest?: string;
+  contextHash?: string;
+  revision?: string; // ACA revision name when applicable
+  actor?: string; // "hermes-update-job" | "deploy-web.ps1" | user id
+  ts?: number; // epoch ms — plain number for orderBy
+  createdAt: Timestamp;
+}
+
 // ============================================================================
 // Collection Names
 // ============================================================================
@@ -2323,6 +2340,7 @@ export const COLLECTIONS = {
   BRAIN_SOURCES: "brainSources",
   BRAIN_CHUNKS: "brainChunks",
   BRAIN_QUERIES: "brainQueries",
+  SYSTEM_CHANGELOG: "systemChangelog",
 } as const;
 
 // ============================================================================

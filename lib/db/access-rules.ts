@@ -258,6 +258,7 @@ export const ACCESS_RULES: Record<string, AccessRule> = {
   onboarding: OWNER_RW("teamMemberId"),
   cronJobs: ADMIN_ONLY,
   syncRuns: ADMIN_ONLY,
+  systemChangelog: ADMIN_ONLY, // append-only via /api/system/changelog (CRON_SECRET)
 };
 
 export const DEFAULT_RULE: AccessRule = ADMIN_ONLY;
