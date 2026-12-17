@@ -1,7 +1,7 @@
 import { createHash, randomBytes } from "node:crypto";
 import { z } from "zod";
 import { FieldPath, Filter, Timestamp, type Firestore } from "@/lib/db/admin-shim";
-import { adminAuth, adminDb } from "@/lib/firebase-admin";
+import { adminDb } from "@/lib/firebase-admin";
 import { buildHermesConfig, requestHermesStructured, resolveHermesConfig } from "@/lib/hermes/client";
 import { getAuthorizedModule, validateFormSubmission, validateRecordPatch, validateRecordCompletion, resolvePhotoEvidence, deriveDueAt, deriveAssignment, auditRecordEvent, executeRecordTrigger } from "@/lib/modules/runtime";
 import type { AuthenticatedActor } from "@/lib/auth/server-auth";
@@ -69,17 +69,19 @@ export async function humanizeReply(raw: string, userText: string): Promise<stri
 }
 
 async function actorFor(config: TelegramPlatformConfig, message: Message): Promise<Actor> {
-  if (!adminDb || !adminAuth) throw new Error("Platform authentication is unavailable.");
+  if (!adminDb) throw new Error("Platform data store is unavailable.");
   if (config.enabled === false || !config.platformDataEnabled || !config.platformAdminUid || !config.platformAdminTelegramUserId ||
       message.userId !== config.platformAdminTelegramUserId || message.chatId !== message.userId) {
     throw new Error("This private platform bot is not linked to your administrator account.");
   }
-  const [account, profile, byFirebase, byEntra, byAuth] = await Promise.all([
-    adminAuth.getUser(config.platformAdminUid),
-    adminDb.collection("users").doc(config.platformAdminUid).get(),
-    adminDb.collection("teamMembers").where("firebaseUid", "==", config.platformAdminUid).limit(2).get(),
-    adminDb.collection("teamMembers").where("entraOid", "==", config.platformAdminUid).limit(2).get(),
-    adminDb.collection("teamMembers").where("authUid", "==", config.platformAdminUid).limit(2).get(),
+  // Identity is resolved from platform records only — no Firebase Auth. The
+  // admin uid is whatever the sign-in provider issues (Entra OID today).
+  const uid = config.platformAdminUid;
+  const [profile, byFirebase, byEntra, byAuth] = await Promise.all([
+    adminDb.collection("users").doc(uid).get(),
+    adminDb.collection("teamMembers").where("firebaseUid", "==", uid).limit(2).get(),
+    adminDb.collection("teamMembers").where("entraOid", "==", uid).limit(2).get(),
+    adminDb.collection("teamMembers").where("authUid", "==", uid).limit(2).get(),
   ]);
   const seenIds = new Set<string>();
   const memberDocs = [...byFirebase.docs, ...byEntra.docs, ...byAuth.docs].filter((d) => {
@@ -88,19 +90,26 @@ async function actorFor(config: TelegramPlatformConfig, message: Message): Promi
     return true;
   });
   const members = { size: memberDocs.length, docs: memberDocs }
-  
-  if (account.disabled || !profile.exists || !["admin", "superadmin"].includes(profile.data()?.role)) {
+
+  const profileData = (profile.data() || {}) as {
+    departmentIds?: unknown; role?: string; email?: string; displayName?: string; disabled?: boolean; status?: string;
+  };
+  if (!profile.exists || profileData.disabled === true || profileData.status === "disabled" ||
+      !["admin", "superadmin"].includes(profileData.role || "")) {
     throw new Error("An active linked platform administrator account is required.");
   }
   if (members.size > 1) throw new Error("Administrator team-member linkage is ambiguous.");
   const member = members.docs[0];
-  const profileData = profile.data() as { departmentIds?: unknown; role?: string };
-  const memberData = member?.data() as { firstName?: string; lastName?: string; departmentIds?: unknown } | undefined;
+  const memberData = member?.data() as {
+    firstName?: string; lastName?: string; departmentIds?: unknown; emailPrimary?: string; email?: string;
+  } | undefined;
   const userDepartmentIds = Array.isArray(profileData.departmentIds) ? profileData.departmentIds.filter((v: unknown): v is string => typeof v === "string") : [];
   const memberDepartmentIds = Array.isArray(memberData?.departmentIds) ? memberData.departmentIds.filter((v: unknown): v is string => typeof v === "string") : [];
-  return { uid: account.uid, email: account.email?.toLowerCase() || "", memberId: member?.id, role: profileData.role || "client",
+  const memberName = memberData ? [memberData.firstName, memberData.lastName].filter(Boolean).join(" ") : "";
+  return { uid, email: (profileData.email || memberData?.emailPrimary || memberData?.email || "").toLowerCase(),
+    memberId: member?.id, role: profileData.role || "client",
     departmentIds: [...new Set([...userDepartmentIds, ...memberDepartmentIds])],
-    displayName: memberData ? [memberData.firstName, memberData.lastName].filter(Boolean).join(" ") : account.displayName || "Administrator" };
+    displayName: memberName || profileData.displayName || "Administrator" };
 }
 
 async function currentActor(db: Firestore, message: Message): Promise<Actor> {

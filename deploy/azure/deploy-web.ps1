@@ -20,9 +20,13 @@ param(
   [string] $ContainerName = 'web',
   [string] $ImageName = 'adams-web',
   [string] $HermesEnvFile = 'C:\Users\BrianStitt\adams-hermes-docker\env\hermes.env',
-  [string] $RepoRoot = (Resolve-Path "$PSScriptRoot\..\..").Path
+  [string] $RepoRoot = ''
 )
 $ErrorActionPreference = 'Continue'
+if (-not $RepoRoot) { $RepoRoot = (Resolve-Path (Join-Path $PSScriptRoot '..\..')).Path }
+# az acr build streams logs containing chars cp1252 can't encode (e.g. Next's ▲),
+# crashing the CLI's local writer mid-build. UTF-8 console fixes the stream.
+try { [Console]::OutputEncoding = [Text.Encoding]::UTF8 } catch { }
 $azDir = 'C:\Program Files\Microsoft SDKs\Azure\CLI2\wbin'
 if (-not (Get-Command az -ErrorAction SilentlyContinue) -and (Test-Path $azDir)) { $env:Path = "$azDir;$env:Path" }
 function Step([string] $m) { Write-Host "==> $m" -ForegroundColor Cyan }
