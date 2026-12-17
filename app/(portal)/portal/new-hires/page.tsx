@@ -2,8 +2,8 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { auth, db } from "@/lib/firebase";
-import { collection, doc, getDoc, getDocs } from "@/lib/db/client-shim";
-import { COLLECTIONS, type TeamMemberDoc } from "@/lib/schema";
+import { collection, getDocs } from "@/lib/db/client-shim";
+import { COLLECTIONS, type NewHireDoc } from "@/lib/schema";
 import { getEntraIdToken } from "@/lib/auth/entra-session";
 import { useUserProfile } from "@/contexts/user-profile-context";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -45,26 +45,6 @@ const STAGE_VARIANT: Record<Stage, "destructive" | "default" | "secondary" | "ou
   complete: "outline",
 };
 
-interface ChecklistStep {
-  value: string;
-  done: boolean;
-  gate: boolean;
-  phase: "preHire" | "onboarding" | "postHire";
-}
-interface OnboardingDetail {
-  stage: Stage;
-  missing: { preHire: number; onboarding: number; postHire: number };
-  dates: Record<string, string | null>;
-  checklist: Record<string, ChecklistStep>;
-  itNeeds?: string | null;
-  vehicleNeeds?: string | null;
-  tshirtSize?: string | null;
-  gloveSize?: string | null;
-  translator?: string | null;
-  sheet?: string;
-  rowIndex?: number;
-  syncedAt?: { __ts?: number; seconds?: number };
-}
 interface SyncRun {
   finishedAt?: { __ts?: number; seconds?: number };
   status?: string;
@@ -84,14 +64,14 @@ export default function NewHiresPage() {
   const { profile } = useUserProfile();
   const isAdmin = profile?.role === "admin" || profile?.role === "superadmin";
 
-  const [members, setMembers] = useState<(TeamMemberDoc & { id: string })[]>([]);
+  const [hires, setHires] = useState<(NewHireDoc & { id: string })[]>([]);
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState("");
   const [stageFilter, setStageFilter] = useState<Stage | "all" | "inflight">("inflight");
   const [showArchived, setShowArchived] = useState(false);
   const [uploading, setUploading] = useState(false);
   const [lastRun, setLastRun] = useState<SyncRun | null>(null);
-  const [detail, setDetail] = useState<{ name: string; doc: OnboardingDetail | null; error?: string } | null>(null);
+  const [detail, setDetail] = useState<{ name: string; doc: NewHireDoc } | null>(null);
   const fileRef = useRef<HTMLInputElement>(null);
 
   const authedFetch = useCallback(async (url: string, init?: RequestInit) => {
@@ -105,25 +85,27 @@ export default function NewHiresPage() {
   }, []);
 
   const load = useCallback(async () => {
+    if (!isAdmin) {
+      setLoading(false);
+      return;
+    }
     try {
       setLoading(true);
-      const snap = await getDocs(collection(db, COLLECTIONS.TEAM_MEMBERS));
-      const rows = snap.docs
-        .map((d) => ({ ...(d.data() as TeamMemberDoc), id: d.id }))
-        .filter((m) => m.onboardingSummary);
+      const snap = await getDocs(collection(db, COLLECTIONS.NEW_HIRES));
+      const rows = snap.docs.map((d) => ({ ...(d.data() as NewHireDoc), id: d.id }));
       rows.sort((a, b) => {
-        const sa = STAGE_ORDER.indexOf((a.onboardingSummary?.stage as Stage) ?? "complete");
-        const sb = STAGE_ORDER.indexOf((b.onboardingSummary?.stage as Stage) ?? "complete");
+        const sa = STAGE_ORDER.indexOf((a.stage as Stage) ?? "complete");
+        const sb = STAGE_ORDER.indexOf((b.stage as Stage) ?? "complete");
         if (sa !== sb) return sa - sb;
-        return (a.onboardingSummary?.hireDate ?? "").localeCompare(b.onboardingSummary?.hireDate ?? "");
+        return (a.dates?.hire ?? "").localeCompare(b.dates?.hire ?? "");
       });
-      setMembers(rows);
+      setHires(rows);
     } catch (e) {
       toast.error(e instanceof Error ? e.message : "Failed to load new hires");
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [isAdmin]);
 
   const loadLastRun = useCallback(async () => {
     if (!isAdmin) return;
@@ -139,20 +121,9 @@ export default function NewHiresPage() {
     loadLastRun();
   }, [load, loadLastRun]);
 
-  const openDetail = useCallback(
-    async (m: TeamMemberDoc & { id: string }) => {
-      const name = `${m.firstName} ${m.lastName}`;
-      setDetail({ name, doc: null });
-      try {
-        const snap = await getDoc(doc(db, COLLECTIONS.TEAM_MEMBERS, m.id, "onboarding", "detail"));
-        if (snap.exists()) setDetail({ name, doc: snap.data() as OnboardingDetail });
-        else setDetail({ name, doc: null, error: "No onboarding detail found." });
-      } catch {
-        setDetail({ name, doc: null, error: "Checklist detail is admin-only." });
-      }
-    },
-    [],
-  );
+  const openDetail = useCallback((m: NewHireDoc & { id: string }) => {
+    setDetail({ name: `${m.firstName} ${m.lastName}`, doc: m });
+  }, []);
 
   const upload = useCallback(
     async (file?: File) => {
@@ -171,6 +142,7 @@ export default function NewHiresPage() {
         toast.success(
           `Synced ${s.parsed} hires — ${s.created} created, ${s.updated} updated, ${s.unchanged} unchanged` +
             (s.archived ? `, ${s.archived} archived` : "") +
+            (s.confirmed != null ? `, ${s.confirmed} confirmed in Entra` : "") +
             (s.duplicates?.length ? `, ${s.duplicates.length} duplicate rows` : "") +
             (s.errors?.length ? `, ${s.errors.length} errors` : ""),
         );
@@ -187,38 +159,57 @@ export default function NewHiresPage() {
 
   const counts = useMemo(() => {
     const c: Record<Stage, number> = { "pre-hire": 0, onboarding: 0, "post-hire": 0, complete: 0 };
-    for (const m of members) {
-      if (m.onboardingSummary?.archived && !showArchived) continue;
-      c[(m.onboardingSummary?.stage as Stage) ?? "complete"]++;
+    for (const m of hires) {
+      if (m.archived && !showArchived) continue;
+      c[(m.stage as Stage) ?? "complete"]++;
     }
     return c;
-  }, [members, showArchived]);
+  }, [hires, showArchived]);
+
+  const entraCounts = useMemo(() => {
+    let confirmed = 0, awaiting = 0, none = 0;
+    for (const m of hires) {
+      if (m.archived && !showArchived) continue;
+      if (m.entraStatus === "confirmed") confirmed++;
+      else if (m.entraStatus === "awaiting-entra") awaiting++;
+      else none++;
+    }
+    return { confirmed, awaiting, none };
+  }, [hires, showArchived]);
 
   const filtered = useMemo(() => {
     const q = search.trim().toLowerCase();
-    return members.filter((m) => {
-      const s = m.onboardingSummary;
-      if (!s) return false;
-      if (s.archived && !showArchived) return false;
-      if (stageFilter === "inflight" ? s.stage === "complete" : stageFilter !== "all" && s.stage !== stageFilter)
+    return hires.filter((m) => {
+      if (m.archived && !showArchived) return false;
+      if (stageFilter === "inflight" ? m.stage === "complete" : stageFilter !== "all" && m.stage !== stageFilter)
         return false;
       if (!q) return true;
-      return [m.firstName, m.lastName, m.title, s.location, s.jobsite, s.supervisor, m.eeCode]
+      return [m.firstName, m.lastName, m.position, m.location, m.jobsite, m.supervisor, m.eeCode, m.memberName]
         .filter(Boolean)
         .some((v) => String(v).toLowerCase().includes(q));
     });
-  }, [members, search, stageFilter, showArchived]);
+  }, [hires, search, stageFilter, showArchived]);
 
-  const missingTotal = (m: TeamMemberDoc) =>
-    (m.onboardingSummary?.missingPreHire ?? 0) +
-    (m.onboardingSummary?.missingOnboarding ?? 0) +
-    (m.onboardingSummary?.missingPostHire ?? 0);
+  const missingTotal = (m: NewHireDoc) =>
+    (m.missing?.preHire ?? 0) + (m.missing?.onboarding ?? 0) + (m.missing?.postHire ?? 0);
 
   const phases: { key: "preHire" | "onboarding" | "postHire"; label: string }[] = [
     { key: "preHire", label: "Pre-Hire" },
     { key: "onboarding", label: "Onboarding" },
     { key: "postHire", label: "Post-Hire" },
   ];
+
+  if (!isAdmin) {
+    return (
+      <div className="p-6">
+        <Card>
+          <CardContent className="py-8 text-center text-muted-foreground">
+            The new-hire pipeline is admin-only (it contains HR-sensitive checklist data).
+          </CardContent>
+        </Card>
+      </div>
+    );
+  }
 
   return (
     <div className="p-6 space-y-6">
@@ -228,7 +219,7 @@ export default function NewHiresPage() {
             <UserPlus className="h-6 w-6" /> New-Hire Pipeline
           </h1>
           <p className="text-sm text-muted-foreground">
-            Synced from the 2026 NEW HIRES workbook
+            Workbook checklist — Entra accounts are created via the team-members Entra sync
             {lastRun?.finishedAt && ` — last sync ${ts(lastRun.finishedAt)?.toLocaleString()} (${lastRun.status})`}
           </p>
         </div>
@@ -304,6 +295,10 @@ export default function NewHiresPage() {
           />
           Include archived
         </Label>
+        <span className="text-sm text-muted-foreground ml-auto">
+          Entra accounts: <b>{entraCounts.confirmed}</b> confirmed ·{" "}
+          <b>{entraCounts.awaiting}</b> awaiting · <b>{entraCounts.none}</b> not synced
+        </span>
       </div>
 
       <Card>
@@ -317,37 +312,37 @@ export default function NewHiresPage() {
                 <TableHead>Hire Date</TableHead>
                 <TableHead>Stage</TableHead>
                 <TableHead>Open Items</TableHead>
+                <TableHead>Entra</TableHead>
                 <TableHead>EE Code</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
               {loading ? (
                 <TableRow>
-                  <TableCell colSpan={7} className="text-center py-8 text-muted-foreground">
+                  <TableCell colSpan={8} className="text-center py-8 text-muted-foreground">
                     <Loader2 className="h-5 w-5 animate-spin inline mr-2" /> Loading…
                   </TableCell>
                 </TableRow>
               ) : filtered.length === 0 ? (
                 <TableRow>
-                  <TableCell colSpan={7} className="text-center py-8 text-muted-foreground">
+                  <TableCell colSpan={8} className="text-center py-8 text-muted-foreground">
                     <FileSpreadsheet className="h-5 w-5 inline mr-2" />
-                    No new hires found{members.length === 0 && " — upload the workbook to seed the pipeline"}.
+                    No new hires found{hires.length === 0 && " — upload the workbook to seed the pipeline"}.
                   </TableCell>
                 </TableRow>
               ) : (
                 filtered.map((m) => {
-                  const s = m.onboardingSummary!;
-                  const stage = (s.stage as Stage) ?? "complete";
+                  const stage = (m.stage as Stage) ?? "complete";
                   const gaps = missingTotal(m);
                   return (
                     <TableRow key={m.id} className="cursor-pointer" onClick={() => openDetail(m)}>
                       <TableCell className="font-medium">
                         {m.firstName} {m.lastName}
-                        {s.archived && <Badge variant="outline" className="ml-2">archived</Badge>}
+                        {m.archived && <Badge variant="outline" className="ml-2">archived</Badge>}
                       </TableCell>
-                      <TableCell>{m.title || "—"}</TableCell>
-                      <TableCell>{s.location || m.location || "—"}</TableCell>
-                      <TableCell>{s.hireDate || "—"}</TableCell>
+                      <TableCell>{m.position || "—"}</TableCell>
+                      <TableCell>{m.location || "—"}</TableCell>
+                      <TableCell>{m.dates?.hire || "—"}</TableCell>
                       <TableCell>
                         <Badge variant={STAGE_VARIANT[stage]}>{STAGE_LABEL[stage]}</Badge>
                       </TableCell>
@@ -357,11 +352,24 @@ export default function NewHiresPage() {
                         ) : (
                           <span className="text-destructive font-medium">
                             {[
-                              s.missingPreHire ? `${s.missingPreHire} pre-hire` : "",
-                              s.missingOnboarding ? `${s.missingOnboarding} onboarding` : "",
-                              s.missingPostHire ? `${s.missingPostHire} post-hire` : "",
+                              m.missing?.preHire ? `${m.missing.preHire} pre-hire` : "",
+                              m.missing?.onboarding ? `${m.missing.onboarding} onboarding` : "",
+                              m.missing?.postHire ? `${m.missing.postHire} post-hire` : "",
                             ].filter(Boolean).join(", ")}
                           </span>
+                        )}
+                      </TableCell>
+                      <TableCell>
+                        {m.entraStatus === "confirmed" ? (
+                          <Badge variant="default" title={m.memberName ? `Linked to ${m.memberName}` : "Linked"}>
+                            In Entra
+                          </Badge>
+                        ) : m.entraStatus === "awaiting-entra" ? (
+                          <Badge variant="secondary" title={m.memberName ? `Linked to ${m.memberName}` : "Member exists"}>
+                            Awaiting
+                          </Badge>
+                        ) : (
+                          <Badge variant="outline">Not synced</Badge>
                         )}
                       </TableCell>
                       <TableCell className="text-muted-foreground">{m.eeCode || "—"}</TableCell>
@@ -383,14 +391,30 @@ export default function NewHiresPage() {
               {detail?.doc?.sheet && ` — ${detail.doc.sheet} row ${detail.doc.rowIndex}`}
             </DialogDescription>
           </DialogHeader>
-          {detail && !detail.doc && !detail.error && (
-            <div className="py-6 text-center text-muted-foreground">
-              <Loader2 className="h-5 w-5 animate-spin inline mr-2" /> Loading…
-            </div>
-          )}
-          {detail?.error && <div className="py-4 text-sm text-muted-foreground">{detail.error}</div>}
           {detail?.doc && (
             <div className="space-y-5">
+              <div className="flex flex-wrap items-center gap-x-6 gap-y-1 text-sm border rounded-md p-3 bg-muted/40">
+                <span>
+                  Entra:{" "}
+                  {detail.doc.entraStatus === "confirmed" ? (
+                    <b>confirmed</b>
+                  ) : detail.doc.entraStatus === "awaiting-entra" ? (
+                    <b>awaiting account</b>
+                  ) : (
+                    <b>not synced</b>
+                  )}
+                </span>
+                {detail.doc.memberName && (
+                  <span>
+                    Member: <b>{detail.doc.memberName}</b>
+                    {detail.doc.linkMatchedBy && (
+                      <span className="text-muted-foreground"> (matched by {detail.doc.linkMatchedBy})</span>
+                    )}
+                  </span>
+                )}
+                {detail.doc.email && <span>Email: <b>{detail.doc.email}</b></span>}
+                {detail.doc.phone && <span>Phone: <b>{detail.doc.phone}</b></span>}
+              </div>
               <div className="flex flex-wrap gap-x-6 gap-y-1 text-sm">
                 {Object.entries(detail.doc.dates ?? {})
                   .filter(([, v]) => v)

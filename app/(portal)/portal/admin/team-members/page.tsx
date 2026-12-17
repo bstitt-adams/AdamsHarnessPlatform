@@ -69,6 +69,7 @@ import {
   writeBatch,
 } from "@/lib/db/client-shim";
 import { db, auth } from "@/lib/firebase";
+import { getEntraIdToken } from "@/lib/auth/entra-session";
 import { sendPasswordResetEmail } from "firebase/auth";
 import { COLLECTIONS, type TeamMemberDoc, type OneToOneQueueItemDoc } from "@/lib/schema";
 import { logTeamMemberAdded, logActivity } from "@/lib/activity-logger";
@@ -95,6 +96,7 @@ export default function TeamMembersPage() {
   const [showSchedulingPanel, setShowSchedulingPanel] = useState(false);
   const [loadingQueue, setLoadingQueue] = useState(false);
   const [syncingAuth, setSyncingAuth] = useState(false);
+  const [syncingEntra, setSyncingEntra] = useState(false);
   const [createAuthDialogOpen, setCreateAuthDialogOpen] = useState(false);
   const [createAuthForm, setCreateAuthForm] = useState({
     firstName: "",
@@ -211,6 +213,50 @@ export default function TeamMembersPage() {
       toast.error(error instanceof Error ? error.message : "Failed to sync auth users");
     } finally {
       setSyncingAuth(false);
+    }
+  };
+
+  // Sync team members from the Entra directory (dry-run preview → confirm → apply)
+  const handleSyncEntra = async () => {
+    const getToken = async () =>
+      (await auth?.currentUser?.getIdToken()) ?? (await getEntraIdToken()) ?? null;
+    const token = await getToken();
+    if (!token) {
+      toast.error("You must be signed in to sync from Entra");
+      return;
+    }
+    setSyncingEntra(true);
+    try {
+      const headers = { Authorization: `Bearer ${token}` };
+      const previewRes = await fetch("/api/admin/team-members/sync-entra?dryRun=1", { method: "POST", headers });
+      const preview = await previewRes.json();
+      if (!previewRes.ok) throw new Error(preview.error || "Dry run failed");
+      const s = preview.stats;
+      const proceed = window.confirm(
+        `Entra directory: ${s.pulled} users\n\n` +
+          `${s.matched} matched existing members (${s.updated} would update)\n` +
+          `${s.created} would be created\n` +
+          `${s.inactivated} would be inactivated · ${s.reactivated} reactivated\n` +
+          `${s.missingFromPull?.length ?? 0} linked members missing from pull (report only)` +
+          (s.errors?.length ? `\n${s.errors.length} errors` : "") +
+          `\n\nApply these changes?`,
+      );
+      if (!proceed) return;
+      const applyRes = await fetch("/api/admin/team-members/sync-entra", { method: "POST", headers });
+      const applied = await applyRes.json();
+      if (!applyRes.ok) throw new Error(applied.error || "Sync failed");
+      const a = applied.stats;
+      toast.success(
+        `Entra sync: ${a.created} created, ${a.updated} updated, ${a.inactivated} inactivated` +
+          (a.reactivated ? `, ${a.reactivated} reactivated` : "") +
+          (a.errors?.length ? `, ${a.errors.length} errors` : ""),
+      );
+      await fetchMembers();
+    } catch (error) {
+      console.error("Sync Entra error:", error);
+      toast.error(error instanceof Error ? error.message : "Failed to sync from Entra");
+    } finally {
+      setSyncingEntra(false);
     }
   };
 
@@ -672,6 +718,10 @@ export default function TeamMembersPage() {
         <div className="flex gap-2">
           {isSuperAdmin(currentUserRole) && (
             <>
+              <Button variant="outline" onClick={handleSyncEntra} disabled={syncingEntra}>
+                <RefreshCw className={`mr-2 h-4 w-4 ${syncingEntra ? "animate-spin" : ""}`} />
+                Sync from Entra
+              </Button>
               <Button variant="outline" onClick={handleSyncAuthUsers} disabled={syncingAuth}>
                 <RefreshCw className={`mr-2 h-4 w-4 ${syncingAuth ? "animate-spin" : ""}`} />
                 Sync Auth Users

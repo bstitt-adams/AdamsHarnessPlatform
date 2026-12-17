@@ -773,6 +773,13 @@ export interface TeamMemberDoc {
   firebaseUid?: string; // Links to Firebase Auth user UID
   authUid?: string; // Legacy link to Firebase Auth user UID
   entraOid?: string; // Links to Microsoft Entra object ID (OID)
+  // Entra directory sync fields — Entra is the directory of record (lib/entra/sync.ts)
+  entraSyncedAt?: Timestamp; // Last successful entra-sync touch
+  entraAccountEnabled?: boolean; // accountEnabled from the latest pull
+  entraUserType?: string; // "Member" | "Guest"
+  entraManagedFields?: string[]; // field names entra-sync last wrote
+  entraSyncBatch?: string; // batch id of the run that created this doc
+  sourceDirectory?: "entra" | "workbook" | "manual"; // which pipeline created the member
   firstName: string;
   lastName: string;
   middleName?: string;
@@ -807,8 +814,9 @@ export interface TeamMemberDoc {
   website?: string;
   role: "superadmin" | "admin" | "team" | "affiliate" | "consultant" | "client";
   status: "active" | "inactive" | "pending" | "onboarding";
-  // New-hire sync fields (2026 NEW HIRES workbook → teamMembers)
   eeCode?: string;
+  // Legacy new-hire fields — the workbook now writes the `newHires` collection
+  // (NewHireDoc) instead of member docs; kept for back-compat with existing data.
   onboardingSummary?: {
     stage: "pre-hire" | "onboarding" | "post-hire" | "complete";
     missingPreHire: number;
@@ -850,6 +858,58 @@ export interface TeamMemberDoc {
   preferredLanguage?: "en" | "es";
   createdAt: Timestamp;
   updatedAt: Timestamp;
+}
+
+/**
+ * 2026 NEW HIRES workbook row — the onboarding checklist tracker. Entra is the
+ * directory of record (members come from entra-sync); this collection links
+ * each row to a member and confirms the person has an Entra account. It never
+ * creates teamMembers. id = workbook syncKey (`ee_<code>` / `ln_<…>`).
+ */
+export interface NewHireDoc {
+  id: string;
+  firstName: string;
+  lastName: string;
+  eeCode?: string;
+  email?: string;
+  phone?: string;
+  position?: string;
+  location?: string;
+  jobsite?: string;
+  supervisor?: string;
+  source?: string;
+  fee?: string;
+  sheet: string;
+  rowIndex: number;
+  rowHash: string;
+  stage: "pre-hire" | "onboarding" | "post-hire" | "complete";
+  missing: { preHire: number; onboarding: number; postHire: number };
+  dates: {
+    onboarding: string | null;
+    hire: string | null;
+    days60: string | null;
+    days90: string | null;
+    months6: string | null;
+  };
+  checklist: Record<string, { value: string; done: boolean; gate: boolean; phase: string }>;
+  itNeeds?: string | null;
+  vehicleNeeds?: string | null;
+  tshirtSize?: string | null;
+  gloveSize?: string | null;
+  translator?: string | null;
+  archived?: boolean;
+  // Member link + Entra confirmation (recomputed every sync run)
+  teamMemberId?: string;
+  memberName?: string;
+  entraOid?: string;
+  linkMatchedBy?: "eeCode" | "email" | "name";
+  /** confirmed = linked member has entraOid · awaiting-entra = member exists,
+   * no OID yet · no-member = nothing matched (account not created/synced) */
+  entraStatus?: "confirmed" | "awaiting-entra" | "no-member";
+  sourceWorkbook?: string;
+  syncedAt: Timestamp;
+  createdAt: Timestamp;
+  updatedAt?: Timestamp;
 }
 
 /** Platform Development Task document in Firestore */
@@ -2250,6 +2310,7 @@ export const COLLECTIONS = {
   STRATEGIC_PARTNERS: "strategicPartners",
   // Team Members
   TEAM_MEMBERS: "teamMembers",
+  NEW_HIRES: "newHires",
   // Platform Settings
   PLATFORM_SETTINGS: "platformSettings",
   // Traction/EOS Collections

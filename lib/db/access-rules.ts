@@ -100,6 +100,7 @@ export const ACCESS_RULES: Record<string, AccessRule> = {
   // ── Team / settings ──────────────────────────────────────────────────────
   teamMembers: AUTH_READ, // self-update edge case handled by API routes
   "teamMembers/*/onboarding": ADMIN_ONLY, // HR PII (drug screen/background/MVR) — New-Hire-Sync PRD
+  newHires: ADMIN_ONLY, // whole doc is HR PII — checklist confirms Entra account exists
   platformSettings: {
     read: "admin",
     write: "admin",

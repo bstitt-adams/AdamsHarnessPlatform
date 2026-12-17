@@ -1,19 +1,21 @@
 /**
- * syncHires — push the 2026 NEW HIRES workbook into teamMembers.
+ * syncHires — push the 2026 NEW HIRES workbook into the `newHires` collection.
  *
- * Identity chain: onboardingSyncKey (set by prior syncs) → eeCode →
- * emailPrimary → create. Member docs only ever get whitelisted new-hire
- * fields — auth, role, avatar, departments are never touched.
- *
- * Sensitive checklist detail lands in teamMembers/{id}/onboarding/detail
- * (admin-only per access-rules); the member doc carries only a sanitized
- * onboardingSummary for dashboards.
+ * The workbook is a checklist tracker, NOT a member source: Entra (via
+ * entra-sync) is the directory of record for teamMembers. Each workbook row
+ * becomes a newHires doc keyed by its syncKey, carrying the full checklist,
+ * plus a link pass that matches the row to a member and confirms whether the
+ * person has an Entra account:
+ *   confirmed      — linked member has entraOid
+ *   awaiting-entra — member exists, no entraOid yet
+ *   no-member      — nothing matched (account not created/synced yet)
  */
 import { createHash } from "node:crypto";
 import { adminDb } from "@/lib/firebase-admin";
 import { COLLECTIONS } from "@/lib/schema";
 import { Timestamp } from "@/lib/db/admin-shim";
-import { parseWorkbook, type ParsedHire, type OnboardingStage } from "./parse";
+import { buildMemberMaps, matchMember, type MemberLite } from "@/lib/team-members/match";
+import { parseWorkbook, type ParsedHire } from "./parse";
 
 export interface SyncStats {
   parsed: number;
@@ -21,101 +23,102 @@ export interface SyncStats {
   updated: number;
   unchanged: number;
   archived: number;
+  /** rows matched to a member this run */
+  linked: number;
+  confirmed: number;
+  awaitingEntra: number;
   /** workbook rows sharing a syncKey (last-processed row wins) */
   duplicates: { hire: string; sheet: string; rowIndex: number }[];
   errors: { hire: string; error: string }[];
   runId?: string;
 }
 
-interface MemberLite {
+interface NewHireLite {
   id: string;
-  eeCode?: string;
-  emailPrimary?: string;
-  status?: string;
-  onboardingSyncKey?: string;
-  onboardingSummary?: { rowHash?: string };
+  rowHash?: string;
+  archived?: boolean;
+  teamMemberId?: string;
+  entraStatus?: string;
   [k: string]: unknown;
 }
 
-const summaryOf = (h: ParsedHire) => ({
-  stage: h.stage,
-  missingPreHire: h.missing.preHire,
-  missingOnboarding: h.missing.onboarding,
-  missingPostHire: h.missing.postHire,
-  hireDate: h.hireDate || undefined,
-  onboardingDate: h.onboardingDate || undefined,
-  location: h.location || undefined,
-  jobsite: h.jobsite || undefined,
-  supervisor: h.supervisor || undefined,
-  sheet: h.sheet,
-  rowHash: h.rowHash,
-});
+const linkOf = (h: ParsedHire, maps: ReturnType<typeof buildMemberMaps>) => {
+  const hit = matchMember(maps, {
+    eeCode: h.eeCode || undefined,
+    email: h.email || undefined,
+    firstName: h.firstName,
+    lastName: h.lastName,
+  });
+  return {
+    teamMemberId: hit?.member.id,
+    memberName: hit ? `${hit.member.firstName ?? ""} ${hit.member.lastName ?? ""}`.trim() : undefined,
+    entraOid: hit?.member.entraOid,
+    linkMatchedBy: hit ? (hit.matchedBy === "entraOid" ? "email" : hit.matchedBy) : undefined,
+    entraStatus: (hit ? (hit.member.entraOid ? "confirmed" : "awaiting-entra") : "no-member") as
+      | "confirmed" | "awaiting-entra" | "no-member",
+    hit,
+  };
+};
 
-const memberFields = (h: ParsedHire, existing?: MemberLite) => ({
-  firstName: h.firstName,
-  lastName: h.lastName,
-  ...(h.email && !existing?.emailPrimary ? { emailPrimary: h.email } : {}),
-  ...(h.phone ? { mobile: h.phone } : {}),
-  ...(h.position ? { title: h.position, jobTitleRaw: h.position } : {}),
-  ...(h.location ? { location: h.location } : {}),
-  ...(h.eeCode ? { eeCode: h.eeCode } : {}),
-  // don't downgrade an active employee — only mark pending/onboarding statuses
-  ...(existing && !["pending", "onboarding"].includes(String(existing.status))
-    ? {}
-    : { status: h.stage === "complete" ? "pending" : "onboarding" }),
-  onboardingSummary: summaryOf(h),
-  onboardingSyncKey: h.syncKey,
-  sourceWorkbook: "2026 NEW HIRES",
-  sourceSheet: h.sheet,
-  sourceRow: h.rowIndex,
-  updatedAt: Timestamp.now(),
-});
-
-const detailDoc = (h: ParsedHire) => ({
-  id: "detail",
-  sheet: h.sheet,
-  rowIndex: h.rowIndex,
-  syncKey: h.syncKey,
-  rowHash: h.rowHash,
-  stage: h.stage,
-  missing: h.missing,
-  dates: {
-    onboarding: h.onboardingDate || null,
-    hire: h.hireDate || null,
-    days60: h.days60 || null,
-    days90: h.days90 || null,
-    months6: h.months6 || null,
-  },
-  position: h.position || null,
-  location: h.location || null,
-  supervisor: h.supervisor || null,
-  jobsite: h.jobsite || null,
-  source: h.source || null,
-  fee: h.fee || null,
-  phone: h.phone || null,
-  email: h.email || null,
-  checklist: h.checklist,
-  itNeeds: h.checklist.itNeeds?.value || null,
-  vehicleNeeds: h.checklist.vehicleNeeds?.value || null,
-  tshirtSize: h.checklist.tshirtSize?.value || null,
-  gloveSize: h.checklist.gloveSize?.value || null,
-  translator: h.checklist.translator?.value || null,
-  archived: false,
-  syncedAt: Timestamp.now(),
-});
+const docFields = (h: ParsedHire, maps: ReturnType<typeof buildMemberMaps>) => {
+  const link = linkOf(h, maps);
+  return {
+    doc: {
+      firstName: h.firstName,
+      lastName: h.lastName,
+      ...(h.eeCode ? { eeCode: h.eeCode } : {}),
+      ...(h.email ? { email: h.email } : {}),
+      ...(h.phone ? { phone: h.phone } : {}),
+      ...(h.position ? { position: h.position } : {}),
+      ...(h.location ? { location: h.location } : {}),
+      ...(h.jobsite ? { jobsite: h.jobsite } : {}),
+      ...(h.supervisor ? { supervisor: h.supervisor } : {}),
+      ...(h.source ? { source: h.source } : {}),
+      ...(h.fee ? { fee: h.fee } : {}),
+      sheet: h.sheet,
+      rowIndex: h.rowIndex,
+      rowHash: h.rowHash,
+      stage: h.stage,
+      missing: h.missing,
+      dates: {
+        onboarding: h.onboardingDate || null,
+        hire: h.hireDate || null,
+        days60: h.days60 || null,
+        days90: h.days90 || null,
+        months6: h.months6 || null,
+      },
+      checklist: h.checklist,
+      itNeeds: h.checklist.itNeeds?.value || null,
+      vehicleNeeds: h.checklist.vehicleNeeds?.value || null,
+      tshirtSize: h.checklist.tshirtSize?.value || null,
+      gloveSize: h.checklist.gloveSize?.value || null,
+      translator: h.checklist.translator?.value || null,
+      archived: false,
+      teamMemberId: link.teamMemberId ?? null,
+      memberName: link.memberName ?? null,
+      entraOid: link.entraOid ?? null,
+      linkMatchedBy: link.linkMatchedBy ?? null,
+      entraStatus: link.entraStatus,
+      sourceWorkbook: "2026 NEW HIRES",
+      syncedAt: Timestamp.now(),
+    },
+    link,
+  };
+};
 
 export async function syncHires(bytes: ArrayBuffer | Buffer | Uint8Array): Promise<SyncStats> {
   if (!adminDb) throw new Error("Database unavailable");
   const hires = await parseWorkbook(bytes);
-  const stats: SyncStats = { parsed: hires.length, created: 0, updated: 0, unchanged: 0, archived: 0, duplicates: [], errors: [] };
+  const stats: SyncStats = {
+    parsed: hires.length, created: 0, updated: 0, unchanged: 0, archived: 0,
+    linked: 0, confirmed: 0, awaitingEntra: 0, duplicates: [], errors: [],
+  };
 
   const membersSnap = await adminDb.collection(COLLECTIONS.TEAM_MEMBERS).get();
-  const members = membersSnap.docs.map((d) => ({ ...(d.data() as MemberLite), id: d.id }));
-  const bySyncKey = new Map(members.filter((m) => m.onboardingSyncKey).map((m) => [m.onboardingSyncKey!, m]));
-  const byEe = new Map(members.filter((m) => m.eeCode).map((m) => [m.eeCode!, m]));
-  const byEmail = new Map(
-    members.filter((m) => m.emailPrimary).map((m) => [String(m.emailPrimary).toLowerCase(), m]),
-  );
+  const maps = buildMemberMaps(membersSnap.docs.map((d) => ({ ...(d.data() as MemberLite), id: d.id })));
+
+  const hiresSnap = await adminDb.collection(COLLECTIONS.NEW_HIRES).get();
+  const existing = new Map(hiresSnap.docs.map((d) => [d.id, { ...(d.data() as NewHireLite), id: d.id }]));
 
   const seen = new Set<string>();
 
@@ -124,56 +127,43 @@ export async function syncHires(bytes: ArrayBuffer | Buffer | Uint8Array): Promi
       stats.duplicates.push({ hire: `${h.firstName} ${h.lastName}`, sheet: h.sheet, rowIndex: h.rowIndex });
     seen.add(h.syncKey);
     try {
-      const match =
-        bySyncKey.get(h.syncKey) ??
-        (h.eeCode ? byEe.get(h.eeCode) : undefined) ??
-        (h.email ? byEmail.get(h.email) : undefined);
+      const { doc, link } = docFields(h, maps);
+      const prev = existing.get(h.syncKey);
 
-      if (!match) {
-        const ref = adminDb.collection(COLLECTIONS.TEAM_MEMBERS).doc();
-        await ref.set({
-          ...memberFields(h),
-          role: "team",
-          status: h.stage === "complete" ? "pending" : "onboarding",
-          createdAt: Timestamp.now(),
-        });
-        await ref.collection("onboarding").doc("detail").set(detailDoc(h));
-        bySyncKey.set(h.syncKey, { id: ref.id, onboardingSyncKey: h.syncKey });
-        if (h.eeCode) byEe.set(h.eeCode, { id: ref.id });
-        stats.created++;
-        continue;
-      }
-
-      // rowHash covers the raw row — if it matches, every derived field is
-      // identical, so skip both writes entirely.
-      if (match.onboardingSummary?.rowHash === h.rowHash) {
+      // rowHash covers the raw row; if it + the link outcome are identical,
+      // nothing changed — skip the write.
+      if (
+        prev?.rowHash === h.rowHash &&
+        prev.teamMemberId === (link.teamMemberId ?? null) &&
+        prev.entraStatus === link.entraStatus &&
+        !prev.archived
+      ) {
         stats.unchanged++;
-        continue;
+      } else if (!prev) {
+        await adminDb.collection(COLLECTIONS.NEW_HIRES).doc(h.syncKey).set({ ...doc, createdAt: Timestamp.now() });
+        stats.created++;
+      } else {
+        await adminDb.collection(COLLECTIONS.NEW_HIRES).doc(h.syncKey).set(doc, { merge: true });
+        stats.updated++;
       }
-      const ref = adminDb.collection(COLLECTIONS.TEAM_MEMBERS).doc(match.id);
-      await ref.set(memberFields(h, match), { merge: true });
-      await ref.collection("onboarding").doc("detail").set(detailDoc(h));
-      stats.updated++;
+
+      if (link.hit) stats.linked++;
+      if (link.entraStatus === "confirmed") stats.confirmed++;
+      else if (link.entraStatus === "awaiting-entra") stats.awaitingEntra++;
     } catch (e) {
       stats.errors.push({ hire: `${h.firstName} ${h.lastName}`, error: e instanceof Error ? e.message : String(e) });
     }
   }
 
-  // Archive synced hires absent from this workbook — never touch unsynced members
-  for (const m of members) {
-    const key = m.onboardingSyncKey;
-    if (!key || seen.has(key)) continue;
+  // Archive rows absent from this workbook — they left the tracker
+  for (const doc of existing.values()) {
+    if (seen.has(doc.id) || doc.archived) continue;
     try {
-      const obRef = adminDb.collection(COLLECTIONS.TEAM_MEMBERS).doc(m.id).collection("onboarding").doc("detail");
-      const ob = await obRef.get();
-      if (ob.exists && !ob.data()?.archived) {
-        await obRef.set({ archived: true, syncedAt: Timestamp.now() }, { merge: true });
-        await adminDb.collection(COLLECTIONS.TEAM_MEMBERS).doc(m.id).set(
-          { onboardingSummary: { ...(m.onboardingSummary ?? {}), stage: "complete" as OnboardingStage, archived: true }, updatedAt: Timestamp.now() },
-          { merge: true },
-        );
-        stats.archived++;
-      }
+      await adminDb.collection(COLLECTIONS.NEW_HIRES).doc(doc.id).set(
+        { archived: true, syncedAt: Timestamp.now() },
+        { merge: true },
+      );
+      stats.archived++;
     } catch { /* archive best-effort */ }
   }
 
@@ -185,7 +175,7 @@ export async function syncHires(bytes: ArrayBuffer | Buffer | Uint8Array): Promi
     finishedAt: Timestamp.now(),
     status: stats.errors.length ? "error" : "success",
     triggeredBy: "new-hires-sync",
-    summary: JSON.stringify({ parsed: stats.parsed, created: stats.created, updated: stats.updated, archived: stats.archived, duplicates: stats.duplicates.length, errors: stats.errors.length }),
+    summary: JSON.stringify({ parsed: stats.parsed, created: stats.created, updated: stats.updated, archived: stats.archived, confirmed: stats.confirmed, awaitingEntra: stats.awaitingEntra, duplicates: stats.duplicates.length, errors: stats.errors.length }),
   });
   stats.runId = runRef.id;
   return stats;
