@@ -32,6 +32,19 @@ function fieldPath(field: string): string {
 const fieldExists = (field: string) =>
   field.split(".").reduce((acc, s) => `${acc} ? '${s.replace(/'/g, "''")}'`, "data");
 
+/** {a.b: v} -> {"a":{"b":v}} — top-level containment on `data`, which the
+ *  documents_data_gin index can serve (the ->'path' expressions cannot). */
+function containmentObj(field: string, value: unknown): unknown {
+  const segs = field.split(".");
+  let obj: unknown = value;
+  for (let i = segs.length - 1; i >= 0; i--) obj = { [segs[i]]: obj };
+  return obj;
+}
+function containSql(field: string, value: unknown, params: unknown[]): string {
+  params.push(JSON.stringify(containmentObj(field, value)));
+  return `data @> $${params.length}::jsonb`;
+}
+
 function whereSql(w: WhereClause, params: unknown[]): string {
   const fp = fieldPath(w.field);
   if (w.field === "__name__" || w.field === "__documentId__") {
@@ -43,19 +56,33 @@ function whereSql(w: WhereClause, params: unknown[]): string {
   }
   const v = JSON.stringify(encodeValue(w.value));
   switch (w.op) {
-    case "==": params.push(v); return `${fp} = $${params.length}::jsonb`;
+    // Containment is a superset filter (index-servable via documents_data_gin);
+    // the exact = keeps semantics identical for object-valued fields.
+    case "==": {
+      const hint = containSql(w.field, encodeValue(w.value), params);
+      params.push(v);
+      return `(${hint} AND ${fp} = $${params.length}::jsonb)`;
+    }
     case "!=": params.push(v); return `${fp} <> $${params.length}::jsonb`;
     case "<": params.push(v); return `${fp} < $${params.length}::jsonb`;
     case "<=": params.push(v); return `${fp} <= $${params.length}::jsonb`;
     case ">": params.push(v); return `${fp} > $${params.length}::jsonb`;
     case ">=": params.push(v); return `${fp} >= $${params.length}::jsonb`;
-    case "array-contains": params.push(JSON.stringify([encodeValue(w.value)])); return `${fp} @> $${params.length}::jsonb`;
-    case "in": params.push(JSON.stringify((w.value as unknown[]).map(encodeValue)));
-      return `${fp} IN (SELECT value FROM jsonb_array_elements($${params.length}::jsonb))`;
+    case "array-contains": return containSql(w.field, [encodeValue(w.value)], params);
+    case "in": {
+      const vals = w.value as unknown[];
+      if (!vals.length) return "FALSE";
+      const ors = vals.map((item) => containSql(w.field, encodeValue(item), params));
+      params.push(JSON.stringify(vals.map(encodeValue)));
+      return `((${ors.join(" OR ")}) AND ${fp} IN (SELECT value FROM jsonb_array_elements($${params.length}::jsonb)))`;
+    }
     case "not-in": params.push(JSON.stringify((w.value as unknown[]).map(encodeValue)));
       return `(${fieldExists(w.field)} AND ${fp} NOT IN (SELECT value FROM jsonb_array_elements($${params.length}::jsonb)))`;
-    case "array-contains-any": params.push(JSON.stringify((w.value as unknown[]).map(encodeValue)));
-      return `EXISTS (SELECT 1 FROM jsonb_array_elements(${fp}) e JOIN jsonb_array_elements($${params.length}::jsonb) v ON e.value = v.value)`;
+    case "array-contains-any": {
+      const vals = w.value as unknown[];
+      if (!vals.length) return "FALSE";
+      return `(${vals.map((item) => containSql(w.field, [encodeValue(item)], params)).join(" OR ")})`;
+    }
     default: throw new Error(`where op ${w.op} not supported`);
   }
 }

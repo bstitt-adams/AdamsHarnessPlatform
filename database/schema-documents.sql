@@ -13,6 +13,8 @@ CREATE TABLE IF NOT EXISTS documents (
 );
 
 -- Query workloads filter on arbitrary JSONB paths -> GIN index.
+-- whereSql emits `data @> '{...}'` containment terms for == / in /
+-- array-contains(-any) so this single index serves every field predicate.
 CREATE INDEX IF NOT EXISTS documents_data_gin ON documents USING GIN (data);
 -- Collection-wide scans / ordering by doc id.
 CREATE INDEX IF NOT EXISTS documents_collection_id ON documents (collection, id);
