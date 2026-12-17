@@ -624,19 +624,19 @@ export default function TeamMembersPage() {
   // Filter members
   const filteredMembers = members.filter((member) => {
     const searchLower = searchQuery.toLowerCase();
-    const matchesSearch = 
-      member.firstName.toLowerCase().includes(searchLower) ||
-      member.lastName.toLowerCase().includes(searchLower) ||
-      member.emailPrimary.toLowerCase().includes(searchLower) ||
-      member.expertise.toLowerCase().includes(searchLower);
+    const matchesSearch =
+      (member.firstName || "").toLowerCase().includes(searchLower) ||
+      (member.lastName || "").toLowerCase().includes(searchLower) ||
+      (member.emailPrimary || "").toLowerCase().includes(searchLower) ||
+      (member.expertise || "").toLowerCase().includes(searchLower);
     
     const matchesRole = roleFilter === "all" || member.role === roleFilter;
     
     return matchesSearch && matchesRole;
   });
 
-  const getInitials = (firstName: string, lastName: string) => {
-    return `${firstName[0] || ""}${lastName[0] || ""}`.toUpperCase();
+  const getInitials = (firstName?: string, lastName?: string) => {
+    return `${firstName?.[0] || ""}${lastName?.[0] || ""}`.toUpperCase();
   };
 
   const getRoleBadge = (role: string) => {
