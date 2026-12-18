@@ -103,6 +103,7 @@ import {
   Timer,
   UserPlus,
   MonitorSmartphone,
+  Globe,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 
@@ -382,6 +383,12 @@ const adamsBusinessItems: { title: string; href: string; icon: React.ElementType
     href: "/portal/new-hires",
     icon: UserPlus,
     featureKey: "newHires",
+  },
+  {
+    title: "Website Content",
+    href: "/portal/admin/site",
+    icon: Globe,
+    featureKey: "websiteCms",
   },
   {
     title: "Documents",

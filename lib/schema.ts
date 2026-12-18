@@ -912,6 +912,125 @@ export interface NewHireDoc {
   updatedAt?: Timestamp;
 }
 
+// ── Corporate site CMS (adams-electric.com migration module) ──
+// Typed collections render through per-type templates in app/(site).
+// Public reads go through /api/site/* (published only); admin CRUD is
+// /api/admin/site/* — collections stay ADMIN_ONLY at the data layer.
+
+/** A composable section on a site page — `type` maps to a component in
+ * lib/site/blocks.tsx BLOCK_REGISTRY; props are block-specific. */
+export interface SiteBlock {
+  type: string; // hero | richText | stats | cta | faq | gallery | teamGrid | formEmbed | projectsGrid | announcementsFeed | quoteBanner | imageText
+  props?: Record<string, unknown>;
+}
+
+export type SitePageType = "company" | "service" | "market" | "technology" | "safety" | "content";
+export type SiteMarket = "industrial" | "healthcare" | "commercial" | "institutional" | "government" | "pharmaceutical" | "mission-critical";
+
+export interface SiteSeo {
+  title?: string;
+  description?: string;
+  ogImage?: string;
+}
+
+/** Generic site page — one collection, template chosen by pageType. */
+export interface SitePageDoc {
+  id: string;
+  slug: string; // e.g. "pre-construction" — combined with path for the full URL
+  path: string; // full URL path, e.g. "/services/pre-construction" — unique per page
+  pageType: SitePageType;
+  title: string;
+  summary?: string;
+  bodyMd?: string; // markdown body (react-markdown rendered)
+  sections?: SiteBlock[]; // optional composable blocks appended after body
+  heroImage?: string; // Storage URL
+  market?: SiteMarket; // set when pageType === "market"
+  seo?: SiteSeo;
+  sortOrder?: number;
+  status: "draft" | "published";
+  publishedAt?: Timestamp;
+  migrationSource?: string; // original Drupal URL for migrated docs
+  createdAt: Timestamp;
+  updatedAt: Timestamp;
+}
+
+/** Portfolio / case-study project (Project Portfolio + Projects Map). */
+export interface SiteProjectDoc {
+  id: string;
+  slug: string;
+  title: string;
+  market: SiteMarket;
+  location?: string;
+  summary?: string;
+  bodyMd?: string;
+  heroImage?: string;
+  gallery?: string[];
+  facts?: { sqft?: string; value?: string; year?: string; gc?: string };
+  lat?: number;
+  lng?: number;
+  featured?: boolean;
+  missionCritical?: boolean;
+  seo?: SiteSeo;
+  status: "draft" | "published";
+  publishedAt?: Timestamp;
+  migrationSource?: string;
+  createdAt: Timestamp;
+  updatedAt: Timestamp;
+}
+
+/** Careers listing — manual CMS entries, AI-duplicate-friendly. */
+export interface SiteJobDoc {
+  id: string;
+  slug: string;
+  title: string;
+  location?: string;
+  department?: string;
+  type?: "full-time" | "internship" | "apprenticeship";
+  bodyMd?: string;
+  applyUrl?: string;
+  applyEmail?: string;
+  featured?: boolean;
+  seo?: SiteSeo;
+  status: "draft" | "published";
+  publishedAt?: Timestamp;
+  migrationSource?: string;
+  createdAt: Timestamp;
+  updatedAt: Timestamp;
+}
+
+/** News / announcements feed entries. */
+export interface SiteAnnouncementDoc {
+  id: string;
+  slug: string;
+  title: string;
+  date?: string; // display date (ISO or freeform from source site)
+  summary?: string;
+  bodyMd?: string;
+  link?: string; // external "read more"
+  seo?: SiteSeo;
+  status: "draft" | "published";
+  publishedAt?: Timestamp;
+  migrationSource?: string;
+  createdAt: Timestamp;
+  updatedAt: Timestamp;
+}
+
+export interface SiteNavItem {
+  label: string;
+  path: string;
+  children?: SiteNavItem[];
+}
+
+/** Site chrome + footer content — single doc (id "main"). */
+export interface SiteNavDoc {
+  id: string;
+  nav: SiteNavItem[];
+  footerPartners?: { name: string; url?: string; logo?: string }[];
+  phone?: string;
+  contactLine?: string;
+  updatedAt?: Timestamp;
+}
+
 /** Platform Development Task document in Firestore */
 export interface PlatformDevTaskDoc {
   id: string;
@@ -2311,6 +2430,11 @@ export const COLLECTIONS = {
   // Team Members
   TEAM_MEMBERS: "teamMembers",
   NEW_HIRES: "newHires",
+  SITE_PAGES: "sitePages",
+  SITE_PROJECTS: "siteProjects",
+  SITE_JOBS: "siteJobs",
+  SITE_ANNOUNCEMENTS: "siteAnnouncements",
+  SITE_NAV: "siteNav",
   // Platform Settings
   PLATFORM_SETTINGS: "platformSettings",
   // Traction/EOS Collections

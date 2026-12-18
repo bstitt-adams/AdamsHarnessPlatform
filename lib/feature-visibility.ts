@@ -45,6 +45,7 @@ export const SIDEBAR_FEATURES = {
   // Admin
   teamMembers: { label: "Team Members", section: "admin", href: "/portal/admin/team-members" },
   newHires: { label: "New-Hire Pipeline", section: "admin", href: "/portal/new-hires" },
+  websiteCms: { label: "Website Content", section: "admin", href: "/portal/admin/site" },
   strategicPartners: { label: "Strategic Partners", section: "admin", href: "/portal/admin/strategic-partners" },
   heroManagement: { label: "Hero Carousel", section: "admin", href: "/portal/admin/hero" },
   contactPopup: { label: "Contact Popup", section: "admin", href: "/portal/admin/popup" },
@@ -186,6 +187,7 @@ export const DEFAULT_ROLE_VISIBILITY: Record<UserRole, {
       askAdamsBrain: true,
       teamMembers: false,
       newHires: false,
+      websiteCms: false,
       strategicPartners: false,
       heroManagement: false,
       contactPopup: false,
@@ -272,6 +274,7 @@ export const DEFAULT_ROLE_VISIBILITY: Record<UserRole, {
       askAdamsBrain: true,
       teamMembers: false,
       newHires: false,
+      websiteCms: false,
       strategicPartners: false,
       heroManagement: false,
       contactPopup: false,
