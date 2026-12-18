@@ -13,3 +13,5 @@ coverage
 Dockerfile
 .dockerignore
 scripts/safety-import/data
+site-demo/
+scripts/site-import/

@@ -54,3 +54,6 @@ scripts/migrate/data/
 
 # local cron/task logs
 scripts/*.log
+
+# generated offline demo site (scripts/_build-site-demo.mts output)
+site-demo/
