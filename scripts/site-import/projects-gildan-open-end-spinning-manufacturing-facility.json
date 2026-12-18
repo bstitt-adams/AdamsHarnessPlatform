@@ -1,0 +1,23 @@
+{
+  "url": "https://adams-electric.com/project-portfolio/industrial/gildan-open-end-spinning-manufacturing-facility",
+  "path": "/project-portfolio/industrial/gildan-open-end-spinning-manufacturing-facility",
+  "collection": "projects",
+  "market": "industrial",
+  "title": "Gildan Open End Spinning Manufacturing Facility",
+  "bodyMd": "GILDAN\n\n725,000 SF\n\nGeneral Contractor: G.L. Wilson Building Company\n\nJune 2015",
+  "heroImage": "https://adams-electric.com/sites/default/files/styles/big/public/DJI00124%20Y_0.JPG?itok=GRqcThV6",
+  "gallery": [
+    "https://adams-electric.com/sites/default/files/DJI00124%20Y.JPG"
+  ],
+  "facts": {
+    "sqft": "725,000 SF",
+    "gc": "G.L. Wilson Building Company",
+    "year": "2015"
+  },
+  "location": "Salisbury, NC",
+  "images": [
+    "/sites/all/themes/adams/images/factory.jpg",
+    "/sites/all/themes/adams/images/logo.png",
+    "/sites/all/themes/adams/images/mark.png"
+  ]
+}

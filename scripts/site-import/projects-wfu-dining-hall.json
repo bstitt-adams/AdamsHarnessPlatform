@@ -1,0 +1,31 @@
+{
+  "url": "https://adams-electric.com/project-portfolio/institutional/wfu-dining-hall",
+  "path": "/project-portfolio/institutional/wfu-dining-hall",
+  "collection": "projects",
+  "market": "institutional",
+  "title": "Wake Forest University Dining Hall",
+  "bodyMd": "Wake Forest University\n\n21,201 SF\n\nGeneral Contractor: Frank L. Blum Construction\n\nDecember 2013",
+  "heroImage": "https://adams-electric.com/sites/default/files/styles/big/public/WFU.png?itok=EhNS2JBs",
+  "gallery": [
+    "https://adams-electric.com/sites/default/files/IMG_3527%20Y.jpg",
+    "https://adams-electric.com/sites/default/files/IMG_3535%20Y.jpg",
+    "https://adams-electric.com/sites/default/files/IMG_3547%20Y.jpg",
+    "https://adams-electric.com/sites/default/files/IMG_3549%20Y.jpg",
+    "https://adams-electric.com/sites/default/files/IMG_3550%20Y.jpg",
+    "https://adams-electric.com/sites/default/files/IMG_3557%20Y.jpg",
+    "https://adams-electric.com/sites/default/files/IMG_3561%20Y.jpg",
+    "https://adams-electric.com/sites/default/files/IMG_3566%20Y.jpg",
+    "https://adams-electric.com/sites/default/files/IMG_3570%20Y.jpg",
+    "https://adams-electric.com/sites/default/files/IMG_3572%20Y.jpg"
+  ],
+  "facts": {
+    "sqft": "21,201 SF",
+    "gc": "Frank L. Blum Construction",
+    "year": "2013"
+  },
+  "location": "Winston-Salem, NC",
+  "images": [
+    "/sites/all/themes/adams/images/logo.png",
+    "/sites/all/themes/adams/images/mark.png"
+  ]
+}

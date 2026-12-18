@@ -1,0 +1,29 @@
+{
+  "url": "https://adams-electric.com/project-portfolio/institutional/garinger-high-school-renovations",
+  "path": "/project-portfolio/institutional/garinger-high-school-renovations",
+  "collection": "projects",
+  "market": "institutional",
+  "title": "Garinger High School Renovations",
+  "bodyMd": "Science Building, Gymnasium and Dressing Rooms Renovation\n\nCharlotte Mecklenburg Schools\n\nNew Construstion - 33,280 SF Renovation - 21,485 SF\n\nGeneral Contractor: Turner Construction\n\nDecember 2013",
+  "heroImage": "https://adams-electric.com/sites/default/files/styles/big/public/website%206.jpg?itok=Grw3XBoa",
+  "gallery": [
+    "https://adams-electric.com/sites/default/files/website%205.jpg",
+    "https://adams-electric.com/sites/default/files/website%204.jpg",
+    "https://adams-electric.com/sites/default/files/website%203.jpg",
+    "https://adams-electric.com/sites/default/files/website%202.jpg",
+    "https://adams-electric.com/sites/default/files/website%201.jpg",
+    "https://adams-electric.com/sites/default/files/picture025%20Y.jpg",
+    "https://adams-electric.com/sites/default/files/IMG_20130129_151018%20y.jpg"
+  ],
+  "facts": {
+    "sqft": "New Construstion - 33,280 SF Renovation - 21,485 SF",
+    "gc": "Turner Construction",
+    "year": "2013"
+  },
+  "location": "Charlotte, NC",
+  "images": [
+    "/sites/all/themes/adams/images/factory.jpg",
+    "/sites/all/themes/adams/images/logo.png",
+    "/sites/all/themes/adams/images/mark.png"
+  ]
+}

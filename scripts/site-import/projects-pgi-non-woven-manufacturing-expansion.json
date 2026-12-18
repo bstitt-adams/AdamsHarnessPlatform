@@ -1,0 +1,24 @@
+{
+  "url": "https://adams-electric.com/project-portfolio/industrial/pgi-non-woven-manufacturing-expansion",
+  "path": "/project-portfolio/industrial/pgi-non-woven-manufacturing-expansion",
+  "collection": "projects",
+  "market": "industrial",
+  "title": "PGI Non-Woven Manufacturing Expansion",
+  "bodyMd": "Polymer Group Inc.\n\n100,000 SF Manufacturing Expansion\n\nGeneral Contractor: Choate Construction\n\nJune 2006",
+  "heroImage": "https://adams-electric.com/sites/default/files/styles/big/public/IMG_5976_lr1000.jpg?itok=R9Nk0Tii",
+  "gallery": [
+    "https://adams-electric.com/sites/default/files/IMG_5975_lr1000.jpg",
+    "https://adams-electric.com/sites/default/files/IMG_5992_lr1000.jpg"
+  ],
+  "facts": {
+    "sqft": "100,000 SF Manufacturing Expansion",
+    "gc": "Choate Construction",
+    "year": "2006"
+  },
+  "location": "Waynesboro, VA",
+  "images": [
+    "/sites/all/themes/adams/images/factory.jpg",
+    "/sites/all/themes/adams/images/logo.png",
+    "/sites/all/themes/adams/images/mark.png"
+  ]
+}

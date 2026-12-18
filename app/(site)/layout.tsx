@@ -6,6 +6,10 @@ import { SiteFooter } from "@/components/site/site-footer";
  * Corporate site chrome — nav tree + footer content from the siteNav "main"
  * doc. Sibling to the (marketing) funnel group; its own navigation.
  */
+// CMS content is read at request time — published changes appear without a
+// rebuild, and the image build (no DATABASE_URL) never prerenders against the DB.
+export const dynamic = "force-dynamic";
+
 export default async function SiteLayout({ children }: { children: React.ReactNode }) {
   const navDoc = await getSiteNav();
   const nav = navDoc?.nav ?? [];

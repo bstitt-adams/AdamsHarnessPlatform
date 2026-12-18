@@ -1,0 +1,14 @@
+{
+  "url": "https://adams-electric.com/qr-codes",
+  "path": "/qr-codes",
+  "collection": "pages",
+  "pageType": "content",
+  "title": "QR Codes",
+  "bodyMd": "# QR Codes [Adams Electric](/node/4) has created an Information Center which uses QR Codes to access the information for both Adams and our clients. The QR code labels are created and applied to the Main Gear in all Electrical Rooms. These labels can be scanned with a Smart Phone, Ipad or any windows tablet for a direct link to the information so it can be viewed and downloaded. The information is customizable and can consist of electrical drawings, submittals of products, panel schedules, “to and from” destinations for feeder, size for feeders, equipment designations and parameter settings for motor drives. This customized feature provides information to an owner that supports the maintenance team allowing easy access to pertinent documentation. In any emergency situation, with a scan of the QR code, emergency information is at your fingertips. ![](/sites/default/files/qr-code.jpg) ![](https://adams-electric.com/sites/default/files/styles/regular/public/Generators%20Revised%20Y.jpg?itok=OaaxYnME) [Project Gallery](/project-portfolio) CMC Pineville Central Energy Plant - Charlotte, NC ## Why Adams? [Learn More](/node/86) [Where We Serve](/projects-map) <div",
+  "heroImage": "/sites/default/files/qr-code.jpg",
+  "images": [
+    "/sites/all/themes/adams/images/logo.png",
+    "/sites/default/files/qr-code.jpg",
+    "/sites/all/themes/adams/images/mark.png"
+  ]
+}

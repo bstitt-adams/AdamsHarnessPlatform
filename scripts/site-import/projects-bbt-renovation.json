@@ -1,0 +1,23 @@
+{
+  "url": "https://adams-electric.com/project-portfolio/commercial/bbt-renovation",
+  "path": "/project-portfolio/commercial/bbt-renovation",
+  "collection": "projects",
+  "market": "commercial",
+  "title": "BB&amp;T Renovation",
+  "bodyMd": "Renovation to existing 4-Story Building\n\nBB&amp;T\n\nGeneral Contractors: Kirkland Builders, Weaver Cooke Construction and J.S. Mention\n\n70,000 SF\n\nJune 2012",
+  "heroImage": "https://adams-electric.com/sites/default/files/styles/big/public/9-13-12%201214.JPG?itok=c_xlF560",
+  "gallery": [
+    "https://adams-electric.com/sites/default/files/9-13-12%201303.JPG",
+    "https://adams-electric.com/sites/default/files/9-13-12%201305.JPG"
+  ],
+  "facts": {
+    "sqft": "70,000 SF",
+    "year": "2012"
+  },
+  "location": "Greensboro, NC",
+  "images": [
+    "/sites/all/themes/adams/images/factory.jpg",
+    "/sites/all/themes/adams/images/logo.png",
+    "/sites/all/themes/adams/images/mark.png"
+  ]
+}

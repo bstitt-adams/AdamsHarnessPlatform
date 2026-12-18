@@ -1,0 +1,27 @@
+{
+  "url": "https://adams-electric.com/project-portfolio/industrial/sanderons-farms",
+  "path": "/project-portfolio/industrial/sanderons-farms",
+  "collection": "projects",
+  "market": "industrial",
+  "title": "Sanderson Farms",
+  "bodyMd": "Sanderson Farms Inc\n\n210,000 SF Poultry Processing Facility\n\nGeneral Contractor: Choate Construction\n\nMay 2011",
+  "heroImage": "https://adams-electric.com/sites/default/files/styles/big/public/Nov_22_1%20Y.jpg?itok=FAmunYu_",
+  "gallery": [
+    "https://adams-electric.com/sites/default/files/Final%20Photo%20SFPP_Page_6%20Y.jpg",
+    "https://adams-electric.com/sites/default/files/Final%20Photo%20SFPP_Page_4.jpg",
+    "https://adams-electric.com/sites/default/files/Final%20Photo%20SFPP_Page_2.jpg",
+    "https://adams-electric.com/sites/default/files/Nov_22_2.jpg",
+    "https://adams-electric.com/sites/default/files/Merit%20Award%20Logo%5B3%5D.jpg"
+  ],
+  "facts": {
+    "sqft": "210,000 SF Poultry Processing Facility",
+    "gc": "Choate Construction",
+    "year": "2011"
+  },
+  "location": "Kinston, NC",
+  "images": [
+    "/sites/all/themes/adams/images/factory.jpg",
+    "/sites/all/themes/adams/images/logo.png",
+    "/sites/all/themes/adams/images/mark.png"
+  ]
+}

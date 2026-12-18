@@ -1,0 +1,30 @@
+{
+  "url": "https://adams-electric.com/project-portfolio/industrial/caesarstone-manufacturing-facility",
+  "path": "/project-portfolio/industrial/caesarstone-manufacturing-facility",
+  "collection": "projects",
+  "market": "industrial",
+  "title": "Caesarstone Manufacturing Facility",
+  "bodyMd": "Caesarstone's First United States Facility\n\nThe Caesarstone Technologies USA Inc\n\n286,000 SF\n\nGeneral Contractor: Omega Construction\n\nMay 2015",
+  "heroImage": "https://adams-electric.com/sites/default/files/styles/big/public/IMG_0704.JPG%20Y.JPEG?itok=vgaNTQ_Z",
+  "gallery": [
+    "https://adams-electric.com/sites/default/files/IMG_0703.JPG.JPEG",
+    "https://adams-electric.com/sites/default/files/IMG_0798%20Y.JPG",
+    "https://adams-electric.com/sites/default/files/IMG_0805.JPG",
+    "https://adams-electric.com/sites/default/files/IMG_0886.JPG",
+    "https://adams-electric.com/sites/default/files/4-17-15%20171.JPG",
+    "https://adams-electric.com/sites/default/files/Ceaserstone1_0.png",
+    "https://adams-electric.com/sites/default/files/Ceaserstone2.png",
+    "https://adams-electric.com/sites/default/files/4-17-15%20210.JPG",
+    "https://adams-electric.com/sites/default/files/4-17-15%20231.JPG"
+  ],
+  "facts": {
+    "sqft": "286,000 SF",
+    "gc": "Omega Construction",
+    "year": "2015"
+  },
+  "location": "Richmond Hill, GA",
+  "images": [
+    "/sites/all/themes/adams/images/logo.png",
+    "/sites/all/themes/adams/images/mark.png"
+  ]
+}

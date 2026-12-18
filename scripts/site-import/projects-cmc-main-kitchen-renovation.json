@@ -1,0 +1,30 @@
+{
+  "url": "https://adams-electric.com/project-portfolio/healthcare/cmc-main-kitchen-renovation",
+  "path": "/project-portfolio/healthcare/cmc-main-kitchen-renovation",
+  "collection": "projects",
+  "market": "healthcare",
+  "title": "CMC Main Kitchen Renovation",
+  "bodyMd": "Carolinas HealthCare System\n\n45,000 SF over 13 floors of the Carolinas Medical Center Main Campus\n\nGeneral Contractor: Rodgers Builders\n\nOctober 2015",
+  "heroImage": "https://adams-electric.com/sites/default/files/styles/big/public/CMC-K%2065%20web.jpg?itok=UFfd3Jqp",
+  "gallery": [
+    "https://adams-electric.com/sites/default/files/ALTO%20Sham%20Convention%20Ovens.jpg",
+    "https://adams-electric.com/sites/default/files/Automated%20Dishwasher.jpg",
+    "https://adams-electric.com/sites/default/files/Automated%20Meal%20Preparation%20for%20Dumbwaiters.jpg",
+    "https://adams-electric.com/sites/default/files/Automated%20process%20of%20pushing%20dumbwaiter%20into%20elevator%20%20and%20proceeding%20to%20patient%20floors.jpg",
+    "https://adams-electric.com/sites/default/files/Basement%20Mechanical%20Room%20condensed%20spacing.jpg",
+    "https://adams-electric.com/sites/default/files/Freezer.jpg",
+    "https://adams-electric.com/sites/default/files/Gas%20Ovens%20and%20Fryers%20Below.jpg",
+    "https://adams-electric.com/sites/default/files/Steam%20Kettles%20with%20Drainage%20trough.jpg"
+  ],
+  "facts": {
+    "sqft": "45,000 SF over 13 floors of the Carolinas Medical Center Main Campus",
+    "gc": "Rodgers Builders",
+    "year": "2015"
+  },
+  "location": "Charlotte, NC",
+  "images": [
+    "/sites/all/themes/adams/images/factory.jpg",
+    "/sites/all/themes/adams/images/logo.png",
+    "/sites/all/themes/adams/images/mark.png"
+  ]
+}

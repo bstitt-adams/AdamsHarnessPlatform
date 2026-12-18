@@ -1,0 +1,28 @@
+{
+  "url": "https://adams-electric.com/project-portfolio/pharmaceutical/basf",
+  "path": "/project-portfolio/pharmaceutical/basf",
+  "collection": "projects",
+  "market": "pharmaceutical",
+  "title": "BASF",
+  "bodyMd": "Laboratory and Greenhouse Facility\n\nBASF Corporation\n\n180,000 SF\n\nGeneral Contractor: KBR Building Group\n\nMay 2013",
+  "heroImage": "https://adams-electric.com/sites/default/files/styles/big/public/13-0227-222%20Y.JPG?itok=VrtRU6Oa",
+  "gallery": [
+    "https://adams-electric.com/sites/default/files/13-0227-236%20Y.JPG",
+    "https://adams-electric.com/sites/default/files/13-0227-241%20Y.JPG",
+    "https://adams-electric.com/sites/default/files/IMG_1241%20Y.JPG",
+    "https://adams-electric.com/sites/default/files/IMG_1266%20Y.JPG",
+    "https://adams-electric.com/sites/default/files/IMG_1271%20Y.JPG",
+    "https://adams-electric.com/sites/default/files/IMG_1275%20Y.JPG"
+  ],
+  "facts": {
+    "sqft": "180,000 SF",
+    "gc": "KBR Building Group",
+    "year": "2013"
+  },
+  "location": "Research Triangle Park, NC",
+  "images": [
+    "/sites/all/themes/adams/images/factory.jpg",
+    "/sites/all/themes/adams/images/logo.png",
+    "/sites/all/themes/adams/images/mark.png"
+  ]
+}

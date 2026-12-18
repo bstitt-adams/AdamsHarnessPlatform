@@ -1,0 +1,32 @@
+{
+  "url": "https://adams-electric.com/project-portfolio/government-healthcare/va-health-care-center-charlotte",
+  "path": "/project-portfolio/government-healthcare/va-health-care-center-charlotte",
+  "collection": "projects",
+  "market": "government",
+  "title": "VA Health Care Center - Charlotte",
+  "bodyMd": "Childress Klein - Cambridge Healthcare Solutions, LLC\n\n429,000 SF project including a 6-story Outpatient Health Care Center and Central Energy Plant on a 35 acre site\n\nGeneral Contractor: JE Dunn Construction\n\nJuly 2016",
+  "heroImage": "https://adams-electric.com/sites/default/files/styles/big/public/VA_CLT_6596.jpg?itok=HMtp23Mn",
+  "gallery": [
+    "https://adams-electric.com/sites/default/files/VA_CLT_6496.jpg",
+    "https://adams-electric.com/sites/default/files/VA_CLT_4812.jpg",
+    "https://adams-electric.com/sites/default/files/VA_CLT_5051.jpg",
+    "https://adams-electric.com/sites/default/files/VA_CLT_5366.jpg",
+    "https://adams-electric.com/sites/default/files/VA_CLT_5212.jpg",
+    "https://adams-electric.com/sites/default/files/VA_CLT_6553.jpg",
+    "https://adams-electric.com/sites/default/files/VA_CLT_4824.jpg",
+    "https://adams-electric.com/sites/default/files/VA_CLT_5023.jpg",
+    "https://adams-electric.com/sites/default/files/VA_CLT_5011.jpg",
+    "https://adams-electric.com/sites/default/files/VA_CLT_6660_0.jpg"
+  ],
+  "facts": {
+    "sqft": "429,000 SF project including a 6-story Outpatient Health Care Center and Central Energy Plant on a 35 acre site",
+    "gc": "JE Dunn Construction",
+    "year": "2016"
+  },
+  "location": "Charlotte, NC",
+  "images": [
+    "/sites/all/themes/adams/images/factory.jpg",
+    "/sites/all/themes/adams/images/logo.png",
+    "/sites/all/themes/adams/images/mark.png"
+  ]
+}

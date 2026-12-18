@@ -1,0 +1,24 @@
+{
+  "url": "https://adams-electric.com/project-portfolio/commercial/deloitte",
+  "path": "/project-portfolio/commercial/deloitte",
+  "collection": "projects",
+  "market": "commercial",
+  "title": "Deloitte",
+  "bodyMd": "Deloitte\n\n53,000 SF\n\nGeneral Contractor: Turner Construction\n\nMay 2010",
+  "heroImage": "https://adams-electric.com/sites/default/files/styles/big/public/Edit2_0.png?itok=fP9A-3J2",
+  "gallery": [
+    "https://adams-electric.com/sites/default/files/Edit3.png",
+    "https://adams-electric.com/sites/default/files/Edit2.png",
+    "https://adams-electric.com/sites/default/files/Edit_0.png"
+  ],
+  "facts": {
+    "sqft": "53,000 SF",
+    "gc": "Turner Construction",
+    "year": "2010"
+  },
+  "location": "Charlotte, NC",
+  "images": [
+    "/sites/all/themes/adams/images/logo.png",
+    "/sites/all/themes/adams/images/mark.png"
+  ]
+}

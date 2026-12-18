@@ -1,0 +1,29 @@
+{
+  "url": "https://adams-electric.com/project-portfolio/healthcare/duke-central-tower",
+  "path": "/project-portfolio/healthcare/duke-central-tower",
+  "collection": "projects",
+  "market": "healthcare",
+  "title": "Duke Central Tower",
+  "bodyMd": "A new state-of-the-art 13-Story, 490,000 SF Bed Tower\n\nOwner: Duke Health\n\nThe new 13-story, 490,000 SF Duke Central Tower Expansion project was designed to provide larger, private patient rooms and expanded the hospital’s current bed count by 90 beds for a total of 350 patient rooms. The first four floors are dedicated to the pediatrics unit and the remaining floors are reserved for adult patients and provides oncology, neurosciences, orthopedics and transplant services.\n\nGeneral Contractor: Skanska",
+  "heroImage": "https://adams-electric.com/sites/default/files/styles/big/public/2022DukeBTA3.jpg?itok=kgCC7-Cx",
+  "gallery": [
+    "https://adams-electric.com/sites/default/files/KI_Duke%20Central%20Bed%20Tower-print-12.jpg",
+    "https://adams-electric.com/sites/default/files/KI_Duke%20Central%20Bed%20Tower-print-9.jpg",
+    "https://adams-electric.com/sites/default/files/KI_Duke%20Central%20Bed%20Tower-print-13.jpg",
+    "https://adams-electric.com/sites/default/files/KI_Duke%20Central%20Bed%20Tower-print-14.jpg",
+    "https://adams-electric.com/sites/default/files/2022DukeBTA10.jpg",
+    "https://adams-electric.com/sites/default/files/2022DukeBTA1.jpg",
+    "https://adams-electric.com/sites/default/files/2022DukeBTA7.jpg",
+    "https://adams-electric.com/sites/default/files/Main%20Electrical%20Room%202.jpg"
+  ],
+  "facts": {
+    "sqft": "The new 13-story, 490,000 SF Duke Central Tower Expansion project was designed to provide larger, private patient rooms and expanded the hospital’s current bed count by 90 beds for a total of 350 patient rooms. The first four floors are dedicated to the pediatrics unit and the remaining floors are reserved for adult patients and provides oncology, neurosciences, orthopedics and transplant services.",
+    "gc": "Skanska"
+  },
+  "location": "Durham, NC",
+  "images": [
+    "/sites/all/themes/adams/images/factory.jpg",
+    "/sites/all/themes/adams/images/logo.png",
+    "/sites/all/themes/adams/images/mark.png"
+  ]
+}

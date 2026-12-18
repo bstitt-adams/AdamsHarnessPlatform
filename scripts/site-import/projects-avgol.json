@@ -1,0 +1,24 @@
+{
+  "url": "https://adams-electric.com/project-portfolio/industrial/avgol",
+  "path": "/project-portfolio/industrial/avgol",
+  "collection": "projects",
+  "market": "industrial",
+  "title": "Avgol",
+  "bodyMd": "Manufacturing and Distribution Center of Non-woven Material\n\nAvgol America Inc.\n\n280,000 SF\n\nGeneral Contractor: John S. Clark\n\nOctober 2004",
+  "heroImage": "https://adams-electric.com/sites/default/files/styles/big/public/avgol%202.jpg?itok=gKwHPCNo",
+  "gallery": [
+    "https://adams-electric.com/sites/default/files/avgol.jpg",
+    "https://adams-electric.com/sites/default/files/avgol%203.jpg"
+  ],
+  "facts": {
+    "sqft": "280,000 SF",
+    "gc": "John S. Clark",
+    "year": "2004"
+  },
+  "location": "Mocksville, NC",
+  "images": [
+    "/sites/all/themes/adams/images/factory.jpg",
+    "/sites/all/themes/adams/images/logo.png",
+    "/sites/all/themes/adams/images/mark.png"
+  ]
+}

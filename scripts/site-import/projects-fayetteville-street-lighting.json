@@ -1,0 +1,21 @@
+{
+  "url": "https://adams-electric.com/project-portfolio/government/fayetteville-street-lighting",
+  "path": "/project-portfolio/government/fayetteville-street-lighting",
+  "collection": "projects",
+  "market": "government",
+  "title": "Fayetteville Street Lighting",
+  "bodyMd": "City of Raleigh\n\nStreet Scape - Site Lighting Project in Downtown Raleigh\n\nGeneral Contractor: Holder Construction\n\nOctober 2008",
+  "heroImage": "https://adams-electric.com/sites/default/files/styles/big/public/Fayetteville-St3.png?itok=XYN-6Owf",
+  "gallery": [
+    "https://adams-electric.com/sites/default/files/Fayetteville-St2.png"
+  ],
+  "facts": {
+    "gc": "Holder Construction",
+    "year": "2008"
+  },
+  "location": "Raleigh, NC",
+  "images": [
+    "/sites/all/themes/adams/images/logo.png",
+    "/sites/all/themes/adams/images/mark.png"
+  ]
+}

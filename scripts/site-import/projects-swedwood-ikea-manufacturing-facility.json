@@ -1,0 +1,27 @@
+{
+  "url": "https://adams-electric.com/project-portfolio/industrial/swedwood-ikea-manufacturing-facility",
+  "path": "/project-portfolio/industrial/swedwood-ikea-manufacturing-facility",
+  "collection": "projects",
+  "market": "industrial",
+  "title": "Swedwood / IKEA Manufacturing Facility",
+  "bodyMd": "IKEA's 1st Manufacturing Facility in United States\n\nSwedwood / IKEA\n\n1,000,000 SF Design Build Manufacturing Facility\n\nGeneral Contractor: John S. Clark\n\nDecember 2009",
+  "heroImage": "https://adams-electric.com/sites/default/files/styles/big/public/Shedwood2_2.png?itok=Dt_XTkHo",
+  "gallery": [
+    "https://adams-electric.com/sites/default/files/swedwood%2012.jpg",
+    "https://adams-electric.com/sites/default/files/Shedwood1.png",
+    "https://adams-electric.com/sites/default/files/swedwood%2011.jpg",
+    "https://adams-electric.com/sites/default/files/swedwood%209.jpg",
+    "https://adams-electric.com/sites/default/files/swedwood%207%20Y.jpg",
+    "https://adams-electric.com/sites/default/files/Eagle%20Award%5B7%5D_1.jpg"
+  ],
+  "facts": {
+    "sqft": "1,000,000 SF Design Build Manufacturing Facility",
+    "gc": "John S. Clark",
+    "year": "2009"
+  },
+  "location": "Danville, VA",
+  "images": [
+    "/sites/all/themes/adams/images/logo.png",
+    "/sites/all/themes/adams/images/mark.png"
+  ]
+}

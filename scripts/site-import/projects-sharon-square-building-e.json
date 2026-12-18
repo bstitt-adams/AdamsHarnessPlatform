@@ -1,0 +1,24 @@
+{
+  "url": "https://adams-electric.com/project-portfolio/commercial/sharon-square-building-e",
+  "path": "/project-portfolio/commercial/sharon-square-building-e",
+  "collection": "projects",
+  "market": "commercial",
+  "title": "Sharon Square Building E",
+  "bodyMd": "Pappas Properties\n\n106,567 SF\n\nGeneral Contractor: Adolfson &amp; Peterson\n\nMarch 2014",
+  "heroImage": "https://adams-electric.com/sites/default/files/styles/big/public/Sharon%20Square%201403210065.jpg?itok=FNBd7-B7",
+  "gallery": [
+    "https://adams-electric.com/sites/default/files/DSC_1262.JPG",
+    "https://adams-electric.com/sites/default/files/DSC_1266.JPG"
+  ],
+  "facts": {
+    "sqft": "106,567 SF",
+    "gc": "Adolfson &amp; Peterson",
+    "year": "2014"
+  },
+  "location": "Charlotte, NC",
+  "images": [
+    "/sites/all/themes/adams/images/factory.jpg",
+    "/sites/all/themes/adams/images/logo.png",
+    "/sites/all/themes/adams/images/mark.png"
+  ]
+}

@@ -1,0 +1,26 @@
+{
+  "url": "https://adams-electric.com/project-portfolio/institutional/duke-universitys-fuqua-school-of-business",
+  "path": "/project-portfolio/institutional/duke-universitys-fuqua-school-of-business",
+  "collection": "projects",
+  "market": "institutional",
+  "title": "Duke University&#039;s Fuqua School of Business",
+  "bodyMd": "Duke University\n\n180,000 SF\n\nGeneral Contractor: LendLease\n\nJune 2007",
+  "heroImage": "https://adams-electric.com/sites/default/files/styles/big/public/Adams_Ral_-2461%20Y.jpg?itok=AnZSHZvH",
+  "gallery": [
+    "https://adams-electric.com/sites/default/files/%28F%29Adams_Ral_-2455%20Y.jpg",
+    "https://adams-electric.com/sites/default/files/%28F%29Adams_Ral_-2474%20Y.jpg",
+    "https://adams-electric.com/sites/default/files/%28F%29Adams_Ral_-2480%20Y.jpg",
+    "https://adams-electric.com/sites/default/files/Adams_Ral_-2501%20Y.jpg"
+  ],
+  "facts": {
+    "sqft": "180,000 SF",
+    "gc": "LendLease",
+    "year": "2007"
+  },
+  "location": "Durham, NC",
+  "images": [
+    "/sites/all/themes/adams/images/factory.jpg",
+    "/sites/all/themes/adams/images/logo.png",
+    "/sites/all/themes/adams/images/mark.png"
+  ]
+}

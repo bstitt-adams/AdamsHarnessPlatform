@@ -1,0 +1,32 @@
+{
+  "url": "https://adams-electric.com/project-portfolio/government-healthcare/fayetteville-va-medical-center",
+  "path": "/project-portfolio/government-healthcare/fayetteville-va-medical-center",
+  "collection": "projects",
+  "market": "government",
+  "title": "Fayetteville Veterans Affairs Medical Center",
+  "bodyMd": "Childress Klein - Cambridge Healthcare Solutions\n\n360,000 SF\n\nGeneral Contractor: Samet Corporation\n\nSeptember 2015",
+  "heroImage": "https://adams-electric.com/sites/default/files/styles/big/public/684_070.jpg?itok=79sPVHO-",
+  "gallery": [
+    "https://adams-electric.com/sites/default/files/VA%20Fayetteville%20Healthcare%201505200083%20Y.jpg",
+    "https://adams-electric.com/sites/default/files/VAF%20-%20Final%20Elec.%20Room%201A.JPG",
+    "https://adams-electric.com/sites/default/files/684_046.jpg",
+    "https://adams-electric.com/sites/default/files/684_001.jpg",
+    "https://adams-electric.com/sites/default/files/684_035.jpg",
+    "https://adams-electric.com/sites/default/files/684_042.jpg",
+    "https://adams-electric.com/sites/default/files/684_076.jpg",
+    "https://adams-electric.com/sites/default/files/684_155.jpg",
+    "https://adams-electric.com/sites/default/files/684_208.jpg",
+    "https://adams-electric.com/sites/default/files/684_055.jpg"
+  ],
+  "facts": {
+    "sqft": "360,000 SF",
+    "gc": "Samet Corporation",
+    "year": "2015"
+  },
+  "location": "Fayetteville, NC",
+  "images": [
+    "/sites/all/themes/adams/images/factory.jpg",
+    "/sites/all/themes/adams/images/logo.png",
+    "/sites/all/themes/adams/images/mark.png"
+  ]
+}

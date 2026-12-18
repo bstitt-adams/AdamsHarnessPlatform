@@ -1,0 +1,23 @@
+{
+  "url": "https://adams-electric.com/project-portfolio/healthcare/cmc-pineville",
+  "path": "/project-portfolio/healthcare/cmc-pineville",
+  "collection": "projects",
+  "market": "healthcare",
+  "title": "CMC Pineville Expansion and Renovation",
+  "bodyMd": "Carolinas HealthCare System\n\n100,250 SF - Expansion and Renovation\n\n100,000 SF - Medical Office Plaza\n\nGeneral Contractor: BE&amp;K Building Group\n\nJanuary 2010",
+  "heroImage": "https://adams-electric.com/sites/default/files/styles/big/public/Pineville2.png?itok=vu_S9tdp",
+  "gallery": [
+    "https://adams-electric.com/sites/default/files/Picture%202_0.jpg"
+  ],
+  "facts": {
+    "sqft": "100,000 SF - Medical Office Plaza",
+    "gc": "BE&amp;K Building Group",
+    "year": "2010"
+  },
+  "location": "Charlotte, NC",
+  "images": [
+    "/sites/all/themes/adams/images/factory.jpg",
+    "/sites/all/themes/adams/images/logo.png",
+    "/sites/all/themes/adams/images/mark.png"
+  ]
+}

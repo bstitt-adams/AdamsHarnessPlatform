@@ -1,0 +1,26 @@
+{
+  "url": "https://adams-electric.com/project-portfolio/healthcare/cmc-morrocroft-emergency-department-4525-cameron-valley-pkwy-1200",
+  "path": "/project-portfolio/healthcare/cmc-morrocroft-emergency-department-4525-cameron-valley-pkwy-1200",
+  "collection": "projects",
+  "market": "healthcare",
+  "title": "CMC Morrocroft Emergency Department",
+  "bodyMd": "Carolinas HealthCare System\n\n31,189 SF Design - Assist Project\n\nGeneral Contractor: Brasfield &amp; Gorrie\n\nApril 2014",
+  "heroImage": "https://adams-electric.com/sites/default/files/styles/big/public/Morrocroft1_0.png?itok=c1NR6vzR",
+  "gallery": [
+    "https://adams-electric.com/sites/default/files/Morrocroft1_1.png",
+    "https://adams-electric.com/sites/default/files/Morrocroft2.png",
+    "https://adams-electric.com/sites/default/files/Morrocroft3.png",
+    "https://adams-electric.com/sites/default/files/Morrocroft4.png",
+    "https://adams-electric.com/sites/default/files/Morrocroft5.png"
+  ],
+  "facts": {
+    "sqft": "31,189 SF Design - Assist Project",
+    "gc": "Brasfield &amp; Gorrie",
+    "year": "2014"
+  },
+  "location": "Charlotte, NC",
+  "images": [
+    "/sites/all/themes/adams/images/logo.png",
+    "/sites/all/themes/adams/images/mark.png"
+  ]
+}

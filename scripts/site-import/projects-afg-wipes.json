@@ -1,0 +1,23 @@
+{
+  "url": "https://adams-electric.com/project-portfolio/industrial/afg-wipes",
+  "path": "/project-portfolio/industrial/afg-wipes",
+  "collection": "projects",
+  "market": "industrial",
+  "title": "AFG Wipes",
+  "bodyMd": "The first United States manufacturing facility of the Albaad Israel Group, the world’s leader in non-woven wet wipes\n\nAFG Wipes, Inc.\n\n150,000 SF\n\nGeneral Contractor: John S. Clark\n\nNovember 2004",
+  "heroImage": "https://adams-electric.com/sites/default/files/styles/big/public/100_4672.JPG?itok=iPoAs6uQ",
+  "gallery": [
+    "https://adams-electric.com/sites/default/files/100_4671.JPG",
+    "https://adams-electric.com/sites/default/files/Edit1_0.png"
+  ],
+  "facts": {
+    "sqft": "150,000 SF",
+    "gc": "John S. Clark",
+    "year": "2004"
+  },
+  "location": "Reidsville, NC",
+  "images": [
+    "/sites/all/themes/adams/images/logo.png",
+    "/sites/all/themes/adams/images/mark.png"
+  ]
+}

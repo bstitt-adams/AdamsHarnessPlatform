@@ -1,0 +1,27 @@
+{
+  "url": "https://adams-electric.com/project-portfolio/government/district-attorneys-office-expansion-renovation",
+  "path": "/project-portfolio/government/district-attorneys-office-expansion-renovation",
+  "collection": "projects",
+  "market": "government",
+  "title": "District Attorney&#039;s Office Expansion &amp; Renovation",
+  "bodyMd": "Historic Expansion & Renovation to a 7-Story Building built in 1926\n\nMecklenburg County Courthouse\n\n83,057 SF\n\nGeneral Contractor: Messer Construction\n\n2012",
+  "heroImage": "https://adams-electric.com/sites/default/files/styles/big/public/Front%201.JPG?itok=7ABgsCwK",
+  "gallery": [
+    "https://adams-electric.com/sites/default/files/IMG_0074.JPG",
+    "https://adams-electric.com/sites/default/files/IMG_0075.JPG",
+    "https://adams-electric.com/sites/default/files/IMG_0077.JPG",
+    "https://adams-electric.com/sites/default/files/IMG_0081.JPG",
+    "https://adams-electric.com/sites/default/files/IMG_0086.JPG"
+  ],
+  "facts": {
+    "sqft": "83,057 SF",
+    "gc": "Messer Construction",
+    "year": "2012"
+  },
+  "location": "Charlotte, NC",
+  "images": [
+    "/sites/all/themes/adams/images/factory.jpg",
+    "/sites/all/themes/adams/images/logo.png",
+    "/sites/all/themes/adams/images/mark.png"
+  ]
+}

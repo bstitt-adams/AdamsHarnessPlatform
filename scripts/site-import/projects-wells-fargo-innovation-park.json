@@ -1,0 +1,26 @@
+{
+  "url": "https://adams-electric.com/project-portfolio/commercial/wells-fargo-innovation-park",
+  "path": "/project-portfolio/commercial/wells-fargo-innovation-park",
+  "collection": "projects",
+  "market": "commercial",
+  "title": "Wells Fargo Innovation Park",
+  "bodyMd": "A 4-Floor Commercial Up-Fit\n\nWells Fargo\n\n207,260 SF\n\nGeneral Contractor: Vannoy Construction\n\nJanuary 2013",
+  "heroImage": "https://adams-electric.com/sites/default/files/styles/big/public/IMG_4617%20Y.JPG?itok=-p-i7g2H",
+  "gallery": [
+    "https://adams-electric.com/sites/default/files/IMG_5095.JPG",
+    "https://adams-electric.com/sites/default/files/IMG_5096.JPG",
+    "https://adams-electric.com/sites/default/files/IMG_5099.JPG",
+    "https://adams-electric.com/sites/default/files/rotated.JPG"
+  ],
+  "facts": {
+    "sqft": "207,260 SF",
+    "gc": "Vannoy Construction",
+    "year": "2013"
+  },
+  "location": "Charlotte, NC",
+  "images": [
+    "/sites/all/themes/adams/images/factory.jpg",
+    "/sites/all/themes/adams/images/logo.png",
+    "/sites/all/themes/adams/images/mark.png"
+  ]
+}

@@ -1,0 +1,25 @@
+{
+  "url": "https://adams-electric.com/project-portfolio/industrial/frenzelit",
+  "path": "/project-portfolio/industrial/frenzelit",
+  "collection": "projects",
+  "market": "industrial",
+  "title": "Frenzelit",
+  "bodyMd": "Frenzelit North America, Inc.\n\n68,540 SF\n\nGeneral Contractor: Omega Construction\n\nAugust 2016",
+  "heroImage": "https://adams-electric.com/sites/default/files/styles/big/public/Frenzelit%201.jpg?itok=rijmX2NA",
+  "gallery": [
+    "https://adams-electric.com/sites/default/files/440.JPG",
+    "https://adams-electric.com/sites/default/files/339.JPG",
+    "https://adams-electric.com/sites/default/files/frenzelit%204.jpg"
+  ],
+  "facts": {
+    "sqft": "68,540 SF",
+    "gc": "Omega Construction",
+    "year": "2016"
+  },
+  "location": "Lexington, NC",
+  "images": [
+    "/sites/all/themes/adams/images/factory.jpg",
+    "/sites/all/themes/adams/images/logo.png",
+    "/sites/all/themes/adams/images/mark.png"
+  ]
+}

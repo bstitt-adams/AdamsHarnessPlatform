@@ -1,0 +1,30 @@
+{
+  "url": "https://adams-electric.com/project-portfolio/pharmaceutical/syngenta",
+  "path": "/project-portfolio/pharmaceutical/syngenta",
+  "collection": "projects",
+  "market": "pharmaceutical",
+  "title": "Syngenta",
+  "bodyMd": "Growth Environment 1\n\nSyngenta Biotechnology, Inc.\n\n41,000 SF insulated glass greenhouse facility, 26,000 SF Main Building and a 15,000 SF common Central Utility Plant (CUP)\n\nGeneral Contractor: Turner Construction\n\nFebruary 2013",
+  "heroImage": "https://adams-electric.com/sites/default/files/styles/big/public/Syngenta4_1.png?itok=fwT5FCqK",
+  "gallery": [
+    "https://adams-electric.com/sites/default/files/8-Overhead%20Conduit%20IMG_0543.JPG",
+    "https://adams-electric.com/sites/default/files/IMG_4905.JPG",
+    "https://adams-electric.com/sites/default/files/Syngenta1.png",
+    "https://adams-electric.com/sites/default/files/Syngenta2.png",
+    "https://adams-electric.com/sites/default/files/Syngenta3.png",
+    "https://adams-electric.com/sites/default/files/Syngenta4_0.png",
+    "https://adams-electric.com/sites/default/files/Syngentaa.png",
+    "https://adams-electric.com/sites/default/files/Eagle%20Award%5B7%5D_6.jpg",
+    "https://adams-electric.com/sites/default/files/POY%20Award%5B3%5D_1.jpg"
+  ],
+  "facts": {
+    "sqft": "41,000 SF insulated glass greenhouse facility, 26,000 SF Main Building and a 15,000 SF common Central Utility Plant (CUP)",
+    "gc": "Turner Construction",
+    "year": "2013"
+  },
+  "location": "Research Triangle Park, NC",
+  "images": [
+    "/sites/all/themes/adams/images/logo.png",
+    "/sites/all/themes/adams/images/mark.png"
+  ]
+}

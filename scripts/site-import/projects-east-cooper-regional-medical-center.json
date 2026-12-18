@@ -1,0 +1,30 @@
+{
+  "url": "https://adams-electric.com/project-portfolio/healthcare/east-cooper-regional-medical-center",
+  "path": "/project-portfolio/healthcare/east-cooper-regional-medical-center",
+  "collection": "projects",
+  "market": "healthcare",
+  "title": "East Cooper Medical Center",
+  "bodyMd": "Tenent Healthcare Corporation\n\n249,175 SF Design-Build Ground-Up Hospital\n\nGeneral Contractor: Robins &amp; Morton\n\n2010",
+  "heroImage": "https://adams-electric.com/sites/default/files/styles/big/public/nurse%20station.jpg?itok=kunB1uL2",
+  "gallery": [
+    "https://adams-electric.com/sites/default/files/opearting%20room%202%20Y.jpg",
+    "https://adams-electric.com/sites/default/files/operating%20room%203_1.jpg",
+    "https://adams-electric.com/sites/default/files/Overall%20Y_1.jpg",
+    "https://adams-electric.com/sites/default/files/patient%20room_0.jpg",
+    "https://adams-electric.com/sites/default/files/Waiting_0.jpg",
+    "https://adams-electric.com/sites/default/files/beds_0.jpg",
+    "https://adams-electric.com/sites/default/files/Eagle%20Award%5B7%5D_2.jpg",
+    "https://adams-electric.com/sites/default/files/POY%20Award%5B3%5D_0.jpg"
+  ],
+  "facts": {
+    "sqft": "249,175 SF Design-Build Ground-Up Hospital",
+    "gc": "Robins &amp; Morton",
+    "year": "2010"
+  },
+  "location": "Mount Pleasant, SC",
+  "images": [
+    "/sites/all/themes/adams/images/factory.jpg",
+    "/sites/all/themes/adams/images/logo.png",
+    "/sites/all/themes/adams/images/mark.png"
+  ]
+}

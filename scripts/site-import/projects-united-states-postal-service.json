@@ -1,0 +1,22 @@
+{
+  "url": "https://adams-electric.com/project-portfolio/government/united-states-postal-service",
+  "path": "/project-portfolio/government/united-states-postal-service",
+  "collection": "projects",
+  "market": "government",
+  "title": "United States Postal Service Bulk Mail Center",
+  "bodyMd": "United States Postal Service\n\n500,000 SF\n\nGeneral Contractor: Korte\n\nFebruary 2001",
+  "heroImage": "https://adams-electric.com/sites/default/files/styles/big/public/United-States-Postal_1.png?itok=COB3xFFY",
+  "gallery": [
+    "https://adams-electric.com/sites/default/files/United-States-Postal_0.png"
+  ],
+  "facts": {
+    "sqft": "500,000 SF",
+    "gc": "Korte",
+    "year": "2001"
+  },
+  "location": "Greensboro, NC",
+  "images": [
+    "/sites/all/themes/adams/images/logo.png",
+    "/sites/all/themes/adams/images/mark.png"
+  ]
+}

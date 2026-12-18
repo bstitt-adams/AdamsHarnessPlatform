@@ -1,0 +1,27 @@
+{
+  "url": "https://adams-electric.com/project-portfolio/healthcare/annie-penn-hospital-2nd-and-3rd-floor-icu-renovation",
+  "path": "/project-portfolio/healthcare/annie-penn-hospital-2nd-and-3rd-floor-icu-renovation",
+  "collection": "projects",
+  "market": "healthcare",
+  "title": "Annie Penn Hospital - 2nd and 3rd Floor ICU Renovation",
+  "bodyMd": "Cone Health\n\n25,000 SF\n\nGeneral Contractor: Brasfield &amp; Gorrie\n\nSeptember 2014",
+  "heroImage": "https://adams-electric.com/sites/default/files/styles/big/public/IMG_1001.JPG?itok=zFHXtOns",
+  "gallery": [
+    "https://adams-electric.com/sites/default/files/IMG_0993.JPG",
+    "https://adams-electric.com/sites/default/files/IMG_0992.JPG",
+    "https://adams-electric.com/sites/default/files/IMG_0990.JPG",
+    "https://adams-electric.com/sites/default/files/IMG_0991.JPG",
+    "https://adams-electric.com/sites/default/files/IMG_0998.JPG"
+  ],
+  "facts": {
+    "sqft": "25,000 SF",
+    "gc": "Brasfield &amp; Gorrie",
+    "year": "2014"
+  },
+  "location": "Reidsville, NC",
+  "images": [
+    "/sites/all/themes/adams/images/factory.jpg",
+    "/sites/all/themes/adams/images/logo.png",
+    "/sites/all/themes/adams/images/mark.png"
+  ]
+}

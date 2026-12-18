@@ -1,0 +1,31 @@
+{
+  "url": "https://adams-electric.com/project-portfolio/healthcare/moses-h-cone-memorial-hospital-north-tower-and-renovation",
+  "path": "/project-portfolio/healthcare/moses-h-cone-memorial-hospital-north-tower-and-renovation",
+  "collection": "projects",
+  "market": "healthcare",
+  "title": "Moses H. Cone Memorial Hospital - North Tower and Renovation",
+  "bodyMd": "North Tower, Operating Rooms and Emergency Department Addition\n\nCone Health\n\n324,000 SF Design-Assist Hospital\n\nGeneral Contractor: Brasfield &amp; Gorrie\n\nMay 2013",
+  "heroImage": "https://adams-electric.com/sites/default/files/styles/big/public/Moses%20Cone%20Cover%20-%20Website%20Pic%20Y.jpg?itok=qBZ-q6hV",
+  "gallery": [
+    "https://adams-electric.com/sites/default/files/4-%20Canopy.jpg",
+    "https://adams-electric.com/sites/default/files/3-Bed%20Tower%20North%20Side%20Including%20Connector%20to%20Existing%20Hospital.jpg",
+    "https://adams-electric.com/sites/default/files/6-Hybrid%20Operating%20Room%20Finish.JPG",
+    "https://adams-electric.com/sites/default/files/Page%204A%20Picture%20Exam%20Room%202013-06-05%2002.48.25%20%282%29.jpg",
+    "https://adams-electric.com/sites/default/files/Page%202B%20Picture%20Electrical%20Room%202013-06-05%2003.36.06%20%282%29%20Y_1.jpg",
+    "https://adams-electric.com/sites/default/files/Page%203%20Picture%20IMG_4386%20%282%29.jpg",
+    "https://adams-electric.com/sites/default/files/Page%203B%20Picture%20BIM%20%282%29.jpg",
+    "https://adams-electric.com/sites/default/files/10-Shutdown%20Color%20Coded%20Protocal-Ground%20Floor.jpg",
+    "https://adams-electric.com/sites/default/files/drone.JPG",
+    "https://adams-electric.com/sites/default/files/Eagle%20Award%5B7%5D_5.jpg"
+  ],
+  "facts": {
+    "sqft": "324,000 SF Design-Assist Hospital",
+    "gc": "Brasfield &amp; Gorrie",
+    "year": "2013"
+  },
+  "location": "Greensboro, NC",
+  "images": [
+    "/sites/all/themes/adams/images/logo.png",
+    "/sites/all/themes/adams/images/mark.png"
+  ]
+}

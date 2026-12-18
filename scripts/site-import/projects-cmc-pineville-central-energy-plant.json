@@ -1,0 +1,25 @@
+{
+  "url": "https://adams-electric.com/project-portfolio/healthcare/cmc-pineville-central-energy-plant",
+  "path": "/project-portfolio/healthcare/cmc-pineville-central-energy-plant",
+  "collection": "projects",
+  "market": "healthcare",
+  "title": "CMC Pineville Central Energy Plant",
+  "bodyMd": "Carolinas HealthCare System\n\nGeneral Contractor: Rodgers Builders\n\nJune 2010",
+  "heroImage": "https://adams-electric.com/sites/default/files/styles/big/public/Pineville1_1.png?itok=VakQA01g",
+  "gallery": [
+    "https://adams-electric.com/sites/default/files/1435590517_tmp_Boilers_CEP_Y%20revised%202.jpg",
+    "https://adams-electric.com/sites/default/files/DSC00151%20Y.JPG",
+    "https://adams-electric.com/sites/default/files/DSC00096.JPG",
+    "https://adams-electric.com/sites/default/files/Pineville1_0.png",
+    "https://adams-electric.com/sites/default/files/Eagle%20Award%5B7%5D_4.jpg"
+  ],
+  "facts": {
+    "gc": "Rodgers Builders",
+    "year": "2010"
+  },
+  "location": "Charlotte, NC",
+  "images": [
+    "/sites/all/themes/adams/images/logo.png",
+    "/sites/all/themes/adams/images/mark.png"
+  ]
+}

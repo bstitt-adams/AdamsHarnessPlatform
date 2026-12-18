@@ -1,0 +1,27 @@
+{
+  "url": "https://adams-electric.com/project-portfolio/industrial/ashley-furniture",
+  "path": "/project-portfolio/industrial/ashley-furniture",
+  "collection": "projects",
+  "market": "industrial",
+  "title": "Ashley Furniture",
+  "bodyMd": "Furniture Manufacturing, Distribution and Office Facility\n\nAshley Furniture\n\n3,000,000 SF Design Build\n\nGeneral Contractor: Shelco LLC\n\nSeptember 2014",
+  "heroImage": "https://adams-electric.com/sites/default/files/styles/big/public/Ashley%20Furniture%20-%20Aerial.jpg?itok=cyVdW6qW",
+  "gallery": [
+    "https://adams-electric.com/sites/default/files/141017944%20copy.jpg",
+    "https://adams-electric.com/sites/default/files/141017948%20copy.jpg",
+    "https://adams-electric.com/sites/default/files/141017950%20copy.jpg",
+    "https://adams-electric.com/sites/default/files/141017951%20copy.jpg",
+    "https://adams-electric.com/sites/default/files/141017957%20copy.jpg"
+  ],
+  "facts": {
+    "sqft": "3,000,000 SF Design Build",
+    "gc": "Shelco LLC",
+    "year": "2014"
+  },
+  "location": "Advance, NC",
+  "images": [
+    "/sites/all/themes/adams/images/factory.jpg",
+    "/sites/all/themes/adams/images/logo.png",
+    "/sites/all/themes/adams/images/mark.png"
+  ]
+}

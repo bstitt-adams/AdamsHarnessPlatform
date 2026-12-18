@@ -1,4 +1,4 @@
-<#
+﻿<#
   Build + deploy the web container (adams-web) and record it in the platform
   changelog so "what changed / when" is queryable via Telegram (module: changelog).
 
@@ -25,8 +25,8 @@ param(
 $ErrorActionPreference = 'Continue'
 if (-not $RepoRoot) { $RepoRoot = (Resolve-Path (Join-Path $PSScriptRoot '..\..')).Path }
 # az acr build log streaming crashes the bundled CLI's cp1252 writer on chars
-# like Next's ▲ (PYTHONIOENCODING is ignored). --no-logs queues and returns;
-# we poll the run status instead — the build itself never depended on the stream.
+# like Next's [triangle] (PYTHONIOENCODING is ignored). --no-logs queues and returns;
+# we poll the run status instead -- the build itself never depended on the stream.
 try { [Console]::OutputEncoding = [Text.Encoding]::UTF8 } catch { }
 $azDir = 'C:\Program Files\Microsoft SDKs\Azure\CLI2\wbin'
 if (-not (Get-Command az -ErrorAction SilentlyContinue) -and (Test-Path $azDir)) { $env:Path = "$azDir;$env:Path" }
@@ -36,17 +36,23 @@ function Invoke-Native([scriptblock] $c) { & $c; if ($LASTEXITCODE -ne 0) { thro
 $image = "$AcrName.azurecr.io/${ImageName}:$Tag"
 
 Step "az acr build $ImageName`:$Tag (repo root: $RepoRoot)"
-$runId = (az acr build -r $AcrName -t "${ImageName}:$Tag" $RepoRoot --no-logs --query runId -o tsv).Trim()
+$runId = ([string](az acr build -r $AcrName -t "${ImageName}:$Tag" $RepoRoot --no-logs --query runId -o tsv)).Trim()
+if (-not $runId) {
+  # some CLI versions keep tracking the run despite --no-logs and print nothing
+  # parseable — fall back to the most recent run in the registry
+  Start-Sleep -Seconds 5
+  $runId = ([string](az acr task list-runs -r $AcrName --top 1 --query "[0].runId" -o tsv)).Trim()
+}
 if (-not $runId) { throw "az acr build did not return a runId" }
-Step "queued run $runId — polling for completion"
+Step "queued run $runId -- polling for completion"
 $deadline = (Get-Date).AddMinutes(30)
 $status = ''
 do {
   Start-Sleep -Seconds 30
-  $status = (az acr task list-runs -r $AcrName --query "[?runId=='$runId'].status | [0]" -o tsv).Trim()
+  $status = ([string](az acr task list-runs -r $AcrName --query "[?runId=='$runId'].status | [0]" -o tsv)).Trim()
 } while ($status -notin @('Succeeded', 'Failed', 'Canceled', 'Error', 'Timeout') -and (Get-Date) -lt $deadline)
 if ($status -ne 'Succeeded') {
-  throw "acr build $runId ended with status '$status' — run: az acr task logs -r $AcrName --run-id $runId"
+  throw "acr build $runId ended with status '$status' -- run: az acr task logs -r $AcrName --run-id $runId"
 }
 Step "build $runId succeeded"
 

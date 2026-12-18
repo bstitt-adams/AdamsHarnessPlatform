@@ -1,0 +1,22 @@
+{
+  "url": "https://adams-electric.com/project-portfolio/government/city-county-courts-district-700-east-4th-street",
+  "path": "/project-portfolio/government/city-county-courts-district-700-east-4th-street",
+  "collection": "projects",
+  "market": "government",
+  "title": "City-County Courts District - 700 East 4th Street",
+  "bodyMd": "Renovation to Municipal Building for the City of Charlotte\n\nCharlotte - Mecklenburg County\n\nArchitect: Fryday &amp; Doyne\n\nGeneral Contractor: Edison Foard\n\nMarch 2009",
+  "heroImage": "https://adams-electric.com/sites/default/files/styles/big/public/Picture1.jpg?itok=yLDk4LU_",
+  "gallery": [
+    "https://adams-electric.com/sites/default/files/Picture1_0.jpg"
+  ],
+  "facts": {
+    "gc": "Edison Foard",
+    "year": "2009"
+  },
+  "location": "Charlotte, NC",
+  "images": [
+    "/sites/all/themes/adams/images/factory.jpg",
+    "/sites/all/themes/adams/images/logo.png",
+    "/sites/all/themes/adams/images/mark.png"
+  ]
+}

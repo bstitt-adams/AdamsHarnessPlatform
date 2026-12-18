@@ -1,0 +1,32 @@
+{
+  "url": "https://adams-electric.com/project-portfolio/industrial/carrier-water-cooled-chiller-lab-expansion",
+  "path": "/project-portfolio/industrial/carrier-water-cooled-chiller-lab-expansion",
+  "collection": "projects",
+  "market": "industrial",
+  "title": "Carrier Water Cooled Chiller Lab Expansion",
+  "bodyMd": "Carrier Corporation\n\n35,763 SF\n\nGeneral Contractor: Hendrick Construction\n\nJuly 2014",
+  "heroImage": "https://adams-electric.com/sites/default/files/styles/big/public/Carrier7_0.png?itok=8JF15hbd",
+  "gallery": [
+    "https://adams-electric.com/sites/default/files/Carrier1.png",
+    "https://adams-electric.com/sites/default/files/Carrier2.png",
+    "https://adams-electric.com/sites/default/files/Carrier3.png",
+    "https://adams-electric.com/sites/default/files/Carrier4.png",
+    "https://adams-electric.com/sites/default/files/Carrier5.png",
+    "https://adams-electric.com/sites/default/files/Carrier6.png",
+    "https://adams-electric.com/sites/default/files/Carrier7_2.png",
+    "https://adams-electric.com/sites/default/files/Carrier9.png",
+    "https://adams-electric.com/sites/default/files/Carrier10.png",
+    "https://adams-electric.com/sites/default/files/Carrier.png",
+    "https://adams-electric.com/sites/default/files/Merit%20Award%20Logo%5B3%5D_0.jpg"
+  ],
+  "facts": {
+    "sqft": "35,763 SF",
+    "gc": "Hendrick Construction",
+    "year": "2014"
+  },
+  "location": "Charlotte, NC",
+  "images": [
+    "/sites/all/themes/adams/images/logo.png",
+    "/sites/all/themes/adams/images/mark.png"
+  ]
+}

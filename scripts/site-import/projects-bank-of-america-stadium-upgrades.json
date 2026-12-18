@@ -1,0 +1,28 @@
+{
+  "url": "https://adams-electric.com/project-portfolio/commercial/bank-of-america-stadium-upgrades",
+  "path": "/project-portfolio/commercial/bank-of-america-stadium-upgrades",
+  "collection": "projects",
+  "market": "commercial",
+  "title": "Bank of America Stadium Upgrades",
+  "bodyMd": "Bank of America Stadium\n\nEscalator and AV Equipment Upgrades to improve overall Fan Experience\n\nGeneral Contractor: Turner Construction\n\nJuly 2014",
+  "heroImage": "https://adams-electric.com/sites/default/files/styles/big/public/1A%20Final%20construction%20of%20the%20video%20scoreboard%20and%20ribbons%20136%20-%20Copy%20%282%29.JPG?itok=oIRLsVCx",
+  "gallery": [
+    "https://adams-electric.com/sites/default/files/Scoreboard%20Y.jpg",
+    "https://adams-electric.com/sites/default/files/5-Escalators%20completed%20Ipad%20197.JPG",
+    "https://adams-electric.com/sites/default/files/IMG_0638.JPG",
+    "https://adams-electric.com/sites/default/files/overall.jpg",
+    "https://adams-electric.com/sites/default/files/3-Overall%20view%20of%20the%20video%20scoreboard%20under%20construction%204-9-14%20006%20Y.JPG",
+    "https://adams-electric.com/sites/default/files/Eagle%20Award%5B7%5D_7.jpg",
+    "https://adams-electric.com/sites/default/files/POY%20Award%5B3%5D_2.jpg"
+  ],
+  "facts": {
+    "gc": "Turner Construction",
+    "year": "2014"
+  },
+  "location": "Charlotte, NC",
+  "images": [
+    "/sites/all/themes/adams/images/factory.jpg",
+    "/sites/all/themes/adams/images/logo.png",
+    "/sites/all/themes/adams/images/mark.png"
+  ]
+}

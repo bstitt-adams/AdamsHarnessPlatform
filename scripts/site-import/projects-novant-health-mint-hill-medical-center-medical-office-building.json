@@ -1,0 +1,29 @@
+{
+  "url": "https://adams-electric.com/project-portfolio/healthcare/novant-health-mint-hill-medical-center-medical-office-building",
+  "path": "/project-portfolio/healthcare/novant-health-mint-hill-medical-center-medical-office-building",
+  "collection": "projects",
+  "market": "healthcare",
+  "title": "Novant Health Mint Hill Medical Center &amp; Medical Office Building",
+  "bodyMd": "145,000 SF Medical Center & 67,000 SF Medical Office Building\n\nOwner: Novant Health\n\nNew, State-of-the-Art 145,000 SF Medical Center &amp; 67,000 SF Medical Office Building\n\nGeneral Contractor: Vannoy Construction\n\nAugust 2018",
+  "heroImage": "https://adams-electric.com/sites/default/files/styles/big/public/Exterior%202.jpg?itok=LZipHYSO",
+  "gallery": [
+    "https://adams-electric.com/sites/default/files/Operating%20Room.jpg",
+    "https://adams-electric.com/sites/default/files/Cardio%20Specialty%20Service_0.jpg",
+    "https://adams-electric.com/sites/default/files/Dining%20Area%20of%20Cafe.jpg",
+    "https://adams-electric.com/sites/default/files/CT%20Scan.jpg",
+    "https://adams-electric.com/sites/default/files/Gen%20Rad%20Room.jpg",
+    "https://adams-electric.com/sites/default/files/Nuclear%20Medicine%20Room.jpg",
+    "https://adams-electric.com/sites/default/files/Patient%20Room.jpg"
+  ],
+  "facts": {
+    "sqft": "New, State-of-the-Art 145,000 SF Medical Center &amp; 67,000 SF Medical Office Building",
+    "gc": "Vannoy Construction",
+    "year": "2018"
+  },
+  "location": "Mint Hill, NC",
+  "images": [
+    "/sites/all/themes/adams/images/factory.jpg",
+    "/sites/all/themes/adams/images/logo.png",
+    "/sites/all/themes/adams/images/mark.png"
+  ]
+}

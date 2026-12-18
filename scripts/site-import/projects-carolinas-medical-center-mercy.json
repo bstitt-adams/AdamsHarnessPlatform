@@ -1,0 +1,26 @@
+{
+  "url": "https://adams-electric.com/project-portfolio/healthcare/carolinas-medical-center-mercy",
+  "path": "/project-portfolio/healthcare/carolinas-medical-center-mercy",
+  "collection": "projects",
+  "market": "healthcare",
+  "title": "CMC Mercy",
+  "bodyMd": "A 5-Story Medical Office Building and Renovation\n\nCarolinas HealthCare System\n\n261,777 SF\n\nGeneral Contractor: Robins &amp; Morton\n\nNovember 2009",
+  "heroImage": "https://adams-electric.com/sites/default/files/styles/big/public/PICT0030.JPG?itok=XQWWCJ6h",
+  "gallery": [
+    "https://adams-electric.com/sites/default/files/PICT0068.JPG",
+    "https://adams-electric.com/sites/default/files/PC200010.jpg",
+    "https://adams-electric.com/sites/default/files/P1030001.JPG",
+    "https://adams-electric.com/sites/default/files/8.jpg"
+  ],
+  "facts": {
+    "sqft": "261,777 SF",
+    "gc": "Robins &amp; Morton",
+    "year": "2009"
+  },
+  "location": "Charlotte, NC",
+  "images": [
+    "/sites/all/themes/adams/images/factory.jpg",
+    "/sites/all/themes/adams/images/logo.png",
+    "/sites/all/themes/adams/images/mark.png"
+  ]
+}

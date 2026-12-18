@@ -1,0 +1,24 @@
+{
+  "url": "https://adams-electric.com/project-portfolio/government-healthcare/veterans-affairs-kernersville-health-care-center",
+  "path": "/project-portfolio/government-healthcare/veterans-affairs-kernersville-health-care-center",
+  "collection": "projects",
+  "market": "government",
+  "title": "Veterans Affairs Kernersville Health Care Center",
+  "bodyMd": "Winston-Salem Health Care Development / Lend Lease Health Care Development\n\n280,000 SF\n\nGeneral Contractor: Lend Lease\n\nFebruary 2016",
+  "heroImage": "https://adams-electric.com/sites/default/files/styles/big/public/Drone%202%20%281%29_0.jpg?itok=bNV-o40E",
+  "gallery": [
+    "https://adams-electric.com/sites/default/files/Drone%201.jpg",
+    "https://adams-electric.com/sites/default/files/Drone%202.jpg"
+  ],
+  "facts": {
+    "sqft": "280,000 SF",
+    "gc": "Lend Lease",
+    "year": "2016"
+  },
+  "location": "Kernersville, NC",
+  "images": [
+    "/sites/all/themes/adams/images/factory.jpg",
+    "/sites/all/themes/adams/images/logo.png",
+    "/sites/all/themes/adams/images/mark.png"
+  ]
+}

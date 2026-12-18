@@ -1,0 +1,32 @@
+{
+  "url": "https://adams-electric.com/project-portfolio/healthcare/cmc-main-surgical-expansion-renovations",
+  "path": "/project-portfolio/healthcare/cmc-main-surgical-expansion-renovations",
+  "collection": "projects",
+  "market": "healthcare",
+  "title": "CMC Main Surgical Expansion and Renovations",
+  "bodyMd": "Carolinas HealthCare System\n\n166,160 SF\n\nGeneral Contractor: Rodgers Builders September 2011",
+  "heroImage": "https://adams-electric.com/sites/default/files/styles/big/public/_MG_2038.jpg?itok=eQoV9rfC",
+  "gallery": [
+    "https://adams-electric.com/sites/default/files/_MG_2110.jpg",
+    "https://adams-electric.com/sites/default/files/_MG_1056.jpg",
+    "https://adams-electric.com/sites/default/files/_MG_1143.jpg",
+    "https://adams-electric.com/sites/default/files/_MG_1166.jpg",
+    "https://adams-electric.com/sites/default/files/_MG_2060.jpg",
+    "https://adams-electric.com/sites/default/files/_MG_2110_0.jpg",
+    "https://adams-electric.com/sites/default/files/_MG_2154.jpg",
+    "https://adams-electric.com/sites/default/files/_MG_5050.jpg",
+    "https://adams-electric.com/sites/default/files/_MG_5073.jpg",
+    "https://adams-electric.com/sites/default/files/Eagle%20Award%5B7%5D_3.jpg",
+    "https://adams-electric.com/sites/default/files/POY%20Award.jpg"
+  ],
+  "facts": {
+    "sqft": "166,160 SF",
+    "gc": "Rodgers Builders September 2011"
+  },
+  "location": "Charlotte, NC",
+  "images": [
+    "/sites/all/themes/adams/images/factory.jpg",
+    "/sites/all/themes/adams/images/logo.png",
+    "/sites/all/themes/adams/images/mark.png"
+  ]
+}

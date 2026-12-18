@@ -1,0 +1,24 @@
+{
+  "url": "https://adams-electric.com/project-portfolio/commercial/nascar-hall-of-fame-tower",
+  "path": "/project-portfolio/commercial/nascar-hall-of-fame-tower",
+  "collection": "projects",
+  "market": "commercial",
+  "title": "NASCAR Hall of Fame Tower",
+  "bodyMd": "The City of Charlotte, NC\n\n415,000 SF\n\nGeneral Contractor: Turner Construction\n\nApril 2009",
+  "heroImage": "https://adams-electric.com/sites/default/files/styles/big/public/DSC00784%20Y_0.jpg?itok=ktlbVZh4",
+  "gallery": [
+    "https://adams-electric.com/sites/default/files/DSC00791%20y.jpg",
+    "https://adams-electric.com/sites/default/files/Nascar.png"
+  ],
+  "facts": {
+    "sqft": "415,000 SF",
+    "gc": "Turner Construction",
+    "year": "2009"
+  },
+  "location": "Charlotte, NC",
+  "images": [
+    "/sites/all/themes/adams/images/factory.jpg",
+    "/sites/all/themes/adams/images/logo.png",
+    "/sites/all/themes/adams/images/mark.png"
+  ]
+}

@@ -1,0 +1,27 @@
+{
+  "url": "https://adams-electric.com/project-portfolio/commercial/scor",
+  "path": "/project-portfolio/commercial/scor",
+  "collection": "projects",
+  "market": "commercial",
+  "title": "SCOR",
+  "bodyMd": "Commercial Up-Fit\n\nSCOR\n\n139,000 SF Commercial Up-Fit\n\nGeneral Contractor: Turner Construction\n\nJune 2012",
+  "heroImage": "https://adams-electric.com/sites/default/files/styles/big/public/IMG_4488.JPG?itok=N4P3wZUH",
+  "gallery": [
+    "https://adams-electric.com/sites/default/files/IMG_4487.JPG",
+    "https://adams-electric.com/sites/default/files/IMG_4486.JPG",
+    "https://adams-electric.com/sites/default/files/IMG_4479.JPG",
+    "https://adams-electric.com/sites/default/files/IMG_4468.JPG",
+    "https://adams-electric.com/sites/default/files/SCORedit.png"
+  ],
+  "facts": {
+    "sqft": "139,000 SF Commercial Up-Fit",
+    "gc": "Turner Construction",
+    "year": "2012"
+  },
+  "location": "Charlotte, NC",
+  "images": [
+    "/sites/all/themes/adams/images/factory.jpg",
+    "/sites/all/themes/adams/images/logo.png",
+    "/sites/all/themes/adams/images/mark.png"
+  ]
+}

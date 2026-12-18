@@ -1,0 +1,26 @@
+{
+  "url": "https://adams-electric.com/project-portfolio/healthcare/unc-health-rex-holly-springs-project",
+  "path": "/project-portfolio/healthcare/unc-health-rex-holly-springs-project",
+  "collection": "projects",
+  "market": "healthcare",
+  "title": "UNC Health Rex Holly Springs Project",
+  "bodyMd": "Owner: UNC Health\n\nA new 8-story, 232,308 SF community hospital complete with (50) inpatient beds, operating rooms, full-service emergency department with (24) patient bays\n\nGeneral Contractor: Brasfield &amp; Gorrie\n\nSeptember 2021",
+  "heroImage": "https://adams-electric.com/sites/default/files/styles/big/public/UNC%20Health%20Rex%20Holly%20Springs.jpg?itok=zaIwffqU",
+  "gallery": [
+    "https://adams-electric.com/sites/default/files/KI_Rex%20Hospital%20Holly%20Springs-PerkinsWill-2-print.jpg",
+    "https://adams-electric.com/sites/default/files/2022UNCRexHollySprings2.jpg",
+    "https://adams-electric.com/sites/default/files/2022UNCRexHollySprings6.jpg",
+    "https://adams-electric.com/sites/default/files/2022UNCRexHollySprings1.jpg"
+  ],
+  "facts": {
+    "sqft": "A new 8-story, 232,308 SF community hospital complete with (50) inpatient beds, operating rooms, full-service emergency department with (24) patient bays",
+    "gc": "Brasfield &amp; Gorrie",
+    "year": "2021"
+  },
+  "location": "Holly Springs, NC",
+  "images": [
+    "/sites/all/themes/adams/images/factory.jpg",
+    "/sites/all/themes/adams/images/logo.png",
+    "/sites/all/themes/adams/images/mark.png"
+  ]
+}

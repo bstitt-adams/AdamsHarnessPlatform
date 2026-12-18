@@ -1,0 +1,22 @@
+{
+  "url": "https://adams-electric.com/project-portfolio/institutional/north-carolina-central-university-pearson-cafeteria",
+  "path": "/project-portfolio/institutional/north-carolina-central-university-pearson-cafeteria",
+  "collection": "projects",
+  "market": "institutional",
+  "title": "North Carolina Central University Pearson Cafeteria",
+  "bodyMd": "North Carolina Central University\n\n57,567 SF\n\nGeneral Contractor: CT Wilson Construction\n\n2009",
+  "heroImage": "https://adams-electric.com/sites/default/files/styles/big/public/NCCU_2.png?itok=iUFEbutL",
+  "gallery": [
+    "https://adams-electric.com/sites/default/files/NCCU_0.png"
+  ],
+  "facts": {
+    "sqft": "57,567 SF",
+    "gc": "CT Wilson Construction",
+    "year": "2009"
+  },
+  "location": "Durham, NC",
+  "images": [
+    "/sites/all/themes/adams/images/logo.png",
+    "/sites/all/themes/adams/images/mark.png"
+  ]
+}

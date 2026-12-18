@@ -1,0 +1,34 @@
+{
+  "url": "https://adams-electric.com/project-portfolio/industrial/sheetz-manufacturing-distribution-and-warehouse-facility",
+  "path": "/project-portfolio/industrial/sheetz-manufacturing-distribution-and-warehouse-facility",
+  "collection": "projects",
+  "market": "industrial",
+  "title": "Sheetz Manufacturing, Distribution and Warehouse Facility",
+  "bodyMd": "Sheetz Inc.\n\n250,000 SF Manufacturing, Distribution and Warehousing Facility\n\nGeneral Contractor: Samet Corporation\n\n2014",
+  "heroImage": "https://adams-electric.com/sites/default/files/styles/big/public/DSC04982.JPG?itok=uFYrpORK",
+  "gallery": [
+    "https://adams-electric.com/sites/default/files/IMG_7078%20Y.JPG",
+    "https://adams-electric.com/sites/default/files/Sheetz2.png",
+    "https://adams-electric.com/sites/default/files/Sheetz3.png",
+    "https://adams-electric.com/sites/default/files/SHeetz4.png",
+    "https://adams-electric.com/sites/default/files/Sheetz5.png",
+    "https://adams-electric.com/sites/default/files/Sheetz6.png",
+    "https://adams-electric.com/sites/default/files/Sheetz7.png",
+    "https://adams-electric.com/sites/default/files/SHeetz8.png",
+    "https://adams-electric.com/sites/default/files/Sheetz9.png",
+    "https://adams-electric.com/sites/default/files/Sheetz11.png",
+    "https://adams-electric.com/sites/default/files/Sheetz12.png",
+    "https://adams-electric.com/sites/default/files/Sheetz1.png",
+    "https://adams-electric.com/sites/default/files/Sheetz10_0.png"
+  ],
+  "facts": {
+    "sqft": "250,000 SF Manufacturing, Distribution and Warehousing Facility",
+    "gc": "Samet Corporation",
+    "year": "2014"
+  },
+  "location": "Burlington, NC",
+  "images": [
+    "/sites/all/themes/adams/images/logo.png",
+    "/sites/all/themes/adams/images/mark.png"
+  ]
+}

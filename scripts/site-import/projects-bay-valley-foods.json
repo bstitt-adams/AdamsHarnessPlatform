@@ -1,0 +1,26 @@
+{
+  "url": "https://adams-electric.com/project-portfolio/industrial/bay-valley-foods",
+  "path": "/project-portfolio/industrial/bay-valley-foods",
+  "collection": "projects",
+  "market": "industrial",
+  "title": "Bay Valley Foods",
+  "bodyMd": "Bay Valley Foods\n\n900,000 SF\n\nGeneral Contractor: John S. Clark\n\nAugust 2012",
+  "heroImage": "https://adams-electric.com/sites/default/files/styles/big/public/100_6479_0.JPG?itok=BG65OxNN",
+  "gallery": [
+    "https://adams-electric.com/sites/default/files/100_6530.JPG",
+    "https://adams-electric.com/sites/default/files/100_6532.JPG",
+    "https://adams-electric.com/sites/default/files/100_6552.JPG",
+    "https://adams-electric.com/sites/default/files/100_6466.JPG"
+  ],
+  "facts": {
+    "sqft": "900,000 SF",
+    "gc": "John S. Clark",
+    "year": "2012"
+  },
+  "location": "Kings Mountain, NC",
+  "images": [
+    "/sites/all/themes/adams/images/factory.jpg",
+    "/sites/all/themes/adams/images/logo.png",
+    "/sites/all/themes/adams/images/mark.png"
+  ]
+}

@@ -1,0 +1,22 @@
+{
+  "url": "https://adams-electric.com/project-portfolio/commercial/boeing-welcome-center",
+  "path": "/project-portfolio/commercial/boeing-welcome-center",
+  "collection": "projects",
+  "market": "commercial",
+  "title": "Boeing Welcome Center",
+  "bodyMd": "A Welcome Center for Boeing's South Carolina Site\n\nThe Boeing Companies\n\n18,000 SF\n\nGeneral Contractors: BE&amp;K Building Group and Turner Construction\n\nJune 2011",
+  "heroImage": "https://adams-electric.com/sites/default/files/styles/big/public/gc1_3141.jpg?itok=Ex5aDIsR",
+  "gallery": [
+    "https://adams-electric.com/sites/default/files/gc1_3141_0.jpg"
+  ],
+  "facts": {
+    "sqft": "18,000 SF",
+    "year": "2011"
+  },
+  "location": "North Charleston, SC",
+  "images": [
+    "/sites/all/themes/adams/images/factory.jpg",
+    "/sites/all/themes/adams/images/logo.png",
+    "/sites/all/themes/adams/images/mark.png"
+  ]
+}

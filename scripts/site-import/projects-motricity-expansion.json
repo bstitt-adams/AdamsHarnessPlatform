@@ -1,0 +1,29 @@
+{
+  "url": "https://adams-electric.com/project-portfolio/commercial/motricity-expansion",
+  "path": "/project-portfolio/commercial/motricity-expansion",
+  "collection": "projects",
+  "market": "commercial",
+  "title": "Motricity Expansion",
+  "bodyMd": "Renovation to existing Historic Hill Building and Commercial Up-fit for Motricity\n\nMotricity\n\n70,000 SF\n\nGeneral Contractor: Streuver Brothers\n\nAugust 2008",
+  "heroImage": "https://adams-electric.com/sites/default/files/styles/big/public/%28F%29Adams_Ral_-2404_0.jpg?itok=TNFPxsC3",
+  "gallery": [
+    "https://adams-electric.com/sites/default/files/%28F%29Adams_Ral_-2404.jpg",
+    "https://adams-electric.com/sites/default/files/%28F%29Adams_Ral_-2384.jpg",
+    "https://adams-electric.com/sites/default/files/%28F%29Adams_Ral_-2397.jpg",
+    "https://adams-electric.com/sites/default/files/Adams_Ral_-2372.jpg",
+    "https://adams-electric.com/sites/default/files/Adams_Ral_-2373.jpg",
+    "https://adams-electric.com/sites/default/files/Adams_Ral_-2367.jpg",
+    "https://adams-electric.com/sites/default/files/Adams_Ral_-2365.jpg"
+  ],
+  "facts": {
+    "sqft": "70,000 SF",
+    "gc": "Streuver Brothers",
+    "year": "2008"
+  },
+  "location": "Durham, NC",
+  "images": [
+    "/sites/all/themes/adams/images/factory.jpg",
+    "/sites/all/themes/adams/images/logo.png",
+    "/sites/all/themes/adams/images/mark.png"
+  ]
+}

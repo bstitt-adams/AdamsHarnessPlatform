@@ -1,0 +1,27 @@
+{
+  "url": "https://adams-electric.com/project-portfolio/institutional/inspiration-network",
+  "path": "/project-portfolio/institutional/inspiration-network",
+  "collection": "projects",
+  "market": "institutional",
+  "title": "Inspiration Network",
+  "bodyMd": "\"City of Light\"\n\nThe Inspiration Networks\n\nGeneral Contractor: BE&amp;K Building Group\n\nMarch 2008",
+  "heroImage": "https://adams-electric.com/sites/default/files/styles/big/public/13.jpg?itok=o5-KdDt8",
+  "gallery": [
+    "https://adams-electric.com/sites/default/files/9.jpg",
+    "https://adams-electric.com/sites/default/files/11.jpg",
+    "https://adams-electric.com/sites/default/files/12.jpg",
+    "https://adams-electric.com/sites/default/files/13_0.jpg",
+    "https://adams-electric.com/sites/default/files/Inspiration_1.png",
+    "https://adams-electric.com/sites/default/files/Eagle%20Award%5B7%5D_0.jpg"
+  ],
+  "facts": {
+    "gc": "BE&amp;K Building Group",
+    "year": "2008"
+  },
+  "location": "Indian Land, SC",
+  "images": [
+    "/sites/all/themes/adams/images/factory.jpg",
+    "/sites/all/themes/adams/images/logo.png",
+    "/sites/all/themes/adams/images/mark.png"
+  ]
+}

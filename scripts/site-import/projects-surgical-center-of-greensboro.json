@@ -1,0 +1,23 @@
+{
+  "url": "https://adams-electric.com/project-portfolio/healthcare/surgical-center-of-greensboro",
+  "path": "/project-portfolio/healthcare/surgical-center-of-greensboro",
+  "collection": "projects",
+  "market": "healthcare",
+  "title": "Surgical Center of Greensboro",
+  "bodyMd": "64,000+ SF, 2-Story Ambulatory Care Facility on a 4 Acre site is a traditional steel frame building equipped with the latest technology and surgical updates to provide the best quality of care to the patients of Greensboro and surrounding areas. The Facility offers enhanced outpatient primary care and specialty services for more than 14,000 families annually.\n\nGeneral Contractor: Landmark Builders\n\nAugust 2017",
+  "heroImage": "https://adams-electric.com/sites/default/files/styles/big/public/SCG%20Night_FULL%20JPEG.jpg?itok=nTy6fUJV",
+  "gallery": [
+    "https://adams-electric.com/sites/default/files/SCG_Interiors-0660.jpg"
+  ],
+  "facts": {
+    "sqft": "64,000+ SF, 2-Story Ambulatory Care Facility on a 4 Acre site is a traditional steel frame building equipped with the latest technology and surgical updates to provide the best quality of care to the patients of Greensboro and surrounding areas. The Facility offers enhanced outpatient primary care and specialty services for more than 14,000 families annually.",
+    "gc": "Landmark Builders",
+    "year": "2017"
+  },
+  "location": "Greensboro, NC",
+  "images": [
+    "/sites/all/themes/adams/images/factory.jpg",
+    "/sites/all/themes/adams/images/logo.png",
+    "/sites/all/themes/adams/images/mark.png"
+  ]
+}

@@ -1,0 +1,23 @@
+{
+  "url": "https://adams-electric.com/project-portfolio/pharmaceutical/unc-center-of-excellence",
+  "path": "/project-portfolio/pharmaceutical/unc-center-of-excellence",
+  "collection": "projects",
+  "market": "pharmaceutical",
+  "title": "UNC Center of Excellence in Nutrition - NC Research Campus",
+  "bodyMd": "Castle &amp; Cooke\n\n120,000 SF\n\nGeneral Contractor: Turner Construction\n\nJuly 2008",
+  "heroImage": "https://adams-electric.com/sites/default/files/styles/big/public/UNC-Building_1.png?itok=KL4gb-QE",
+  "gallery": [
+    "https://adams-electric.com/sites/default/files/UNC-Building_0.png",
+    "https://adams-electric.com/sites/default/files/UNC%20Building%202.jpg"
+  ],
+  "facts": {
+    "sqft": "120,000 SF",
+    "gc": "Turner Construction",
+    "year": "2008"
+  },
+  "location": "Kannapolis, NC",
+  "images": [
+    "/sites/all/themes/adams/images/logo.png",
+    "/sites/all/themes/adams/images/mark.png"
+  ]
+}

@@ -1,0 +1,24 @@
+{
+  "url": "https://adams-electric.com/project-portfolio/healthcare/lorem-ipsum",
+  "path": "/project-portfolio/healthcare/lorem-ipsum",
+  "collection": "projects",
+  "market": "healthcare",
+  "title": "CMC Northeast Rehabilitation Hospital",
+  "bodyMd": "Carolinas HealthCare System\n\n65,000 SF, 2-Story Hospital\n\nGeneral Contractor: Hoar Construction\n\nJune 2013",
+  "heroImage": "https://adams-electric.com/sites/default/files/styles/big/public/2013-06-07%2011.18.21.jpg?itok=u8svvLYh",
+  "gallery": [
+    "https://adams-electric.com/sites/default/files/carolinas-rehabilitation-northeast-750.jpg",
+    "https://adams-electric.com/sites/default/files/2012-09-13%2017.08.06.jpg"
+  ],
+  "facts": {
+    "sqft": "65,000 SF, 2-Story Hospital",
+    "gc": "Hoar Construction",
+    "year": "2013"
+  },
+  "location": "Concord, NC",
+  "images": [
+    "/sites/all/themes/adams/images/factory.jpg",
+    "/sites/all/themes/adams/images/logo.png",
+    "/sites/all/themes/adams/images/mark.png"
+  ]
+}

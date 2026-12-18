@@ -1,0 +1,22 @@
+{
+  "url": "https://adams-electric.com/project-portfolio/government/cabarrus-county-annex-building",
+  "path": "/project-portfolio/government/cabarrus-county-annex-building",
+  "collection": "projects",
+  "market": "government",
+  "title": "Cabarrus County Annex Building",
+  "bodyMd": "Carrabus County Jail Annex Building\n\n20,000 SF\n\nGeneral Contractor: Turner Construction\n\nOctober 2007",
+  "heroImage": "https://adams-electric.com/sites/default/files/styles/big/public/Carrabus-County_1.png?itok=WivVDcEy",
+  "gallery": [
+    "https://adams-electric.com/sites/default/files/Carrabus-County_0.png"
+  ],
+  "facts": {
+    "sqft": "20,000 SF",
+    "gc": "Turner Construction",
+    "year": "2007"
+  },
+  "location": "Concord, NC",
+  "images": [
+    "/sites/all/themes/adams/images/logo.png",
+    "/sites/all/themes/adams/images/mark.png"
+  ]
+}

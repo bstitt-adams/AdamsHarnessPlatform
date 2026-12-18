@@ -1,0 +1,26 @@
+{
+  "url": "https://adams-electric.com/project-portfolio/commercial/boeing-delivery-center",
+  "path": "/project-portfolio/commercial/boeing-delivery-center",
+  "collection": "projects",
+  "market": "commercial",
+  "title": "Boeing Delivery Center",
+  "bodyMd": "The Boeing Company\n\n60,000 SF - 3 Story Facility for Special Events\n\nGeneral Contractors: BE&amp;K Building Group and Turner Construction Joint Venture\n\nDecember 2011",
+  "heroImage": "https://adams-electric.com/sites/default/files/styles/big/public/WP_000050%20Y.jpg?itok=Y-A90HYF",
+  "gallery": [
+    "https://adams-electric.com/sites/default/files/WP_000047.jpg",
+    "https://adams-electric.com/sites/default/files/WP_000045.jpg",
+    "https://adams-electric.com/sites/default/files/WP_000042.jpg",
+    "https://adams-electric.com/sites/default/files/WP_000041.jpg",
+    "https://adams-electric.com/sites/default/files/WP_000037.jpg"
+  ],
+  "facts": {
+    "sqft": "60,000 SF - 3 Story Facility for Special Events",
+    "year": "2011"
+  },
+  "location": "North Charleston, SC",
+  "images": [
+    "/sites/all/themes/adams/images/factory.jpg",
+    "/sites/all/themes/adams/images/logo.png",
+    "/sites/all/themes/adams/images/mark.png"
+  ]
+}

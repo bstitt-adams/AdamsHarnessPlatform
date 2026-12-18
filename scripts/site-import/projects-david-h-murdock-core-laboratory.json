@@ -1,0 +1,26 @@
+{
+  "url": "https://adams-electric.com/project-portfolio/pharmaceutical/david-h-murdock-core-laboratory",
+  "path": "/project-portfolio/pharmaceutical/david-h-murdock-core-laboratory",
+  "collection": "projects",
+  "market": "pharmaceutical",
+  "title": "David H. Murdock Core Laboratory",
+  "bodyMd": "Castle &amp; Cooke\n\n311,000 SF\n\nGeneral Contractor: Turner Construction\n\nFebruary 2009",
+  "heroImage": "https://adams-electric.com/sites/default/files/styles/big/public/CLB-2_0.png?itok=DY0GoZZJ",
+  "gallery": [
+    "https://adams-electric.com/sites/default/files/CLR-Overall.png",
+    "https://adams-electric.com/sites/default/files/IMG_0077.png",
+    "https://adams-electric.com/sites/default/files/CLB-2_1.png",
+    "https://adams-electric.com/sites/default/files/Eagle%20Award%5B7%5D.jpg",
+    "https://adams-electric.com/sites/default/files/POY%20Award%5B3%5D.jpg"
+  ],
+  "facts": {
+    "sqft": "311,000 SF",
+    "gc": "Turner Construction",
+    "year": "2009"
+  },
+  "location": "Kannapolis, NC",
+  "images": [
+    "/sites/all/themes/adams/images/logo.png",
+    "/sites/all/themes/adams/images/mark.png"
+  ]
+}

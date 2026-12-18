@@ -1,0 +1,23 @@
+{
+  "url": "https://adams-electric.com/project-portfolio/government/mount-holly-citizens-center-400-e-central-ave",
+  "path": "/project-portfolio/government/mount-holly-citizens-center-400-e-central-ave",
+  "collection": "projects",
+  "market": "government",
+  "title": "Mount Holly Citizens Center",
+  "bodyMd": "City of Mount Holly\n\n54,500 SF\n\nGeneral Contractor: Cox &amp; Schepp\n\nJune 2008",
+  "heroImage": "https://adams-electric.com/sites/default/files/styles/big/public/MountHolly2_1.png?itok=qyhaWfw2",
+  "gallery": [
+    "https://adams-electric.com/sites/default/files/MountHolly1.png",
+    "https://adams-electric.com/sites/default/files/MountHolly2_0.png"
+  ],
+  "facts": {
+    "sqft": "54,500 SF",
+    "gc": "Cox &amp; Schepp",
+    "year": "2008"
+  },
+  "location": "Mount Holly, NC",
+  "images": [
+    "/sites/all/themes/adams/images/logo.png",
+    "/sites/all/themes/adams/images/mark.png"
+  ]
+}

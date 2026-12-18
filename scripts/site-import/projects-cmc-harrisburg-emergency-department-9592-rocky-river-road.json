@@ -1,0 +1,28 @@
+{
+  "url": "https://adams-electric.com/project-portfolio/healthcare/cmc-harrisburg-emergency-department-9592-rocky-river-road",
+  "path": "/project-portfolio/healthcare/cmc-harrisburg-emergency-department-9592-rocky-river-road",
+  "collection": "projects",
+  "market": "healthcare",
+  "title": "CMC Harrisburg Emergency Department",
+  "bodyMd": "Carolinas HealthCare System\n\n29,189 SF Design - Build Project\n\nGeneral Contractor: Brasfield &amp; Gorrie\n\nJune 2014",
+  "heroImage": "https://adams-electric.com/sites/default/files/styles/big/public/Harrisburg6_0.png?itok=vOd8uWrh",
+  "gallery": [
+    "https://adams-electric.com/sites/default/files/Harrisburg1.png",
+    "https://adams-electric.com/sites/default/files/Harrisburg2.png",
+    "https://adams-electric.com/sites/default/files/Harrisburg3.png",
+    "https://adams-electric.com/sites/default/files/Harrisburg4.png",
+    "https://adams-electric.com/sites/default/files/Harrisburg5.png",
+    "https://adams-electric.com/sites/default/files/Harrisburg6_1.png",
+    "https://adams-electric.com/sites/default/files/Harrisburg7.png"
+  ],
+  "facts": {
+    "sqft": "29,189 SF Design - Build Project",
+    "gc": "Brasfield &amp; Gorrie",
+    "year": "2014"
+  },
+  "location": "Charlotte, NC",
+  "images": [
+    "/sites/all/themes/adams/images/logo.png",
+    "/sites/all/themes/adams/images/mark.png"
+  ]
+}

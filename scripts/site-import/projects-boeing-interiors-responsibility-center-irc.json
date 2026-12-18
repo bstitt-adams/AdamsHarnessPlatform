@@ -1,0 +1,22 @@
+{
+  "url": "https://adams-electric.com/project-portfolio/commercial/boeing-interiors-responsibility-center-irc",
+  "path": "/project-portfolio/commercial/boeing-interiors-responsibility-center-irc",
+  "collection": "projects",
+  "market": "industrial",
+  "title": "Boeing Interiors Responsibility Center (IRC)",
+  "bodyMd": "Boeing\n\nThe Boeing Company\n\n263,000 SF of Manufacturing of Interiors for Airplanes\n\nGeneral Contractors: BRPH / Pattillo Construction\n\nNovember 2011",
+  "heroImage": "https://adams-electric.com/sites/default/files/styles/big/public/IRC%202%20Y.png?itok=_sMa_xo4",
+  "gallery": [
+    "https://adams-electric.com/sites/default/files/IRC%20-%20WEBSITE%20PIC.JPG"
+  ],
+  "facts": {
+    "sqft": "263,000 SF of Manufacturing of Interiors for Airplanes",
+    "year": "2011"
+  },
+  "location": "Ladson, SC",
+  "images": [
+    "/sites/all/themes/adams/images/factory.jpg",
+    "/sites/all/themes/adams/images/logo.png",
+    "/sites/all/themes/adams/images/mark.png"
+  ]
+}

@@ -1,0 +1,27 @@
+{
+  "url": "https://adams-electric.com/project-portfolio/institutional/duke-universitys-school-of-nursing",
+  "path": "/project-portfolio/institutional/duke-universitys-school-of-nursing",
+  "collection": "projects",
+  "market": "institutional",
+  "title": "Duke University&#039;s School of Nursing",
+  "bodyMd": "Duke University\n\n120,000 SF\n\nGeneral Contractor: LendLease\n\n2007",
+  "heroImage": "https://adams-electric.com/sites/default/files/styles/big/public/%28F%29Adams_Ral_-2715.jpg?itok=XJBfn5d3",
+  "gallery": [
+    "https://adams-electric.com/sites/default/files/Adams_Ral_-2442.jpg",
+    "https://adams-electric.com/sites/default/files/Adams_Ral_-2443.jpg",
+    "https://adams-electric.com/sites/default/files/Adams_Ral_-2446.jpg",
+    "https://adams-electric.com/sites/default/files/Adams_Ral_-2713.jpg",
+    "https://adams-electric.com/sites/default/files/Adams_Ral_-2437_0.jpg"
+  ],
+  "facts": {
+    "sqft": "120,000 SF",
+    "gc": "LendLease",
+    "year": "2007"
+  },
+  "location": "Durham, NC",
+  "images": [
+    "/sites/all/themes/adams/images/factory.jpg",
+    "/sites/all/themes/adams/images/logo.png",
+    "/sites/all/themes/adams/images/mark.png"
+  ]
+}
