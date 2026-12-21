@@ -2,6 +2,7 @@
 
 import { auth } from "@/lib/firebase";
 import { getEntraIdToken } from "@/lib/auth/entra-session";
+import { hasSessionFlag, redirectToSignIn } from "@/lib/auth/session-guard";
 
 export async function adamsFetch(
   path: string,
@@ -10,8 +11,18 @@ export async function adamsFetch(
   // On direct loads/refreshes, wait for Firebase to restore the persisted session.
   await auth?.authStateReady();
   const user = auth?.currentUser;
-  const token = user ? await user.getIdToken() : await getEntraIdToken();
+  let token: string | null | undefined;
+  try {
+    token = user ? await user.getIdToken() : undefined;
+  } catch {
+    token = undefined;
+  }
+  if (!token) token = await getEntraIdToken();
   if (!token) {
+    if (hasSessionFlag()) {
+      redirectToSignIn();
+      throw new Error("Your session has expired — please sign in again.");
+    }
     throw new Error("Not signed in");
   }
   const headers = new Headers(init.headers);

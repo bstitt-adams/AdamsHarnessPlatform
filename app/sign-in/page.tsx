@@ -112,7 +112,11 @@ export default function SignInPage() {
       setRememberMe(true);
     }
 
-    setDevToken(new URLSearchParams(window.location.search).get("dev") || "");
+    const params = new URLSearchParams(window.location.search);
+    setDevToken(params.get("dev") || "");
+    if (params.get("expired")) {
+      setError("Your session has expired — please sign in again.");
+    }
   }, []);
 
   const handleSubmit = async (e: React.FormEvent) => {

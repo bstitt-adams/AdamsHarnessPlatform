@@ -6,7 +6,7 @@
  */
 "use client";
 
-import { PublicClientApplication, type IPublicClientApplication, type AuthenticationResult } from "@azure/msal-browser";
+import { PublicClientApplication, InteractionRequiredAuthError, type IPublicClientApplication, type AuthenticationResult } from "@azure/msal-browser";
 
 const CLIENT_ID = process.env.NEXT_PUBLIC_ENTRA_CLIENT_ID;
 const TENANT_ID = process.env.NEXT_PUBLIC_ENTRA_TENANT_ID;
@@ -47,6 +47,8 @@ export async function signInWithEntra(): Promise<EntraSession> {
   return sessionFromResult(result);
 }
 
+let ssoSilentAttempted = false;
+
 /** Silent token for API calls — refreshes from MSAL's cached refresh token. */
 export async function getEntraIdToken(): Promise<string | null> {
   if (!entraSignInEnabled() || typeof window === "undefined") return null;
@@ -55,8 +57,26 @@ export async function getEntraIdToken(): Promise<string | null> {
     const account = pca.getActiveAccount() ?? pca.getAllAccounts()[0];
     if (!account) return null;
     if (!pca.getActiveAccount()) pca.setActiveAccount(account);
-    const result = await pca.acquireTokenSilent({ scopes: OIDC_SCOPES, account });
-    return result.idToken ?? null;
+    try {
+      const result = await pca.acquireTokenSilent({ scopes: OIDC_SCOPES, account });
+      return result.idToken ?? null;
+    } catch (err) {
+      // Refresh token expired or revoked — if the Entra session cookie is still
+      // alive, a hidden-iframe ssoSilent mints a fresh token without interrupting
+      // the user. Only retried once per page load; callers treat null as
+      // session-expired when the session flag is set.
+      if (err instanceof InteractionRequiredAuthError && !ssoSilentAttempted) {
+        ssoSilentAttempted = true;
+        try {
+          const result = await pca.ssoSilent({ scopes: OIDC_SCOPES, loginHint: account.username });
+          if (result.account) pca.setActiveAccount(result.account);
+          return result.idToken ?? null;
+        } catch {
+          return null;
+        }
+      }
+      return null;
+    }
   } catch {
     return null;
   }

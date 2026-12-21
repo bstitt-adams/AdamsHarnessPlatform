@@ -23,7 +23,10 @@ async function actor(request: NextRequest): Promise<AuthenticatedActor | null> {
   if (!request.headers.get("authorization")?.startsWith("Bearer ")) return null;
   try {
     return await requireUser(request);
-  } catch {
+  } catch (e) {
+    // A Bearer token was sent but rejected — log the reason so expired/invalid
+    // tokens are diagnosable in container logs (missing headers stay silent).
+    console.warn("[api/data] bearer token rejected:", e instanceof Error ? e.message : e);
     return null;
   }
 }

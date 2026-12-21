@@ -20,6 +20,7 @@ import {
 } from "./types";
 import { encodeValue, decodeValue } from "./serialize";
 import { getEntraIdToken } from "@/lib/auth/entra-session";
+import { hasSessionFlag, redirectToSignIn } from "@/lib/auth/session-guard";
 
 export interface PgDb { __pgDb: true }
 export const PG_DB: PgDb = { __pgDb: true };
@@ -131,10 +132,24 @@ export function query(ref: unknown, ...constraints: fs.QueryConstraint[]): fs.Qu
 // ---------- http ------------------------------------------------------------------
 
 async function authHeaders(): Promise<HeadersInit> {
-  let token = await auth?.currentUser?.getIdToken?.();
+  // Wait for Firebase to restore a persisted session before reading currentUser
+  // — without this, direct loads race and send unauthenticated requests.
+  await auth?.authStateReady();
+  let token: string | undefined;
+  try {
+    token = await auth?.currentUser?.getIdToken?.();
+  } catch {
+    token = undefined;
+  }
   if (!token) {
     // Entra session (MSAL) — used when Firebase auth is absent/disabled
     token = (await getEntraIdToken()) ?? undefined;
+  }
+  if (!token && hasSessionFlag()) {
+    // The UI thinks a session exists but no token is retrievable — surface it
+    // once instead of issuing a stream of unauthenticated 403/401s.
+    redirectToSignIn();
+    throw new Error("Your session has expired — please sign in again.");
   }
   const h: Record<string, string> = { "Content-Type": "application/json" };
   if (token) h.Authorization = `Bearer ${token}`;
