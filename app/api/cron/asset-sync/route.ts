@@ -47,6 +47,8 @@ export async function GET(request: NextRequest) {
   // serial two-provider sync can exceed the runner's fetch timeout.
   const results = await Promise.all(enabled.map(async ({ provider }) => {
     try {
+      const pc = provider === "jamf" ? config.jamf : config.ninjaOne;
+      console.log(`[asset-sync] ${provider} config: enabled=${pc.enabled} source=${pc.source} baseUrl=${pc.baseUrl} clientId=${(pc.clientId || "").slice(0, 10)}…`);
       const result = await runInboundSync(provider, config, actor);
       const changed = result.createdAssets + result.updatedAssets;
       if (changed > 0) {

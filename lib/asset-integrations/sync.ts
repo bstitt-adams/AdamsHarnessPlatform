@@ -124,16 +124,28 @@ export async function listRemoteAssets(provider: AssetProvider, config: AssetInt
   if (mode === "auto" && providerConfig.enabled) {
     try {
       return await direct();
-    } catch {
-      return listRemoteAssetsViaHermes(provider);
+    } catch (directError) {
+      try {
+        return await listRemoteAssetsViaHermes(provider);
+      } catch (hermesError) {
+        const d = directError instanceof Error ? directError.message : String(directError);
+        const h = hermesError instanceof Error ? hermesError.message : String(hermesError);
+        throw new Error(`direct: ${d} | hermes: ${h}`);
+      }
     }
   }
   // hermes mode, or auto without direct creds — Hermes first, direct as backup.
   try {
     return await listRemoteAssetsViaHermes(provider);
-  } catch (error) {
-    if (!providerConfig.enabled) throw error;
-    return direct();
+  } catch (hermesError) {
+    if (!providerConfig.enabled) throw hermesError;
+    try {
+      return await direct();
+    } catch (directError) {
+      const h = hermesError instanceof Error ? hermesError.message : String(hermesError);
+      const d = directError instanceof Error ? directError.message : String(directError);
+      throw new Error(`hermes: ${h} | direct: ${d}`);
+    }
   }
 }
 
