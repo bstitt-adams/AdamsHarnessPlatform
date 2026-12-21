@@ -257,7 +257,6 @@ export async function requestHermesStructured<T>(
       );
     }
   }
-  }
 
   const validated = input.schema.safeParse(parsed);
   if (!validated.success) {
