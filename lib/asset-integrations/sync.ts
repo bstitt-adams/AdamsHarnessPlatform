@@ -125,6 +125,7 @@ export async function listRemoteAssets(provider: AssetProvider, config: AssetInt
     try {
       return await direct();
     } catch (directError) {
+      console.warn(`[asset-sync] ${provider} direct path failed:`, directError instanceof Error ? directError.message : directError);
       try {
         return await listRemoteAssetsViaHermes(provider);
       } catch (hermesError) {
