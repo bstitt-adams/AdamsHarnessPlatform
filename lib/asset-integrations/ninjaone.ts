@@ -132,7 +132,7 @@ export class NinjaOneClient implements AssetManagementProviderClient {
     try { data = text ? JSON.parse(text) : null; } catch { data = { raw: text }; }
     if (!response.ok) {
       const record = asRecord(data);
-      const message = firstString(record.message, record.error_description, record.error, record.resultCode, text) || `NinjaOne request failed (${response.status})`;
+      const message = firstString(record.errorMessage, record.message, record.error_description, record.error, record.resultCode, text) || `NinjaOne request failed (${response.status})`;
       throw new AssetIntegrationError("ninjaOne", operation, message, ninjaRemediation(response.status, operation, "device"), {
         vendorStatus: response.status,
         vendorCode: firstString(record.errorCode, record.code),

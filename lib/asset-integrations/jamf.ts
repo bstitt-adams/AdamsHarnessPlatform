@@ -153,7 +153,8 @@ export class JamfClient implements AssetManagementProviderClient {
   }
 
   async listDevices(cursor = ""): Promise<RemoteAssetPage> {
-    const [kind = "all", page = "0"] = cursor.split(":");
+    const [rawKind, page = "0"] = cursor.split(":");
+    const kind = rawKind || "all";
     const pageNumber = Number(page || 0);
     const assets: RemoteAsset[] = [];
     if ((kind === "all" || kind === "computer") && this.config.syncComputers) {

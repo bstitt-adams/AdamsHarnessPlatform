@@ -48,7 +48,7 @@ export async function GET(request: NextRequest) {
   const results = await Promise.all(enabled.map(async ({ provider }) => {
     try {
       const pc = provider === "jamf" ? config.jamf : config.ninjaOne;
-      console.log(`[asset-sync] ${provider} config: enabled=${pc.enabled} source=${pc.source} baseUrl=${pc.baseUrl} clientId=${(pc.clientId || "").slice(0, 10)}… csLen=${(pc.clientSecret || "").length} csTail=…${(pc.clientSecret || "").slice(-4)}`);
+      console.log(`[asset-sync] ${provider} config: enabled=${pc.enabled} source=${pc.source} baseUrl=${pc.baseUrl} clientId=${(pc.clientId || "").slice(0, 10)}… csLen=${(pc.clientSecret || "").length} csTail=…${(pc.clientSecret || "").slice(-4)} flags=${JSON.stringify({ syncComputers: (pc as any).syncComputers, syncMobileDevices: (pc as any).syncMobileDevices, createMode: (pc as any).createMode })}`);
       const result = await runInboundSync(provider, config, actor);
       const changed = result.createdAssets + result.updatedAssets;
       if (changed > 0) {
