@@ -42,14 +42,15 @@ export async function GET(request: NextRequest) {
   }
 
   const actor = { uid: "cron-asset-sync", name: "asset-sync" };
-  const results = [];
-  for (const { provider } of enabled) {
+  const db = adminDb;
+  // Providers run in parallel — Hermes agent turns are slow enough that a
+  // serial two-provider sync can exceed the runner's fetch timeout.
+  const results = await Promise.all(enabled.map(async ({ provider }) => {
     try {
       const result = await runInboundSync(provider, config, actor);
-      results.push(result);
       const changed = result.createdAssets + result.updatedAssets;
       if (changed > 0) {
-        await adminDb.collection(COLLECTIONS.SYSTEM_CHANGELOG).add({
+        await db.collection(COLLECTIONS.SYSTEM_CHANGELOG).add({
           component: "asset-sync",
           environment: "azure",
           summary: `${provider} inbound sync: ${result.createdAssets} imported, ${result.updatedAssets} updated, ${result.matchedAssets} matched, ${result.skippedRecords} skipped of ${result.totalRemoteRecords}`,
@@ -57,10 +58,11 @@ export async function GET(request: NextRequest) {
           createdAt: Timestamp.now(),
         });
       }
+      return result;
     } catch (error) {
-      results.push({ provider, status: "failed", message: error instanceof Error ? error.message : "sync failed" });
+      return { provider, status: "failed", message: error instanceof Error ? error.message : "sync failed" };
     }
-  }
+  }));
 
   const ok = results.every((r) => r.status !== "failed");
   return Response.json({ ok, results }, { status: ok ? 200 : 502 });

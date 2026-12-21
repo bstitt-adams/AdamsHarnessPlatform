@@ -70,7 +70,7 @@ const PROVIDER_HINTS: Record<AssetProvider, { label: string; kinds: string; type
 
 async function fetchHermesRows(
   provider: AssetProvider,
-  { query = "", excludeIds = [], maxResults = 50 }: { query?: string; excludeIds?: string[]; maxResults?: number },
+  { query = "", excludeIds = [], maxResults = 50, timeoutMs = 120_000 }: { query?: string; excludeIds?: string[]; maxResults?: number; timeoutMs?: number },
 ): Promise<{ rows: HermesRemoteRow[]; total?: number; error?: string }> {
   const hint = PROVIDER_HINTS[provider];
   const qPart = query.trim()
@@ -96,7 +96,7 @@ async function fetchHermesRows(
     ],
     schema: responseSchema,
     temperature: 0,
-    timeoutMs: 120_000,
+    timeoutMs,
   });
 
   if (data.error) return { rows: [], total: data.total ?? undefined, error: data.error };
@@ -157,22 +157,35 @@ function hermesRemoteType(provider: AssetProvider, row: HermesRemoteRow): AssetR
  */
 export async function listRemoteAssetsViaHermes(
   provider: AssetProvider,
-  { maxResults = 200, maxTurns = 5 }: { maxResults?: number; maxTurns?: number } = {},
+  { maxResults = 100, maxTurns = 8 }: { maxResults?: number; maxTurns?: number } = {},
 ): Promise<RemoteAsset[]> {
   const seen = new Set<string>();
   const remotes: RemoteAsset[] = [];
   let total: number | undefined;
 
   for (let turn = 0; turn < maxTurns; turn++) {
-    const { rows, total: reportedTotal, error } = await fetchHermesRows(provider, {
-      maxResults,
-      excludeIds: remotes.map((r) => r.remoteId),
-    });
-    if (error) {
-      if (!remotes.length) throw new Error(error);
+    let rows: HermesRemoteRow[] = [];
+    let lastError: string | undefined;
+    // Retry each turn once — the Hermes sidecar occasionally restarts mid-call.
+    for (let attempt = 0; attempt < 2; attempt++) {
+      try {
+        const page = await fetchHermesRows(provider, {
+          maxResults,
+          excludeIds: remotes.map((r) => r.remoteId),
+          timeoutMs: 180_000,
+        });
+        rows = page.rows;
+        if (page.total) total = page.total;
+        lastError = page.error;
+      } catch (error) {
+        lastError = error instanceof Error ? error.message : "Hermes request failed";
+      }
+      if (!lastError) break;
+    }
+    if (lastError) {
+      if (!remotes.length) throw new Error(lastError);
       break;
     }
-    if (reportedTotal) total = reportedTotal;
     let fresh = 0;
     for (const row of rows) {
       if (seen.has(row.remoteId)) continue;

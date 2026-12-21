@@ -8,7 +8,7 @@ import { COLLECTIONS, type CronJobDoc } from "@/lib/schema";
 import { Timestamp } from "@/lib/db/admin-shim";
 
 const STALE_LOCK_MS = 10 * 60 * 1000;
-const FETCH_TIMEOUT_MS = 4 * 60 * 1000;
+const FETCH_TIMEOUT_MS = 8 * 60 * 1000;
 
 export interface RunResult {
   job: string;
