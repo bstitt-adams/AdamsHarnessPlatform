@@ -1,0 +1,37 @@
+{
+  "$schema": "https://developer.microsoft.com/en-us/json-schemas/teams/v1.16/MicrosoftTeams.schema.json",
+  "manifestVersion": "1.16",
+  "version": "1.0.0",
+  "id": "TEAMS_BOT_APP_ID",
+  "developer": {
+    "name": "Adams Electric Company",
+    "websiteUrl": "https://adams-electric.com",
+    "privacyUrl": "https://adams-electric.com",
+    "termsOfUseUrl": "https://adams-electric.com"
+  },
+  "name": {
+    "short": "Jarvis",
+    "full": "Jarvis — Adams Platform Assistant"
+  },
+  "description": {
+    "short": "Chat with the Adams Platform — tasks, orders, ideas, and records.",
+    "full": "Jarvis answers questions and manages your personal platform records (tasks, assets, orders, ideas) from inside Teams. Writes require an explicit /confirm command."
+  },
+  "icons": {
+    "outline": "outline.png",
+    "color": "color.png"
+  },
+  "accentColor": "#1e40af",
+  "bots": [
+    {
+      "botId": "TEAMS_BOT_APP_ID",
+      "scopes": ["personal"],
+      "supportsFiles": false,
+      "isNotificationOnly": false
+    }
+  ],
+  "permissions": ["identity"],
+  "validDomains": [
+    "adams-platform.delightfulground-f63f4c08.eastus2.azurecontainerapps.io"
+  ]
+}
