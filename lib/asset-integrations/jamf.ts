@@ -49,7 +49,7 @@ function mapComputer(item: JsonRecord): RemoteAsset {
 function mapMobile(item: JsonRecord): RemoteAsset {
   const general = asRecord(item.general);
   const hardware = asRecord(item.hardware);
-  const location = asRecord(item.location);
+  const location = asRecord(item.userAndLocation ?? item.location);
   return {
     provider: "jamf",
     remoteType: "jamfMobile",
@@ -165,7 +165,7 @@ export class JamfClient implements AssetManagementProviderClient {
     }
     if ((kind === "all" || kind === "allMobile" || kind === "mobile") && this.config.syncMobileDevices) {
       const mobilePage = kind === "mobile" || kind === "allMobile" ? pageNumber : 0;
-      const data = asRecord(await this.api(`/api/v2/mobile-devices/detail?section=GENERAL&section=HARDWARE&section=LOCATION&page=${mobilePage}&page-size=${kind === "mobile" && mobilePage === 0 ? 1 : 100}&exception-handling=LENIENT`, {}, "read"));
+      const data = asRecord(await this.api(`/api/v2/mobile-devices/detail?section=GENERAL&section=HARDWARE&section=USER_AND_LOCATION&page=${mobilePage}&page-size=${kind === "mobile" && mobilePage === 0 ? 1 : 100}&exception-handling=LENIENT`, {}, "read"));
       const results = Array.isArray(data.results) ? data.results as JsonRecord[] : [];
       assets.push(...results.map(mapMobile).filter((asset) => asset.remoteId));
       if ((kind === "mobile" || kind === "allMobile" || kind === "all") && results.length >= 100) return { assets, nextCursor: `${kind === "mobile" ? "mobile" : "allMobile"}:${mobilePage + 1}` };
