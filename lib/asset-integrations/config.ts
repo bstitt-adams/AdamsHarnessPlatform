@@ -1,11 +1,12 @@
 import { adminDb } from "@/lib/firebase-admin";
-import type { AssetIntegrationConfig } from "./types";
+import type { AssetIntegrationConfig, AssetSourceMode } from "./types";
 
 const SECRETS_DOC = "assetManagement";
 
 export const defaultAssetIntegrationConfig: AssetIntegrationConfig = {
   jamf: {
     enabled: false,
+    source: "auto",
     baseUrl: "",
     clientId: "",
     clientSecret: "",
@@ -16,6 +17,7 @@ export const defaultAssetIntegrationConfig: AssetIntegrationConfig = {
   },
   ninjaOne: {
     enabled: false,
+    source: "auto",
     region: "app",
     baseUrl: "",
     clientId: "",
@@ -40,11 +42,16 @@ export function ninjaBaseUrl(region?: string, explicit?: string) {
   return `https://${host}.ninjarmm.com`;
 }
 
+function sourceOrDefault(value: unknown): AssetSourceMode {
+  return value === "direct" || value === "hermes" ? value : "auto";
+}
+
 export async function resolveAssetIntegrationConfig(): Promise<AssetIntegrationConfig> {
   const envConfig: AssetIntegrationConfig = {
     jamf: {
       ...defaultAssetIntegrationConfig.jamf,
       enabled: Boolean(process.env.JAMF_CLIENT_ID && process.env.JAMF_CLIENT_SECRET),
+      source: sourceOrDefault(process.env.JAMF_SOURCE || process.env.ASSET_INTEGRATION_SOURCE),
       baseUrl: (process.env.JAMF_BASE_URL || "").replace(/\/+$/, ""),
       clientId: process.env.JAMF_CLIENT_ID || "",
       clientSecret: process.env.JAMF_CLIENT_SECRET || "",
@@ -52,6 +59,7 @@ export async function resolveAssetIntegrationConfig(): Promise<AssetIntegrationC
     ninjaOne: {
       ...defaultAssetIntegrationConfig.ninjaOne,
       enabled: Boolean(process.env.NINJAONE_CLIENT_ID && process.env.NINJAONE_CLIENT_SECRET),
+      source: sourceOrDefault(process.env.NINJAONE_SOURCE || process.env.ASSET_INTEGRATION_SOURCE),
       region: process.env.NINJAONE_REGION || "app",
       baseUrl: ninjaBaseUrl(process.env.NINJAONE_REGION, process.env.NINJAONE_BASE_URL),
       clientId: process.env.NINJAONE_CLIENT_ID || "",

@@ -10,6 +10,7 @@ import {
   type UserAssetDoc,
 } from "@/lib/schema";
 import { errorPayload } from "./errors";
+import { listRemoteAssetsViaHermes } from "./hermes-remote";
 import { normalizeKey, remoteToAssetFields, toAssetPushPayload } from "./mapper";
 import { matchRemoteOwner } from "./member-match";
 import { getProviderClient, providerCapabilities, providerLabel } from "./providers";
@@ -105,16 +106,26 @@ export async function getTeamMemberForAsset(asset: UserAssetDoc) {
 }
 
 export async function listRemoteAssets(provider: AssetProvider, config: AssetIntegrationConfig, maxPages = 10) {
-  const client = getProviderClient(provider, config);
-  const assets: RemoteAsset[] = [];
-  let cursor = "";
-  for (let page = 0; page < maxPages; page++) {
-    const result = await client.listDevices(cursor);
-    assets.push(...result.assets);
-    if (!result.nextCursor) break;
-    cursor = result.nextCursor;
+  const providerConfig = provider === "jamf" ? config.jamf : config.ninjaOne;
+  const mode = providerConfig.source || "auto";
+  if (mode === "hermes" || (mode === "auto" && !providerConfig.enabled)) {
+    return listRemoteAssetsViaHermes(provider);
   }
-  return assets;
+  try {
+    const client = getProviderClient(provider, config);
+    const assets: RemoteAsset[] = [];
+    let cursor = "";
+    for (let page = 0; page < maxPages; page++) {
+      const result = await client.listDevices(cursor);
+      assets.push(...result.assets);
+      if (!result.nextCursor) break;
+      cursor = result.nextCursor;
+    }
+    return assets;
+  } catch (error) {
+    if (mode === "direct") throw error;
+    return listRemoteAssetsViaHermes(provider);
+  }
 }
 
 function remoteMatchesAsset(remote: RemoteAsset, asset: UserAssetDoc) {

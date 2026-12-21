@@ -14,9 +14,12 @@ export interface IntegrationRemediationError {
   retryable: boolean;
 }
 
+export type AssetSourceMode = "auto" | "direct" | "hermes";
+
 export interface AssetIntegrationConfig {
   jamf: {
     enabled: boolean;
+    source?: AssetSourceMode;
     baseUrl: string;
     clientId: string;
     clientSecret: string;
@@ -27,6 +30,7 @@ export interface AssetIntegrationConfig {
   };
   ninjaOne: {
     enabled: boolean;
+    source?: AssetSourceMode;
     region: string;
     baseUrl: string;
     clientId: string;

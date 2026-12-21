@@ -30,9 +30,11 @@ export async function GET(request: NextRequest) {
   }
 
   const config = await resolveAssetIntegrationConfig();
+  // A provider is runnable when direct creds exist OR the source isn't pinned
+  // to direct (auto/hermes route through the Hermes agent's own integrations).
   const providers: { provider: AssetProvider; enabled: boolean }[] = [
-    { provider: "jamf", enabled: config.jamf.enabled },
-    { provider: "ninjaOne", enabled: config.ninjaOne.enabled },
+    { provider: "jamf", enabled: config.jamf.enabled || (config.jamf.source || "auto") !== "direct" },
+    { provider: "ninjaOne", enabled: config.ninjaOne.enabled || (config.ninjaOne.source || "auto") !== "direct" },
   ];
   const enabled = providers.filter((p) => p.enabled);
   if (!enabled.length) {

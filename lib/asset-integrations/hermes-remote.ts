@@ -9,7 +9,8 @@
  */
 import { z } from "zod";
 import { requestHermesStructured } from "@/lib/hermes/client";
-import type { AssetProvider } from "@/lib/schema";
+import type { AssetProvider, AssetRemoteType } from "@/lib/schema";
+import type { RemoteAsset } from "./types";
 
 export interface HermesRemoteRow {
   remoteType: string;
@@ -67,19 +68,16 @@ const PROVIDER_HINTS: Record<AssetProvider, { label: string; kinds: string; type
   },
 };
 
-/**
- * Ask Hermes to search the provider's inventory. `query` may be empty (returns
- * a first page). Throws on transport/parse failure — callers should surface
- * `error` fields from Hermes as messages, not crashes.
- */
-export async function searchRemoteViaHermes(
+async function fetchHermesRows(
   provider: AssetProvider,
-  query: string,
-  maxResults = 50,
+  { query = "", excludeIds = [], maxResults = 50 }: { query?: string; excludeIds?: string[]; maxResults?: number },
 ): Promise<{ rows: HermesRemoteRow[]; total?: number; error?: string }> {
   const hint = PROVIDER_HINTS[provider];
   const qPart = query.trim()
     ? `matching "${query.trim()}" (match against device name, serial number, owner/user name, model, or asset tag)`
+    : "";
+  const excludePart = excludeIds.length
+    ? ` Exclude records already returned (ids: ${excludeIds.slice(-400).join(", ")}).`
     : "";
 
   const { data } = await requestHermesStructured({
@@ -91,7 +89,7 @@ export async function searchRemoteViaHermes(
       {
         role: "user",
         content:
-          `Using your ${hint.label} integration, fetch up to ${maxResults} ${hint.kinds} ${qPart}. ` +
+          `Using your ${hint.label} integration, fetch up to ${maxResults} ${hint.kinds} ${qPart}.${excludePart} ` +
           `Reply JSON: {"devices":[{"id":remote record id as string,"displayName":device name,"serialNumber","assetTag","manufacturer","model","status","ownerName":assigned person's name if any,"ownerEmail","ownerUid","type":device class,"lastContact"}],"total":approximate_total_count} ` +
           `or {"devices":[],"error":"reason"}. Omit a field or use null when the source lacks it.`,
       },
@@ -127,4 +125,77 @@ export async function searchRemoteViaHermes(
     .filter((r): r is HermesRemoteRow => r !== null);
 
   return { rows, total: data.total ?? undefined };
+}
+
+/**
+ * Ask Hermes to search the provider's inventory. `query` may be empty (returns
+ * a first page). Throws on transport/parse failure — callers should surface
+ * `error` fields from Hermes as messages, not crashes.
+ */
+export async function searchRemoteViaHermes(
+  provider: AssetProvider,
+  query: string,
+  maxResults = 50,
+): Promise<{ rows: HermesRemoteRow[]; total?: number; error?: string }> {
+  return fetchHermesRows(provider, { query, maxResults });
+}
+
+function hermesRemoteType(provider: AssetProvider, row: HermesRemoteRow): AssetRemoteType {
+  if (provider === "jamf") {
+    return /computer|mac|laptop|desktop/i.test(row.deviceType || "") ? "jamfComputer" : "jamfMobile";
+  }
+  if (/staged/i.test(row.deviceType || row.status || "")) return "ninjaStaged";
+  if (/unmanaged/i.test(row.deviceType || row.status || "")) return "ninjaUnmanaged";
+  return "ninjaManaged";
+}
+
+/**
+ * Page through the provider's full inventory via Hermes agent turns (the agent
+ * holds the working credentials). Each turn asks for the next batch excluding
+ * ids already returned; stops when the batch comes back empty, `total` is
+ * reached, or the turn cap is hit.
+ */
+export async function listRemoteAssetsViaHermes(
+  provider: AssetProvider,
+  { maxResults = 200, maxTurns = 5 }: { maxResults?: number; maxTurns?: number } = {},
+): Promise<RemoteAsset[]> {
+  const seen = new Set<string>();
+  const remotes: RemoteAsset[] = [];
+  let total: number | undefined;
+
+  for (let turn = 0; turn < maxTurns; turn++) {
+    const { rows, total: reportedTotal, error } = await fetchHermesRows(provider, {
+      maxResults,
+      excludeIds: remotes.map((r) => r.remoteId),
+    });
+    if (error) {
+      if (!remotes.length) throw new Error(error);
+      break;
+    }
+    if (reportedTotal) total = reportedTotal;
+    let fresh = 0;
+    for (const row of rows) {
+      if (seen.has(row.remoteId)) continue;
+      seen.add(row.remoteId);
+      fresh++;
+      remotes.push({
+        provider,
+        remoteType: hermesRemoteType(provider, row),
+        remoteId: row.remoteId,
+        displayName: row.displayName,
+        serialNumber: row.serialNumber,
+        assetTag: row.assetTag,
+        manufacturer: row.manufacturer,
+        model: row.model,
+        status: row.status,
+        ownerUid: row.ownerUid,
+        ownerName: row.ownerName,
+        ownerEmail: row.ownerEmail,
+        lastContact: row.lastContact,
+        raw: { ...row },
+      });
+    }
+    if (!fresh || (total && remotes.length >= total)) break;
+  }
+  return remotes;
 }

@@ -44,7 +44,10 @@ export async function runCronJob(
 
   let result: RunResult;
   try {
-    const res = await fetch(`${origin}${job.endpoint}`, {
+    // Job endpoints live in this same process; loopback is reachable even when
+    // the public ingress FQDN isn't (egress restrictions, odd Host headers).
+    const base = process.env.CRON_INTERNAL_BASE_URL || `http://127.0.0.1:${process.env.PORT || 3000}`;
+    const res = await fetch(`${base}${job.endpoint}`, {
       headers: { authorization: `Bearer ${secret}` },
       signal: AbortSignal.timeout(FETCH_TIMEOUT_MS),
       cache: "no-store",
