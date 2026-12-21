@@ -75,14 +75,21 @@ export class NinjaOneClient implements AssetManagementProviderClient {
     const cacheKey = `${this.baseUrl}:${this.config.clientId}`;
     const cached = tokenCache.get(cacheKey);
     if (cached && cached.expiresAt > Date.now() + 30_000) return cached.token;
-    let response: Response;
-    try {
-      response = await fetch(`${this.baseUrl}/ws/oauth/token`, {
+    const requestToken = async (scope: string) =>
+      fetch(`${this.baseUrl}/ws/oauth/token`, {
         method: "POST",
         headers: { "Content-Type": "application/x-www-form-urlencoded", Accept: "application/json" },
-        body: new URLSearchParams({ grant_type: "client_credentials", client_id: this.config.clientId, client_secret: this.config.clientSecret, scope: "monitoring management" }),
+        body: new URLSearchParams({ grant_type: "client_credentials", client_id: this.config.clientId, client_secret: this.config.clientSecret, ...(scope ? { scope } : {}) }),
         signal: AbortSignal.timeout(15_000),
       });
+    let response: Response;
+    try {
+      response = await requestToken("monitoring management");
+      // Read-only API clients reject the management scope — retry without it.
+      if (response.status === 400) {
+        const probe = asRecord(await response.clone().json().catch(() => ({})));
+        if (probe.error === "invalid_scope") response = await requestToken("monitoring");
+      }
     } catch {
       throw new AssetIntegrationError("ninjaOne", "authenticate", `Cannot reach ${this.baseUrl}.`, [
         "Verify the NinjaOne Region setting matches your tenant. Valid hosts include app, us2, us3, eu, ca, and oc (e.g. https://us2.ninjarmm.com).",
