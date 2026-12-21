@@ -87,12 +87,17 @@ function whereSql(w: WhereClause, params: unknown[]): string {
   }
 }
 
+/** ors: groups are OR'd; each group's clauses are ANDed (matches Filter.or
+ *  whose arguments may themselves be Filter.and clauses). */
+function orsSql(q: QuerySpec, params: unknown[]): string[] {
+  const groups = (q.ors ?? []).filter((g) => g.length);
+  if (!groups.length) return [];
+  return [`(${groups.map((g) => `(${g.map((w) => whereSql(w, params)).join(" AND ")})`).join(" OR ")})`];
+}
+
 export function countSql(q: QuerySpec): { sql: string; params: unknown[] } {
   const params: unknown[] = [q.collection];
-  const where = q.wheres.map((w) => whereSql(w, params));
-  for (const group of q.ors ?? []) {
-    if (group.length) where.push(`(${group.map((w) => whereSql(w, params)).join(" OR ")})`);
-  }
+  const where = [...q.wheres.map((w) => whereSql(w, params)), ...orsSql(q, params)];
   let sql = `SELECT COUNT(*)::int AS count FROM documents WHERE collection = $1`;
   if (where.length) sql += ` AND ${where.join(" AND ")}`;
   return { sql, params };
@@ -100,10 +105,7 @@ export function countSql(q: QuerySpec): { sql: string; params: unknown[] } {
 
 export function queryToSql(q: QuerySpec): { sql: string; params: unknown[] } {
   const params: unknown[] = [q.collection];
-  const where = q.wheres.map((w) => whereSql(w, params));
-  for (const group of q.ors ?? []) {
-    if (group.length) where.push(`(${group.map((w) => whereSql(w, params)).join(" OR ")})`);
-  }
+  const where = [...q.wheres.map((w) => whereSql(w, params)), ...orsSql(q, params)];
   const order = q.orderBys.length
     ? q.orderBys.map((o) => `${fieldPath(o.field)} ${o.dir === "desc" ? "DESC" : "ASC"}`).join(", ") + ", id"
     : "id";
