@@ -80,7 +80,7 @@ export class NinjaOneClient implements AssetManagementProviderClient {
         method: "POST",
         headers: { "Content-Type": "application/x-www-form-urlencoded", Accept: "application/json" },
         body: new URLSearchParams({ grant_type: "client_credentials", client_id: this.config.clientId, client_secret: this.config.clientSecret, ...(scope ? { scope } : {}) }),
-        signal: AbortSignal.timeout(15_000),
+        signal: AbortSignal.timeout(15_000), cache: "no-store",
       });
     let response: Response;
     try {
@@ -119,7 +119,7 @@ export class NinjaOneClient implements AssetManagementProviderClient {
       response = await fetch(`${this.baseUrl}/ws/v2${path}`, {
         ...init,
         headers: { Authorization: `Bearer ${bearer}`, Accept: "application/json", ...(init.body ? { "Content-Type": "application/json" } : {}), ...init.headers },
-        signal: AbortSignal.timeout(30_000),
+        signal: AbortSignal.timeout(30_000), cache: "no-store",
       });
     } catch {
       throw new AssetIntegrationError("ninjaOne", operation, `Cannot reach ${this.baseUrl}.`, [

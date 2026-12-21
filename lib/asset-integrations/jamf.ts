@@ -90,7 +90,7 @@ export class JamfClient implements AssetManagementProviderClient {
           method: "POST",
           headers: { "Content-Type": "application/x-www-form-urlencoded", Accept: "application/json" },
           body: new URLSearchParams({ grant_type: "client_credentials", client_id: this.config.clientId, client_secret: this.config.clientSecret }),
-          signal: AbortSignal.timeout(15_000),
+          signal: AbortSignal.timeout(15_000), cache: "no-store",
         });
       } catch {
         throw new AssetIntegrationError("jamf", "authenticate", `Cannot reach ${this.baseUrl}.`, [
@@ -124,7 +124,7 @@ export class JamfClient implements AssetManagementProviderClient {
       response = await fetch(`${this.baseUrl}${path}`, {
         ...init,
         headers: { Authorization: `Bearer ${bearer}`, Accept: "application/json", ...(init.body ? { "Content-Type": "application/json" } : {}), ...init.headers },
-        signal: AbortSignal.timeout(30_000),
+        signal: AbortSignal.timeout(30_000), cache: "no-store",
       });
     } catch {
       throw new AssetIntegrationError("jamf", operation, `Cannot reach ${this.baseUrl}.`, [
@@ -159,6 +159,7 @@ export class JamfClient implements AssetManagementProviderClient {
     if ((kind === "all" || kind === "computer") && this.config.syncComputers) {
       const data = asRecord(await this.api(`/api/v4/computers-inventory?section=GENERAL&section=HARDWARE&section=USER_AND_LOCATION&section=PURCHASING&page=${pageNumber}&page-size=${kind === "computer" && pageNumber === 0 ? 1 : 100}`, {}, "read"));
       const results = Array.isArray(data.results) ? data.results as JsonRecord[] : [];
+      console.log(`[jamf] computers page=${pageNumber} totalCount=${data.totalCount} results=${results.length}`);
       assets.push(...results.map(mapComputer).filter((asset) => asset.remoteId));
       if (kind === "computer" && results.length >= 100) return { assets, nextCursor: `computer:${pageNumber + 1}` };
       if (kind === "all" && results.length >= 100) return { assets, nextCursor: `all:${pageNumber + 1}` };
@@ -167,6 +168,7 @@ export class JamfClient implements AssetManagementProviderClient {
       const mobilePage = kind === "mobile" || kind === "allMobile" ? pageNumber : 0;
       const data = asRecord(await this.api(`/api/v2/mobile-devices/detail?section=GENERAL&section=HARDWARE&section=USER_AND_LOCATION&page=${mobilePage}&page-size=${kind === "mobile" && mobilePage === 0 ? 1 : 100}&exception-handling=LENIENT`, {}, "read"));
       const results = Array.isArray(data.results) ? data.results as JsonRecord[] : [];
+      console.log(`[jamf] mobile page=${mobilePage} totalCount=${data.totalCount} results=${results.length} keys=${Object.keys(data).slice(0, 5).join(",")}`);
       assets.push(...results.map(mapMobile).filter((asset) => asset.remoteId));
       if ((kind === "mobile" || kind === "allMobile" || kind === "all") && results.length >= 100) return { assets, nextCursor: `${kind === "mobile" ? "mobile" : "allMobile"}:${mobilePage + 1}` };
     }
