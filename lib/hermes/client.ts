@@ -188,10 +188,16 @@ export async function requestHermesStructured<T>(
       }),
       signal: AbortSignal.timeout(input.timeoutMs ?? REQUEST_TIMEOUT_MS),
     });
-  } catch {
+  } catch (err) {
+    const cause = (err as { cause?: { code?: string; message?: string } } | null)?.cause;
+    const detail = [
+      err instanceof Error ? `${err.name}: ${err.message}` : String(err),
+      cause?.code,
+      cause?.message,
+    ].filter(Boolean).join(" | ");
     throw new HermesError(
       "upstream",
-      "Hermes request failed or timed out.",
+      `Hermes request failed or timed out. (${detail}) [${config.url}]`,
     );
   }
 
