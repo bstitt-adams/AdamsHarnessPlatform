@@ -14,10 +14,11 @@ import {
   AlertCircle,
   Filter,
 } from "lucide-react";
-import { db } from "@/lib/firebase";
+import { auth, db } from "@/lib/firebase";
 import { collection, query, orderBy, getDocs, doc, updateDoc, addDoc, Timestamp } from "@/lib/db/client-shim";
 import { COLLECTIONS } from "@/lib/schema";
 import { logTaskCreated, logTaskCompleted } from "@/lib/activity-logger";
+import { useUserProfile } from "@/contexts/user-profile-context";
 
 interface TaskItem {
   id: string;
@@ -43,6 +44,7 @@ function getRelativeDate(date: Date): string {
 }
 
 export default function TasksPage() {
+  const { linkedTeamMember, profile } = useUserProfile();
   const [tasks, setTasks] = useState<TaskItem[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [filter, setFilter] = useState<"all" | "pending" | "complete">("all");
@@ -121,6 +123,13 @@ export default function TasksPage() {
         description: newTaskTitle,
         status: "pending",
         priority: "medium",
+        // Owner fields so the task appears on the creator's My Tasks,
+        // My Calendar, and Telegram personal scope.
+        ownerId: linkedTeamMember?.id || auth?.currentUser?.uid || "",
+        ownerName: linkedTeamMember
+          ? `${linkedTeamMember.firstName} ${linkedTeamMember.lastName}`.trim()
+          : profile.email || "",
+        ownerEmail: (linkedTeamMember?.emailPrimary || profile.email || "").toLowerCase(),
         dueDate: Timestamp.fromDate(new Date(Date.now() + 7 * 24 * 60 * 60 * 1000)), // 1 week from now
         createdAt: Timestamp.now(),
       };

@@ -87,6 +87,7 @@ export const SIDEBAR_FEATURES = {
 
   // My Mission Critical (User-scoped)
   myTasks: { label: "My Tasks", section: "myMissionCritical", href: "/portal/my-tasks" },
+  myCalendar: { label: "My Calendar", section: "myMissionCritical", href: "/portal/my-calendar" },
   myAssets: { label: "My Assets", section: "myMissionCritical", href: "/portal/my-assets" },
   myTrainingAndCerts: { label: "My Training and Certs", section: "myMissionCritical", href: "/portal/my-training" },
   myOrders: { label: "My Orders", section: "myMissionCritical", href: "/portal/my-orders" },
@@ -225,6 +226,7 @@ export const DEFAULT_ROLE_VISIBILITY: Record<UserRole, {
       orderTracking: true,
       mindchukClone: true,
       myTasks: true,
+      myCalendar: true,
       myAssets: true,
       myTrainingAndCerts: true,
       myOrders: true,
@@ -312,6 +314,7 @@ export const DEFAULT_ROLE_VISIBILITY: Record<UserRole, {
       orderTracking: true,
       mindchukClone: true,
       myTasks: true,
+      myCalendar: true,
       myAssets: true,
       myTrainingAndCerts: true,
       myOrders: true,

@@ -450,28 +450,8 @@ export function MindChukTasksWorkspace({
         updatedAt: Timestamp.now(),
       });
 
-      // If a reminder/due date was specified, also sync to the Adams Master Calendar
-      if (newTaskDueDate) {
-        try {
-          const start = parseLocalYmd(newTaskDueDate);
-          const end = new Date(start.getTime() + 60 * 60 * 1000);
-          await addDoc(collection(db, COLLECTIONS.CALENDAR_EVENTS), {
-            title: `${effectiveKind === "reminder" ? "Reminder" : "Task"}: ${rawText.slice(0, 80)}`,
-            description: `MindChuk capture for ${viewedName}${combinedTags.length ? ` · Tags: #${combinedTags.join(" #")}` : ""}`,
-            startDate: Timestamp.fromDate(start),
-            endDate: Timestamp.fromDate(end),
-            allDay: true,
-            type: "todo",
-            color: "#22c55e",
-            attendees: [viewedName],
-            createdAt: Timestamp.now(),
-            updatedAt: Timestamp.now(),
-          });
-        } catch {
-          // non-blocking
-        }
-      }
-
+      // Personal tasks surface on the user's own My Calendar page — they are
+      // no longer mirrored onto the shared master calendar.
       setCaptureText("");
       setCaptureTagsInput("");
       setNewTaskDueDate("");

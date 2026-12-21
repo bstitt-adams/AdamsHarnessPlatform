@@ -164,6 +164,12 @@ const myMissionCriticalItems: { title: string; href: string; icon: React.Element
     featureKey: "myTasks",
   },
   {
+    title: "My Calendar",
+    href: "/portal/my-calendar",
+    icon: Calendar,
+    featureKey: "myCalendar",
+  },
+  {
     title: "My Assets",
     href: "/portal/my-assets",
     icon: Laptop,
