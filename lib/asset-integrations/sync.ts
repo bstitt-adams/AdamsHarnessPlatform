@@ -108,10 +108,7 @@ export async function getTeamMemberForAsset(asset: UserAssetDoc) {
 export async function listRemoteAssets(provider: AssetProvider, config: AssetIntegrationConfig, maxPages = 10) {
   const providerConfig = provider === "jamf" ? config.jamf : config.ninjaOne;
   const mode = providerConfig.source || "auto";
-  if (mode === "hermes" || (mode === "auto" && !providerConfig.enabled)) {
-    return listRemoteAssetsViaHermes(provider);
-  }
-  try {
+  const direct = async () => {
     const client = getProviderClient(provider, config);
     const assets: RemoteAsset[] = [];
     let cursor = "";
@@ -122,9 +119,21 @@ export async function listRemoteAssets(provider: AssetProvider, config: AssetInt
       cursor = result.nextCursor;
     }
     return assets;
+  };
+  if (mode === "direct") return direct();
+  if (mode === "auto" && providerConfig.enabled) {
+    try {
+      return await direct();
+    } catch {
+      return listRemoteAssetsViaHermes(provider);
+    }
+  }
+  // hermes mode, or auto without direct creds — Hermes first, direct as backup.
+  try {
+    return await listRemoteAssetsViaHermes(provider);
   } catch (error) {
-    if (mode === "direct") throw error;
-    return listRemoteAssetsViaHermes(provider);
+    if (!providerConfig.enabled) throw error;
+    return direct();
   }
 }
 

@@ -239,10 +239,24 @@ export async function requestHermesStructured<T>(
   try {
     parsed = JSON.parse(stripFencedJson(content));
   } catch {
-    throw new HermesError(
-      "invalid_response",
-      "Hermes message content was not valid JSON.",
-    );
+    // Agent replies sometimes wrap JSON in prose — fall back to the largest
+    // brace-delimited span in the message.
+    const start = content.indexOf("{");
+    const end = content.lastIndexOf("}");
+    if (start >= 0 && end > start) {
+      try {
+        parsed = JSON.parse(content.slice(start, end + 1));
+      } catch {
+        /* fall through to the error below */
+      }
+    }
+    if (parsed === undefined) {
+      throw new HermesError(
+        "invalid_response",
+        "Hermes message content was not valid JSON.",
+      );
+    }
+  }
   }
 
   const validated = input.schema.safeParse(parsed);
