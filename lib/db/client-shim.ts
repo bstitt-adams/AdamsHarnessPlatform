@@ -157,6 +157,9 @@ async function authHeaders(): Promise<HeadersInit> {
 }
 async function apiGet(path: string) {
   const r = await fetch(`/api/data/${path}`, { headers: await authHeaders() });
+  // A missing doc is a valid result, not an error — callers rely on
+  // snap.exists() === false (Firestore getDoc semantics).
+  if (r.status === 404) return { __missing: true };
   if (!r.ok) throw new Error(`data GET ${path}: ${r.status} ${await r.text()}`);
   return r.json();
 }
@@ -195,7 +198,8 @@ const reviveDoc = (d: DocData | undefined) => (d === undefined ? undefined : (de
 export async function getDoc(ref: fs.DocumentReference): Promise<fs.DocumentSnapshot> {
   if (isPgRef(ref)) {
     const j = await apiGet(ref.path);
-    return new DocSnap(docId(ref.path), reviveDoc(j.data), ref) as unknown as fs.DocumentSnapshot;
+    const data = (j as { __missing?: boolean }).__missing ? undefined : reviveDoc(j.data);
+    return new DocSnap(docId(ref.path), data, ref) as unknown as fs.DocumentSnapshot;
   }
   return fs.getDoc(ref);
 }
