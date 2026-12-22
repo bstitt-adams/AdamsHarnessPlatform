@@ -1329,6 +1329,10 @@ export interface OfficeLocationDoc {
   contactMethods?: Array<{ type: string; label: string; value: string }>;
   status: "active" | "planned" | "inactive";
   notes?: string;
+  /** Geospatial coordinates — populated via the Jobsite Map geocoder or manual entry. */
+  lat?: number;
+  lng?: number;
+  geocodedAt?: Timestamp;
   sourceWorkbook?: string;
   sourceSheet?: string;
   sourceRow?: number;

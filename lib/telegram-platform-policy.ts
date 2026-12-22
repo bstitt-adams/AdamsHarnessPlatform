@@ -58,6 +58,7 @@ export const platformModules: Record<string, PlatformModule> = {
   "module-alerts": { label: "Module Alerts", path: "/portal/module-notifications", collection: "moduleNotifications", fields: ["title", "message", "moduleSlug", "status", "createdAt"] },
   adamsbrain: { label: "AdamsBrain", path: "/portal/adams-brain", collection: "adamsBrains", fields: ["name", "description", "departmentId", "status"] },
   "company-knowledge": { label: "Company Knowledge (handbooks, SOPs, uploaded documents)", path: "/portal/adams-brain", qa: true, allUsers: true, fields: [], unavailable: "Ask a question about company handbooks or documents — put the full question in search." },
+  jobsites: { label: "Jobsites & Locations", path: "/portal/jobsite-map", collection: "officeLocations", allUsers: true, fields: ["name", "locationType", "status", "addressLine1", "city", "state", "phone", "contactName", "contactPhone", "notes"] },
   "ai-workforce": { label: "AI Workforce", path: "/portal/ai-workforce", collection: "aiEmployees", fields: ["name", "title", "role", "description", "isActive"] },
   "safety-calendar": { label: "Safety Calendar", path: "/safety-calendar", collection: "siteCalendarItems", fields: ["siteId", "title", "description", "date", "time", "location", "assignee"] },
   certifications: { label: "Certification Tracker", path: "/portal/admin/certification-tracker", collection: "userTrainingCerts", fields: ["userName", "teamMemberId", "trainingTitle", "issuingOrganization", "completionDate", "expirationDate", "trainingHours"] },

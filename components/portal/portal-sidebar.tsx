@@ -104,6 +104,7 @@ import {
   UserPlus,
   MonitorSmartphone,
   Globe,
+  MapPin,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 
@@ -117,6 +118,12 @@ const projectManagementItems: { title: string; href: string; icon: React.Element
     href: "/portal/solutions",
     icon: FileText,
     featureKey: "solutions",
+  },
+  {
+    title: "Jobsite Map",
+    href: "/portal/jobsite-map",
+    icon: MapPin,
+    featureKey: "jobsiteMap",
   },
   {
     title: "Modules",
