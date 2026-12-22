@@ -29,6 +29,29 @@ function remoteTypeFor(record: JsonRecord): AssetRemoteType {
   return "ninjaManaged";
 }
 
+/**
+ * "adams-electric\TangieHenry" → "Tangie Henry" — lastLoggedInUser is the
+ * strongest owner signal on devices with no assigned NinjaOne end user.
+ * Machine-local accounts (domain === machine's own systemName) and generic
+ * usernames (adams/admin/user…) are ignored.
+ */
+function parseLoggedInUser(raw: unknown, systemName?: string): string | undefined {
+  const value = firstString(raw);
+  if (!value) return undefined;
+  const sep = value.lastIndexOf("\\");
+  const domain = sep > 0 ? value.slice(0, sep) : "";
+  const user = (sep > 0 ? value.slice(sep + 1) : value).trim();
+  if (!user) return undefined;
+  if (domain && systemName && domain.toLowerCase() === systemName.toLowerCase()) return undefined;
+  if (/^(adams|admin|administrator|user|svc|service|itadmin|helpdesk|test|default|public|guest|system)$/i.test(user)) return undefined;
+  const spaced = user
+    .replace(/([a-z0-9])([A-Z])/g, "$1 $2")
+    .replace(/[._-]+/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+  return spaced || undefined;
+}
+
 function mapDevice(item: JsonRecord): RemoteAsset {
   const owner = asRecord(item.assignedOwner);
   const references = asRecord(item.references);
@@ -47,7 +70,9 @@ function mapDevice(item: JsonRecord): RemoteAsset {
     status: firstString(item.status, item.approvalStatus, item.maintenance) || "active",
     approvalStatus: firstString(item.approvalStatus),
     ownerUid: firstString(item.assignedOwnerUid, owner.uid),
-    ownerName: [firstString(owner.firstName), firstString(owner.lastName)].filter(Boolean).join(" ") || undefined,
+    ownerName:
+      [firstString(owner.firstName), firstString(owner.lastName)].filter(Boolean).join(" ") ||
+      parseLoggedInUser(item.lastLoggedInUser, firstString(item.systemName)),
     ownerEmail: firstString(owner.email, references && firstString(asRecord(references.assignedOwner).email)),
     organizationId: firstNumber(item.organizationId),
     locationId: firstNumber(item.locationId),
