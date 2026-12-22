@@ -228,7 +228,7 @@ export async function runInboundSync(provider: AssetProvider, config: AssetInteg
   const results: NonNullable<AssetSyncRunDoc["results"]> = [];
   try {
     const [remotes, assetsSnap, membersSnap] = await Promise.all([
-      listRemoteAssets(provider, config, 10),
+      listRemoteAssets(provider, config, 50),
       adminDb.collection(COLLECTIONS.USER_ASSETS).get(),
       adminDb.collection(COLLECTIONS.TEAM_MEMBERS).get(),
     ]);

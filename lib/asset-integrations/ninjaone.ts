@@ -116,7 +116,7 @@ export class NinjaOneClient implements AssetManagementProviderClient {
     const bearer = await this.token();
     let response: Response;
     try {
-      response = await fetch(`${this.baseUrl}/ws/v2${path}`, {
+      response = await fetch(`${this.baseUrl}/v2${path}`, {
         ...init,
         headers: { Authorization: `Bearer ${bearer}`, Accept: "application/json", ...(init.body ? { "Content-Type": "application/json" } : {}), ...init.headers },
         signal: AbortSignal.timeout(30_000), cache: "no-store",
