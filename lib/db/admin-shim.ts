@@ -216,6 +216,7 @@ class TxAdapter {
 export interface AdminDbLike {
   collection(name: string): CollectionRef;
   doc(path: string): DocRef;
+  getAll(...refs: DocRef[]): Promise<DocSnapshot[]>;
   batch(): PgWriteBatch;
   runTransaction<T>(fn: (tx: TxAdapter) => Promise<T>): Promise<T>;
   listCollections?(): Promise<CollectionRef[]>;
@@ -226,6 +227,11 @@ export const pgAdminDb: AdminDbLike = {
   doc(path: string) {
     const idx = path.lastIndexOf("/");
     return new DocRef(path.slice(0, idx), path.slice(idx + 1));
+  },
+  getAll(...refs: DocRef[]) {
+    // Firestore getAll(...refs) → one DocumentSnapshot per ref (exists=false
+    // for missing docs). Parallel single-doc reads keep the shim honest.
+    return Promise.all(refs.map((r) => r.get()));
   },
   batch() { return new PgWriteBatch(); },
   runTransaction<T>(fn: (tx: TxAdapter) => Promise<T>) {
