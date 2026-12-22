@@ -25,8 +25,9 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Badge } from "@/components/ui/badge";
-import { CalendarDays, Clock, Loader2 } from "lucide-react";
+import { CalendarDays, Clock, Loader2, Plug } from "lucide-react";
 import { showError, showSuccess } from "@/lib/toast";
+import { adamsFetch } from "@/lib/adams-harness/client-api";
 
 interface TaskDoc {
   id: string;
@@ -35,6 +36,16 @@ interface TaskDoc {
   completed: boolean;
   priority: string;
   dueDate: Date | null;
+}
+
+interface OutlookEvent {
+  id: string;
+  title: string;
+  start: string;
+  end: string;
+  timeZone: string;
+  location: string;
+  isOnlineMeeting: boolean;
 }
 
 const parseLocalYmd = (ymd: string): Date => {
@@ -47,6 +58,9 @@ export default function MyCalendarPage() {
   const [tasks, setTasks] = useState<TaskDoc[]>([]);
   const [loading, setLoading] = useState(true);
   const [scheduleDates, setScheduleDates] = useState<Record<string, string>>({});
+  const [outlookEvents, setOutlookEvents] = useState<OutlookEvent[]>([]);
+  const [outlookConnected, setOutlookConnected] = useState<boolean | null>(null);
+  const [showOutlook, setShowOutlook] = useState(true);
 
   // Same ownership resolution as the My Tasks workspace
   const viewedName = linkedTeamMember
@@ -106,12 +120,37 @@ export default function MyCalendarPage() {
     void loadTasks();
   }, [loadTasks]);
 
+  const loadOutlook = useCallback(async () => {
+    try {
+      const start = new Date();
+      start.setDate(start.getDate() - 120);
+      const end = new Date();
+      end.setDate(end.getDate() + 240);
+      const response = await adamsFetch(
+        `/api/calendar/my-events?start=${encodeURIComponent(start.toISOString())}&end=${encodeURIComponent(end.toISOString())}`
+      );
+      if (!response.ok) {
+        setOutlookConnected(false);
+        return;
+      }
+      const body = await response.json();
+      setOutlookConnected(Boolean(body.connected));
+      setOutlookEvents(Array.isArray(body.events) ? body.events : []);
+    } catch {
+      setOutlookConnected(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    void loadOutlook();
+  }, [loadOutlook]);
+
   const today = new Date();
   today.setHours(0, 0, 0, 0);
 
   const events: CalendarEventData[] = useMemo(
-    () =>
-      tasks
+    () => [
+      ...tasks
         .filter((t) => t.dueDate)
         .map((t) => {
           const overdue = t.dueDate! < today && !t.completed;
@@ -132,8 +171,22 @@ export default function MyCalendarPage() {
                   : "#22c55e",
           };
         }),
+      ...(showOutlook
+        ? outlookEvents.map((e) => ({
+            id: `outlook:${e.id}`,
+            title: e.title,
+            description: `Outlook${e.location ? ` · ${e.location}` : ""}${e.isOnlineMeeting ? " · Teams meeting" : ""}`,
+            // Graph calendarView returns naive local dateTimes — parse as local.
+            startDate: new Date(e.start.replace(/\.(\d{3})\d+$/, ".$1")),
+            endDate: new Date(e.end.replace(/\.(\d{3})\d+$/, ".$1")),
+            allDay: false,
+            type: "meeting" as const,
+            color: "#2563eb",
+          }))
+        : []),
+    ],
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [tasks],
+    [tasks, outlookEvents, showOutlook],
   );
 
   const handleEventCreate = async (event: Omit<CalendarEventData, "id">) => {
@@ -162,7 +215,7 @@ export default function MyCalendarPage() {
   };
 
   const handleEventUpdate = async (id: string, updates: Partial<CalendarEventData>) => {
-    if (!db) return;
+    if (!db || id.startsWith("outlook:")) return;
     try {
       const patch: Record<string, unknown> = { updatedAt: Timestamp.now() };
       if (updates.title) patch.description = updates.title;
@@ -176,7 +229,7 @@ export default function MyCalendarPage() {
   };
 
   const handleEventDelete = async (id: string) => {
-    if (!db) return;
+    if (!db || id.startsWith("outlook:")) return;
     try {
       await deleteDoc(doc(db, COLLECTIONS.TRACTION_TODOS, id));
       showSuccess("Task removed.");
@@ -230,6 +283,36 @@ export default function MyCalendarPage() {
           <p className="text-sm text-muted-foreground">
             Your tasks by due date — click a day to add one, click a task to edit it.
           </p>
+        </div>
+      </div>
+
+      <div className="flex items-center justify-between rounded-md border bg-card px-4 py-2">
+        <div className="flex items-center gap-3">
+          <span className="inline-block h-3 w-3 rounded-sm" style={{ backgroundColor: "#2563eb" }} />
+          <span className="text-sm font-medium">Outlook calendar</span>
+          {outlookConnected === null ? (
+            <span className="text-xs text-muted-foreground">checking…</span>
+          ) : outlookConnected ? (
+            <span className="text-xs text-muted-foreground">
+              {outlookEvents.length} event{outlookEvents.length === 1 ? "" : "s"} loaded (read-only)
+            </span>
+          ) : (
+            <span className="text-xs text-muted-foreground">not connected</span>
+          )}
+        </div>
+        <div className="flex items-center gap-3">
+          {outlookConnected ? (
+            <label className="flex items-center gap-2 text-sm">
+              <Checkbox checked={showOutlook} onCheckedChange={(v) => setShowOutlook(v === true)} />
+              Show events
+            </label>
+          ) : outlookConnected === false ? (
+            <Button size="sm" variant="outline" asChild>
+              <a href={`/api/auth/microsoft?userId=${encodeURIComponent(linkedTeamMember?.firebaseUid || linkedTeamMember?.entraOid || auth?.currentUser?.uid || currentUid)}&returnUrl=${encodeURIComponent("/portal/my-calendar")}`}>
+                <Plug className="h-3.5 w-3.5 mr-1.5" /> Connect Outlook
+              </a>
+            </Button>
+          ) : null}
         </div>
       </div>
 

@@ -23,9 +23,9 @@ export interface TeamsActivity {
 const teamsChannel: BotChannel = {
   name: "teams",
   collections: channelCollections("teams"),
-  // Personal (my-*) modules for everyone; the rest of the catalog is admin-only.
+  // Personal (my-*) + explicitly all-user modules for everyone; the rest of the catalog is admin-only.
   moduleAllowed: (actor, key) =>
-    !!platformModules[key]?.personal || actor.role === "admin" || actor.role === "superadmin",
+    !!platformModules[key]?.personal || !!platformModules[key]?.allUsers || actor.role === "admin" || actor.role === "superadmin",
 };
 
 /**

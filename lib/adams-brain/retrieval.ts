@@ -116,7 +116,7 @@ export async function answerBrainQuestion(
   const refs = sourceIds.map((id) =>
     db.collection(COLLECTIONS.BRAIN_SOURCES).doc(id),
   );
-  const sourceSnaps = await db.getAll(...refs);
+  const sourceSnaps = await Promise.all(refs.map((ref) => ref.get()));
   const sources = new Map<string, BrainSourceDoc>();
   for (const snap of sourceSnaps) {
     if (!snap.exists) continue;

@@ -11,6 +11,7 @@ import { z } from "zod";
 import { FieldPath, Filter, Timestamp, type Firestore } from "@/lib/db/admin-shim";
 import { buildHermesConfig, requestHermesStructured, resolveHermesConfig } from "@/lib/hermes/client";
 import { getAuthorizedModule, validateFormSubmission, validateRecordPatch, validateRecordCompletion, resolvePhotoEvidence, deriveDueAt, deriveAssignment, auditRecordEvent, executeRecordTrigger } from "@/lib/modules/runtime";
+import { queryAnyActiveBrain } from "@/lib/adams-brain/retrieval";
 import type { AuthenticatedActor } from "@/lib/auth/server-auth";
 import type { ModuleRecordDoc } from "@/lib/adams-harness/types";
 import {
@@ -114,13 +115,25 @@ function moduleList(channel: BotChannel, actor: BotActor): string {
   return Object.entries(platformModules)
     .filter(([key]) => channel.moduleAllowed(actor, key))
     .map(([key, module]) =>
-      `${key}: ${module.label} (${module.meta ? "read only, answered by the platform" : module.dynamicModule ? "read/create/update via form schema" : module.create ? "read/create/update" : module.update ? "read/update" : module.collection ? "read only" : "not connected"}) — ${module.path}`,
+      `${key}: ${module.label} (${module.meta ? "read only, answered by the platform" : module.qa ? "knowledge Q&A — action read, put the user's full question in search" : module.dynamicModule ? "read/create/update via form schema" : module.create ? "read/create/update" : module.update ? "read/update" : module.collection ? "read only" : "not connected"}) — ${module.path}`,
     ).join("\n");
 }
 
 async function readRecords(db: Firestore, channel: BotChannel, actor: BotActor, intent: PlatformIntent): Promise<string> {
   const module = getPlatformModule(intent.module);
   if (module.meta) return systemInfoReply(db);
+  if (module.qa) {
+    const question = (intent.search || intent.reply || "").trim();
+    const result = question ? await queryAnyActiveBrain(question) : null;
+    await db.collection(channel.collections.events).add({ channel: channel.name, action: "read", actorUid: actor.uid,
+      module: intent.module, recordId: null, scanned: result?.citations.length ?? 0, returned: result && !result.insufficientEvidence ? 1 : 0, createdAt: Timestamp.now() });
+    if (!question) return "Ask a question and I'll look it up in the company handbooks and uploaded documents.";
+    if (!result || result.insufficientEvidence) {
+      return "No matching information was found in the company handbooks or uploaded documents.";
+    }
+    const citations = result.citations.map((c) => `- ${c.title} (v${c.version})`).join("\n");
+    return `${result.answer}\n\nSources:\n${citations}`;
+  }
   if (!module.collection) return `${module.unavailable}
 ${module.path}`;
   if (module.collection === "moduleRecords") {

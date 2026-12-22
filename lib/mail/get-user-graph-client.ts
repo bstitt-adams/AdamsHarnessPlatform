@@ -3,9 +3,9 @@
  * Refreshes the access token if expired and updates Firestore.
  */
 
-import { doc, getDoc, setDoc, Timestamp } from "@/lib/db/client-shim";
+import { collection, doc, getDoc, getDocs, query, setDoc, Timestamp, where } from "@/lib/db/client-shim";
 import { db } from "@/lib/firebase";
-import { COLLECTIONS, type UserMicrosoftTokenDoc } from "@/lib/schema";
+import { COLLECTIONS, type TeamMemberDoc, type UserMicrosoftTokenDoc } from "@/lib/schema";
 import { MicrosoftGraphClient, refreshMicrosoftToken, type MSGraphConfig } from "@/lib/microsoft-graph";
 import { decryptToken, encryptToken } from "./token-crypto";
 
@@ -38,8 +38,31 @@ export async function getUserGraphClient(userId: string): Promise<GetGraphClient
     throw new Error("Firestore is not initialized");
   }
 
-  const tokenRef = doc(db, COLLECTIONS.USER_MICROSOFT_TOKENS, userId);
-  const tokenSnap = await getDoc(tokenRef);
+  let tokenRef = doc(db, COLLECTIONS.USER_MICROSOFT_TOKENS, userId);
+  let tokenSnap = await getDoc(tokenRef);
+
+  if (!tokenSnap.exists()) {
+    // The token doc may be keyed by the member's other auth id (Firebase uid
+    // vs Entra oid depending on which sign-in path the user took at connect
+    // time). Resolve the member and retry with the alternate id.
+    const members = collection(db, COLLECTIONS.TEAM_MEMBERS);
+    const fields = ["firebaseUid", "authUid", "entraOid"] as const;
+    let member: TeamMemberDoc | null = null;
+    for (const field of fields) {
+      const snap = await getDocs(query(members, where(field, "==", userId)));
+      const first = snap.docs[0];
+      if (first) {
+        member = { id: first.id, ...first.data() } as TeamMemberDoc;
+        break;
+      }
+    }
+    for (const alt of [member?.firebaseUid, member?.authUid, member?.entraOid]) {
+      if (!alt || alt === userId) continue;
+      tokenRef = doc(db, COLLECTIONS.USER_MICROSOFT_TOKENS, alt);
+      tokenSnap = await getDoc(tokenRef);
+      if (tokenSnap.exists()) break;
+    }
+  }
 
   if (!tokenSnap.exists()) {
     throw new Error(`No Microsoft token found for user ${userId}`);
