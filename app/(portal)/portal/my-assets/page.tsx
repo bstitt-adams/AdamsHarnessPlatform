@@ -1,6 +1,12 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import {
+  useCallback,
+  useEffect,
+  useMemo,
+  useState,
+  type ReactNode,
+} from "react";
 import { toast } from "sonner";
 import {
   collection,
@@ -91,6 +97,50 @@ function getAssetTypeIcon(assetType: string) {
   return Package;
 }
 
+const PROVIDER_LABELS: Record<string, string> = {
+  jamf: "Jamf Pro",
+  ninjaOne: "NinjaOne",
+};
+
+const REMOTE_TYPE_LABELS: Record<string, string> = {
+  jamfComputer: "Jamf computer",
+  jamfMobile: "Jamf mobile",
+  ninjaManaged: "Ninja managed",
+  ninjaStaged: "Ninja staged",
+  ninjaUnmanaged: "Ninja unmanaged",
+};
+
+function assetSources(asset: UserAssetDoc): string[] {
+  const labels = (asset.externalSystems || []).map(
+    (s) => PROVIDER_LABELS[s.provider] || s.provider
+  );
+  if (labels.length > 0) return [...new Set(labels)];
+  if (asset.sourceWorkbook) return [asset.sourceWorkbook];
+  return [];
+}
+
+function formatTs(v: unknown): string {
+  if (!v) return "—";
+  const d =
+    v instanceof Timestamp ? v.toDate() : v instanceof Date ? v : null;
+  return d
+    ? d.toLocaleString("en-US", {
+        month: "short",
+        day: "numeric",
+        year: "numeric",
+        hour: "numeric",
+        minute: "2-digit",
+      })
+    : String(v);
+}
+
+function formatDate(v: unknown): string {
+  if (!v) return "—";
+  const d =
+    v instanceof Timestamp ? v.toDate() : v instanceof Date ? v : null;
+  return d ? d.toLocaleDateString() : String(v);
+}
+
 export default function MyAssetsPage() {
   const {
     linkedTeamMember,
@@ -132,6 +182,9 @@ export default function MyAssetsPage() {
   const [typesOpen, setTypesOpen] = useState(false);
   const [newAssetType, setNewAssetType] = useState("");
   const [savingTypes, setSavingTypes] = useState(false);
+
+  // Asset Detail Dialog
+  const [assetDetail, setAssetDetail] = useState<UserAssetDoc | null>(null);
 
   const loadData = useCallback(async () => {
     if (!db) {
@@ -470,6 +523,7 @@ export default function MyAssetsPage() {
                     <TableHead>Serial / Phone / VIN / Tag</TableHead>
                     <TableHead>Assigned To</TableHead>
                     <TableHead>Status</TableHead>
+                    <TableHead>Source</TableHead>
                     <TableHead>Notes</TableHead>
                     {isAdmin && <TableHead className="text-right">Actions</TableHead>}
                   </TableRow>
@@ -478,7 +532,12 @@ export default function MyAssetsPage() {
                   {scopedAssets.map((asset) => {
                     const Icon = getAssetTypeIcon(asset.assetType);
                     return (
-                      <TableRow key={asset.id}>
+                      <TableRow
+                        key={asset.id}
+                        className="cursor-pointer"
+                        onClick={() => setAssetDetail(asset)}
+                        title="Click to view details"
+                      >
                         <TableCell>
                           <div className="flex items-center gap-2 capitalize font-medium">
                             <Icon className="h-4 w-4 text-primary" />
@@ -503,11 +562,33 @@ export default function MyAssetsPage() {
                             {asset.status}
                           </Badge>
                         </TableCell>
+                        <TableCell>
+                          <div className="flex flex-wrap gap-1">
+                            {assetSources(asset).length > 0 ? (
+                              assetSources(asset).map((s) => (
+                                <Badge
+                                  key={s}
+                                  variant="outline"
+                                  className="text-[10px]"
+                                >
+                                  {s}
+                                </Badge>
+                              ))
+                            ) : (
+                              <span className="text-xs text-muted-foreground">
+                                Manual
+                              </span>
+                            )}
+                          </div>
+                        </TableCell>
                         <TableCell className="text-xs text-muted-foreground max-w-xs truncate">
                           {asset.notes || "—"}
                         </TableCell>
                         {isAdmin && (
-                          <TableCell className="text-right">
+                          <TableCell
+                            className="text-right"
+                            onClick={(e) => e.stopPropagation()}
+                          >
                             <div className="flex justify-end gap-1">
                               <Button
                                 variant="ghost"
@@ -718,6 +799,210 @@ export default function MyAssetsPage() {
               Done
             </Button>
           </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      {/* Asset Detail Dialog */}
+      <Dialog
+        open={!!assetDetail}
+        onOpenChange={(o) => {
+          if (!o) setAssetDetail(null);
+        }}
+      >
+        <DialogContent className="max-w-2xl max-h-[85vh] overflow-y-auto">
+          {assetDetail &&
+            (() => {
+              const a = assetDetail;
+              const Icon = getAssetTypeIcon(a.assetType);
+              const detailRow = (label: string, value: ReactNode) => (
+                <div key={label} className="flex flex-col gap-0.5">
+                  <span className="text-[10px] uppercase tracking-wide text-muted-foreground">
+                    {label}
+                  </span>
+                  <span className="text-sm font-medium break-words">
+                    {value || "—"}
+                  </span>
+                </div>
+              );
+              return (
+                <>
+                  <DialogHeader>
+                    <DialogTitle className="flex items-center gap-2">
+                      <Icon className="h-5 w-5 text-primary" />
+                      <span className="capitalize">{a.assetType}</span> —{" "}
+                      {a.assetName}
+                    </DialogTitle>
+                    <DialogDescription className="flex items-center gap-2">
+                      <Badge
+                        variant={a.status === "active" ? "default" : "secondary"}
+                        className="capitalize"
+                      >
+                        {a.status}
+                      </Badge>
+                      {a.condition && (
+                        <Badge variant="outline" className="capitalize">
+                          {a.condition}
+                        </Badge>
+                      )}
+                      {a.ownershipType && (
+                        <Badge variant="outline" className="capitalize">
+                          {a.ownershipType} owned
+                        </Badge>
+                      )}
+                    </DialogDescription>
+                  </DialogHeader>
+
+                  <div className="space-y-5">
+                    {/* Device info */}
+                    <div>
+                      <h4 className="text-xs font-semibold uppercase tracking-wide text-muted-foreground mb-2">
+                        Device Details
+                      </h4>
+                      <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 rounded-md border p-3">
+                        {detailRow("Manufacturer", a.manufacturer)}
+                        {detailRow("Model", a.model)}
+                        {detailRow("Serial Number", a.serialNumber)}
+                        {detailRow("Identifier", a.identifier)}
+                        {detailRow("Asset Tag", a.assetTag)}
+                        {detailRow("IMEI", a.imei)}
+                        {detailRow("Phone Number", a.phoneNumber || a.rawPhoneNumber)}
+                        {detailRow("Carrier", a.carrier)}
+                        {detailRow("Plan", a.plan)}
+                      </div>
+                    </div>
+
+                    {/* Assignment */}
+                    <div>
+                      <h4 className="text-xs font-semibold uppercase tracking-wide text-muted-foreground mb-2">
+                        Assignment
+                      </h4>
+                      <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 rounded-md border p-3">
+                        {detailRow("Assigned To", a.assignedToName)}
+                        {detailRow("Email", a.assignedToEmail)}
+                        {detailRow("Assigned", formatTs(a.assignedAt))}
+                        {detailRow("Assigned By", a.assignedByName)}
+                        {a.lastReassignedAt &&
+                          detailRow("Last Reassigned", formatTs(a.lastReassignedAt))}
+                        {a.lastReassignedByName &&
+                          detailRow("Reassigned By", a.lastReassignedByName)}
+                        {a.assignmentReturnedAt &&
+                          detailRow("Returned", formatTs(a.assignmentReturnedAt))}
+                      </div>
+                    </div>
+
+                    {/* Purchase & lifecycle */}
+                    <div>
+                      <h4 className="text-xs font-semibold uppercase tracking-wide text-muted-foreground mb-2">
+                        Purchase & Lifecycle
+                      </h4>
+                      <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 rounded-md border p-3">
+                        {detailRow("Purchase Date", a.purchaseDate)}
+                        {detailRow(
+                          "Purchase Cost",
+                          a.purchaseCost != null
+                            ? `$${a.purchaseCost.toFixed(2)}`
+                            : ""
+                        )}
+                        {detailRow("Warranty Exp.", a.warrantyExpiration)}
+                        {detailRow("Next Inspection", a.nextInspectionDate)}
+                        {detailRow("Created", formatTs(a.createdAt))}
+                        {detailRow("Updated", formatTs(a.updatedAt))}
+                      </div>
+                    </div>
+
+                    {/* Source / provenance */}
+                    <div>
+                      <h4 className="text-xs font-semibold uppercase tracking-wide text-muted-foreground mb-2">
+                        Source of Information
+                      </h4>
+                      {a.externalSystems && a.externalSystems.length > 0 ? (
+                        <div className="space-y-2">
+                          {a.externalSystems.map((s, i) => (
+                            <div key={i} className="rounded-md border p-3 space-y-1.5">
+                              <div className="flex items-center gap-2 flex-wrap">
+                                <Badge variant="default" className="text-xs">
+                                  {PROVIDER_LABELS[s.provider] || s.provider}
+                                </Badge>
+                                <Badge
+                                  variant={
+                                    s.status === "synced" || s.status === "linked"
+                                      ? "secondary"
+                                      : "outline"
+                                  }
+                                  className="text-[10px] capitalize"
+                                >
+                                  {s.status}
+                                </Badge>
+                                <span className="text-xs text-muted-foreground">
+                                  {REMOTE_TYPE_LABELS[s.remoteType] || s.remoteType}
+                                </span>
+                              </div>
+                              <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 text-xs">
+                                <div>
+                                  <span className="text-muted-foreground">Remote name: </span>
+                                  <span className="font-medium">{s.remoteName || "—"}</span>
+                                </div>
+                                <div>
+                                  <span className="text-muted-foreground">Remote ID: </span>
+                                  <span className="font-mono">{s.remoteId}</span>
+                                </div>
+                                <div>
+                                  <span className="text-muted-foreground">Last sync: </span>
+                                  <span className="font-medium">{formatTs(s.lastSyncAt)}</span>
+                                </div>
+                                <div>
+                                  <span className="text-muted-foreground">Result: </span>
+                                  <span className="font-medium capitalize">
+                                    {s.lastSyncResult || "—"}
+                                  </span>
+                                </div>
+                                {s.lastSyncError && (
+                                  <div className="col-span-full text-destructive">
+                                    {s.lastSyncError}
+                                  </div>
+                                )}
+                              </div>
+                            </div>
+                          ))}
+                        </div>
+                      ) : a.sourceWorkbook ? (
+                        <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 rounded-md border p-3">
+                          {detailRow("Workbook", a.sourceWorkbook)}
+                          {detailRow("Sheet", a.sourceSheet)}
+                          {detailRow("Row", a.sourceRow != null ? String(a.sourceRow) : "")}
+                          {detailRow("Column", a.sourceColumn)}
+                          {detailRow("Label", a.sourceLabel)}
+                        </div>
+                      ) : (
+                        <div className="rounded-md border p-3 text-sm text-muted-foreground">
+                          Manual entry — no external source recorded.
+                        </div>
+                      )}
+                      {a.assignmentMatchStatus &&
+                        a.assignmentMatchStatus !== "not_applicable" && (
+                          <p className="mt-2 text-xs text-muted-foreground">
+                            Auto-match status:{" "}
+                            <span className="capitalize font-medium">
+                              {a.assignmentMatchStatus.replace(/-/g, " ")}
+                            </span>
+                          </p>
+                        )}
+                    </div>
+
+                    {a.notes && (
+                      <div>
+                        <h4 className="text-xs font-semibold uppercase tracking-wide text-muted-foreground mb-2">
+                          Notes
+                        </h4>
+                        <p className="text-sm rounded-md border p-3 whitespace-pre-wrap">
+                          {a.notes}
+                        </p>
+                      </div>
+                    )}
+                  </div>
+                </>
+              );
+            })()}
         </DialogContent>
       </Dialog>
     </div>
