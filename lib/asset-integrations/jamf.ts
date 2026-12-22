@@ -60,7 +60,7 @@ function mapMobile(item: JsonRecord): RemoteAsset {
     manufacturer: firstString(hardware.make, "Apple"),
     model: firstString(item.model, hardware.model, general.model),
     status: firstString(item.status, general.status) || "managed",
-    ownerName: firstString(item.realName, location.realName, location.username),
+    ownerName: firstString(item.realName, location.realName, location.username, item.displayName, general.displayName),
     ownerEmail: firstString(item.emailAddress, location.emailAddress),
     phoneNumber: firstString(item.devicePhoneNumber, item.phoneNumber, location.phoneNumber),
     raw: item,
