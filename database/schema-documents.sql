@@ -18,6 +18,9 @@ CREATE TABLE IF NOT EXISTS documents (
 CREATE INDEX IF NOT EXISTS documents_data_gin ON documents USING GIN (data);
 -- Collection-wide scans / ordering by doc id.
 CREATE INDEX IF NOT EXISTS documents_collection_id ON documents (collection, id);
+-- List views sorted by recency: WHERE collection = $1 ORDER BY data->'createdAt' DESC, id
+CREATE INDEX IF NOT EXISTS documents_collection_created_at
+    ON documents (collection, (data -> 'createdAt') DESC, id);
 
 -- updated_at trigger
 CREATE OR REPLACE FUNCTION documents_touch_updated_at()

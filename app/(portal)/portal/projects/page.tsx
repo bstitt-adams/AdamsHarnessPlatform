@@ -10,7 +10,7 @@ import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Plus, Calendar, CheckCircle, FolderKanban, MoreVertical, Edit, Trash2, Eye, Loader2 } from "lucide-react";
 import { db } from "@/lib/firebase";
-import { collection, query, orderBy, getDocs, Timestamp, deleteDoc, doc } from "@/lib/db/client-shim";
+import { collection, query, orderBy, getDocs, Timestamp, deleteDoc, doc, updateDoc } from "@/lib/db/client-shim";
 import { COLLECTIONS } from "@/lib/schema";
 import {
   DropdownMenu,
@@ -73,6 +73,7 @@ export default function ProjectsPage() {
   const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
   const [projectToDelete, setProjectToDelete] = useState<ProjectDisplay | null>(null);
   const [isDeleting, setIsDeleting] = useState(false);
+  const [completingId, setCompletingId] = useState<string | null>(null);
 
   useEffect(() => {
     async function fetchProjects() {
@@ -124,6 +125,27 @@ export default function ProjectsPage() {
   const handleDeleteClick = (project: ProjectDisplay) => {
     setProjectToDelete(project);
     setDeleteDialogOpen(true);
+  };
+
+  const handleMarkCompleted = async (project: ProjectDisplay) => {
+    if (!db || completingId) return;
+    setCompletingId(project.id);
+    try {
+      await updateDoc(doc(db, COLLECTIONS.PROJECTS, project.id), {
+        status: "completed",
+        progress: 100,
+        updatedAt: Timestamp.now(),
+      });
+      setProjects((prev) =>
+        prev.map((p) => (p.id === project.id ? { ...p, status: "completed", progress: 100 } : p)),
+      );
+      toast.success(`"${project.name}" marked as completed`);
+    } catch (error) {
+      console.error("Error completing project:", error);
+      toast.error("Failed to mark project as completed");
+    } finally {
+      setCompletingId(null);
+    }
   };
 
   const handleDeleteConfirm = async () => {
@@ -271,6 +293,19 @@ export default function ProjectsPage() {
                             Edit
                           </Link>
                         </DropdownMenuItem>
+                        {project.status !== "completed" && (
+                          <DropdownMenuItem
+                            onClick={() => void handleMarkCompleted(project)}
+                            disabled={completingId === project.id}
+                          >
+                            {completingId === project.id ? (
+                              <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                            ) : (
+                              <CheckCircle className="mr-2 h-4 w-4" />
+                            )}
+                            Mark as Completed
+                          </DropdownMenuItem>
+                        )}
                         <DropdownMenuSeparator />
                         <DropdownMenuItem 
                           className="text-destructive focus:text-destructive"
