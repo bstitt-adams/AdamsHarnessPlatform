@@ -6,18 +6,20 @@ import { MicrosoftGraphClient } from "@/lib/microsoft-graph";
 /**
  * GET /api/cron/receipt-import
  *
- * Daily cron: scans the configured mailbox (default brianstitt@adams-electric.com)
- * for receipt-looking emails, extracts merchant/amount/date/category/tags, pulls
- * attachments as base64, and creates userReceipts docs owned by that user.
+ * Cron: scans every teamMembers doc with `receiptSyncEnabled === true` and imports
+ * receipt-looking emails from that member's mailbox — extracts
+ * merchant/amount/date/category/tags, pulls attachments as base64, and creates
+ * userReceipts docs owned by that member. `RECEIPT_IMPORT_USER_EMAIL` forces a
+ * single mailbox (testing / manual runs).
  *
  * Auth: `Authorization: Bearer ${CRON_SECRET}` — same convention as the other
- * cron routes (see vercel.json).
+ * cron routes.
  *
  * Graph access uses app-only client credentials:
  *   GRAPH_TENANT_ID (or ENTRA_TENANT_ID), GRAPH_CLIENT_ID (or ENTRA_CLIENT_ID),
  *   GRAPH_CLIENT_SECRET — app registration needs Mail.Read application permission.
  *
- * Optional env: RECEIPT_IMPORT_USER_EMAIL, RECEIPT_IMPORT_FOLDER (default inbox).
+ * Optional env: RECEIPT_IMPORT_FOLDER (default inbox).
  * Query param ?hours=N overrides the 36h lookback.
  */
 
@@ -149,6 +151,12 @@ async function getAppToken(): Promise<string> {
   return data.access_token;
 }
 
+interface MemberTarget {
+  id: string;
+  name: string;
+  email: string;
+}
+
 export async function GET(request: NextRequest) {
   const secret = process.env.CRON_SECRET;
   if (!secret) {
@@ -161,25 +169,41 @@ export async function GET(request: NextRequest) {
     return Response.json({ error: "Database service unavailable" }, { status: 503 });
   }
 
-  const userEmail = (
-    process.env.RECEIPT_IMPORT_USER_EMAIL || "brianstitt@adams-electric.com"
-  ).toLowerCase();
   const folder = process.env.RECEIPT_IMPORT_FOLDER || "inbox";
   const hours = Math.min(
     Math.max(Number(request.nextUrl.searchParams.get("hours")) || 36, 1),
     24 * 30,
   );
   const sinceIso = new Date(Date.now() - hours * 3600 * 1000).toISOString();
+  const forcedEmail = (process.env.RECEIPT_IMPORT_USER_EMAIL || "").toLowerCase();
 
   try {
     const token = await getAppToken();
     const graph = new MicrosoftGraphClient(token);
 
-    // Resolve the requester's teamMembers record for requester* fields
+    // Per-employee opt-in: members flagged receiptSyncEnabled.
     const tmSnap = await adminDb.collection(COLLECTIONS.TEAM_MEMBERS).get();
-    const member = tmSnap.docs
-      .map((d) => ({ id: d.id, ...(d.data() as { name?: string; email?: string }) }))
-      .find((m) => (m.email || "").toLowerCase() === userEmail);
+    const targets: MemberTarget[] = tmSnap.docs
+      .map((d) => {
+        const v = d.data() as {
+          firstName?: string;
+          lastName?: string;
+          emailPrimary?: string;
+          receiptSyncEnabled?: boolean;
+        };
+        return {
+          id: d.id,
+          name: `${v.firstName || ""} ${v.lastName || ""}`.trim(),
+          email: (v.emailPrimary || "").toLowerCase(),
+          enabled: v.receiptSyncEnabled === true,
+        };
+      })
+      .filter((m) => m.email && (forcedEmail ? m.email === forcedEmail : m.enabled))
+      .map(({ id, name, email }) => ({ id, name, email }));
+
+    if (!targets.length) {
+      return Response.json({ imported: 0, targets: [], note: "no members with receiptSyncEnabled" });
+    }
 
     // Active project names for jobsite matching
     const projSnap = await adminDb
@@ -191,102 +215,119 @@ export async function GET(request: NextRequest) {
       .map((d) => (d.data().name as string) || "")
       .filter((n) => n.length >= 4);
 
-    const listRes = await graph.getUserEmails(
-      userEmail,
-      folder,
-      50,
-      `receivedDateTime ge ${sinceIso}`,
-    );
-    if (!listRes.success || !listRes.data) {
-      return Response.json({ error: `Mailbox read failed: ${listRes.error}` }, { status: 502 });
-    }
-
     const receiptsCol = adminDb.collection(COLLECTIONS.USER_RECEIPTS);
     const existing = await receiptsCol.where("sourceMessageId", "!=", "").get();
     const seenMessageIds = new Set(
       existing.docs.map((d) => d.data().sourceMessageId as string),
     );
 
-    const stats = { scanned: 0, candidates: 0, imported: 0, skippedDuplicate: 0 };
-    const errors: string[] = [];
-
-    for (const msg of listRes.data.value) {
-      stats.scanned++;
-      if (!msg.id || seenMessageIds.has(msg.id)) {
-        if (msg.id) stats.skippedDuplicate++;
+    const results: Record<string, unknown>[] = [];
+    for (const member of targets) {
+      const stats: Record<string, unknown> = {
+        email: member.email,
+        scanned: 0,
+        candidates: 0,
+        imported: 0,
+        skippedDuplicate: 0,
+      };
+      const errors: string[] = [];
+      const listRes = await graph.getUserEmails(
+        member.email,
+        folder,
+        50,
+        `receivedDateTime ge ${sinceIso}`,
+      );
+      if (!listRes.success || !listRes.data) {
+        results.push({ ...stats, error: `mailbox read failed: ${listRes.error}` });
         continue;
       }
-      if (!looksLikeReceipt(msg.subject || "", msg.bodyPreview || "", !!msg.hasAttachments)) {
-        continue;
-      }
-      stats.candidates++;
 
-      try {
-        const full = await graph.getUserEmail(userEmail, msg.id);
-        const body = stripHtml(full.data?.body?.content || msg.bodyPreview || "");
-        const haystack = `${msg.subject} ${body}`;
-
-        const amount = extractAmount(haystack);
-        const category = categorize(haystack);
-        const fromAddr = (msg.from?.emailAddress?.address || "").toLowerCase();
-        const payment = extractPayment(body);
-        const jobsite = projectNames.find((n) =>
-          haystack.toLowerCase().includes(n.toLowerCase()),
-        );
-        const domainSld = (fromAddr.split("@")[1] || "").split(".").slice(-2)[0] || "";
-        const tags = [
-          "email-import",
-          category.toLowerCase().replace(/[^a-z0-9]+/g, "-"),
-          domainSld.replace(/[^a-z0-9-]/g, ""),
-          (msg.receivedDateTime || "").slice(0, 7),
-        ].filter(Boolean);
-
-        const attachments: ReceiptAttachment[] = [];
-        if (msg.hasAttachments) {
-          const attRes = await graph.getMessageAttachments(msg.id, userEmail);
-          let totalBytes = 0;
-          for (const a of attRes.data?.value || []) {
-            if (a["@odata.type"] !== "#microsoft.graph.fileAttachment") continue;
-            if (!a.contentBytes || !ATTACH_TYPES.test(a.contentType)) continue;
-            const bytes = Math.round((a.contentBytes.length * 3) / 4);
-            if (bytes > MAX_FILE_BYTES || totalBytes + bytes > MAX_TOTAL_BYTES) continue;
-            totalBytes += bytes;
-            attachments.push({
-              name: a.name || "attachment",
-              mimeType: a.contentType,
-              dataBase64: `data:${a.contentType};base64,${a.contentBytes}`,
-            });
-          }
+      for (const msg of listRes.data.value) {
+        (stats.scanned as number)++;
+        if (!msg.id || seenMessageIds.has(msg.id)) {
+          if (msg.id) (stats.skippedDuplicate as number)++;
+          continue;
         }
+        if (!looksLikeReceipt(msg.subject || "", msg.bodyPreview || "", !!msg.hasAttachments)) {
+          continue;
+        }
+        (stats.candidates as number)++;
 
-        await receiptsCol.add({
-          requesterTeamMemberId: member?.id || userEmail,
-          requesterName: member?.name || "Brian Stitt",
-          requesterEmail: userEmail,
-          merchant: merchantName(msg.from?.emailAddress?.name || "", fromAddr),
-          amount: amount ?? 0,
-          purchaseDate: (msg.receivedDateTime || new Date().toISOString()).slice(0, 10),
-          category,
-          paymentMethod: payment,
-          jobsite: jobsite || "",
-          orderNumber: "",
-          notes: msg.subject || "",
-          tags,
-          attachments,
-          importedFrom: "email",
-          sourceMessageId: msg.id,
-          sourceEmailFrom: fromAddr,
-          sourceEmailSubject: msg.subject || "",
-          createdAt: new Date(),
-          updatedAt: new Date(),
-        });
-        stats.imported++;
-      } catch (err) {
-        errors.push(`${msg.id}: ${err instanceof Error ? err.message : "import failed"}`);
+        try {
+          const full = await graph.getUserEmail(member.email, msg.id);
+          const body = stripHtml(full.data?.body?.content || msg.bodyPreview || "");
+          const haystack = `${msg.subject} ${body}`;
+
+          const amount = extractAmount(haystack);
+          const category = categorize(haystack);
+          const fromAddr = (msg.from?.emailAddress?.address || "").toLowerCase();
+          const payment = extractPayment(body);
+          const jobsite = projectNames.find((n) =>
+            haystack.toLowerCase().includes(n.toLowerCase()),
+          );
+          const domainSld = (fromAddr.split("@")[1] || "").split(".").slice(-2)[0] || "";
+          const tags = [
+            "email-import",
+            category.toLowerCase().replace(/[^a-z0-9]+/g, "-"),
+            domainSld.replace(/[^a-z0-9-]/g, ""),
+            (msg.receivedDateTime || "").slice(0, 7),
+          ].filter(Boolean);
+
+          const attachments: ReceiptAttachment[] = [];
+          if (msg.hasAttachments) {
+            const attRes = await graph.getMessageAttachments(msg.id, member.email);
+            let totalBytes = 0;
+            for (const a of attRes.data?.value || []) {
+              if (a["@odata.type"] !== "#microsoft.graph.fileAttachment") continue;
+              if (!a.contentBytes || !ATTACH_TYPES.test(a.contentType)) continue;
+              const bytes = Math.round((a.contentBytes.length * 3) / 4);
+              if (bytes > MAX_FILE_BYTES || totalBytes + bytes > MAX_TOTAL_BYTES) continue;
+              totalBytes += bytes;
+              attachments.push({
+                name: a.name || "attachment",
+                mimeType: a.contentType,
+                dataBase64: `data:${a.contentType};base64,${a.contentBytes}`,
+              });
+            }
+          }
+
+          await receiptsCol.add({
+            requesterTeamMemberId: member.id,
+            requesterName: member.name || member.email,
+            requesterEmail: member.email,
+            merchant: merchantName(msg.from?.emailAddress?.name || "", fromAddr),
+            amount: amount ?? 0,
+            purchaseDate: (msg.receivedDateTime || "").slice(0, 10),
+            category,
+            paymentMethod: payment,
+            jobsite: jobsite || "",
+            orderNumber: "",
+            notes: msg.subject || "",
+            tags,
+            attachments,
+            importedFrom: "email",
+            sourceMessageId: msg.id,
+            sourceEmailFrom: fromAddr,
+            sourceEmailSubject: msg.subject || "",
+            createdAt: new Date(),
+            updatedAt: new Date(),
+          });
+          seenMessageIds.add(msg.id);
+          (stats.imported as number)++;
+        } catch (err) {
+          errors.push(`${msg.id}: ${err instanceof Error ? err.message : "import failed"}`);
+        }
       }
+      if (errors.length) stats.errors = errors.slice(0, 10);
+      results.push(stats);
     }
 
-    return Response.json({ ...stats, userEmail, folder, errors: errors.slice(0, 10) });
+    return Response.json({
+      targets: targets.map((t) => t.email),
+      folder,
+      lookbackHours: hours,
+      results,
+    });
   } catch (err) {
     console.error("receipt-import cron error:", err);
     return Response.json(

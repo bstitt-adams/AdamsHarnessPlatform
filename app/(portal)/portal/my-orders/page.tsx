@@ -12,9 +12,11 @@ import { auth, db } from "@/lib/firebase";
 import {
   COLLECTIONS,
   type ReceiptAttachment,
+  type TeamMemberDoc,
   type UserOrderDoc,
   type UserReceiptDoc,
 } from "@/lib/schema";
+import { adamsFetchJson } from "@/lib/adams-harness/client-api";
 import { useUserProfile } from "@/contexts/user-profile-context";
 import {
   Card,
@@ -67,6 +69,8 @@ import {
   Paperclip,
   Download,
   X,
+  Settings2,
+  Users,
 } from "lucide-react";
 
 const RECEIPT_CATEGORIES = [
@@ -142,6 +146,14 @@ export default function MyOrdersPage() {
     ReceiptAttachment[]
   >([]);
 
+  // Receipt import + sharing
+  const [allReceipts, setAllReceipts] = useState<UserReceiptDoc[]>([]);
+  const [members, setMembers] = useState<TeamMemberDoc[]>([]);
+  const [settingsOpen, setSettingsOpen] = useState(false);
+  const [savingSettings, setSavingSettings] = useState(false);
+  const [receiptSyncEnabled, setReceiptSyncEnabled] = useState(false);
+  const [shareWith, setShareWith] = useState<string[]>([]);
+
   const viewedName = linkedTeamMember
     ? `${linkedTeamMember.firstName} ${linkedTeamMember.lastName}`.trim()
     : profile.firstName
@@ -183,11 +195,18 @@ export default function MyOrdersPage() {
   const loadReceipts = useCallback(async () => {
     if (!db) return;
     try {
-      const snap = await getDocs(collection(db, COLLECTIONS.USER_RECEIPTS));
+      const [snap, memberSnap] = await Promise.all([
+        getDocs(collection(db, COLLECTIONS.USER_RECEIPTS)),
+        getDocs(collection(db, COLLECTIONS.TEAM_MEMBERS)),
+      ]);
       const all: UserReceiptDoc[] = [];
       snap.forEach((d) => {
         all.push({ id: d.id, ...d.data() } as UserReceiptDoc);
       });
+      setAllReceipts(all);
+      setMembers(
+        memberSnap.docs.map((d) => ({ id: d.id, ...d.data() }) as TeamMemberDoc),
+      );
       const mine = all.filter((r) => {
         if (currentMemberId && r.requesterTeamMemberId === currentMemberId)
           return true;
@@ -207,10 +226,80 @@ export default function MyOrdersPage() {
     }
   }, [currentMemberId, currentEmail, currentUid]);
 
+  // Load this member's receipt-import/sharing preferences
+  useEffect(() => {
+    adamsFetchJson<{ receiptSyncEnabled: boolean; receiptShareWith: string[] }>(
+      "/api/me/receipt-sync",
+    )
+      .then((s) => {
+        setReceiptSyncEnabled(s.receiptSyncEnabled);
+        setShareWith(s.receiptShareWith);
+      })
+      .catch(() => undefined); // no member record → controls stay off
+  }, []);
+
   useEffect(() => {
     void loadOrders();
     void loadReceipts();
   }, [loadOrders, loadReceipts]);
+
+  const isSupervisor = linkedTeamMember?.isSupervisor === true;
+  const memberById = useMemo(
+    () => new Map(members.map((m) => [m.id, m])),
+    [members],
+  );
+
+  // Receipts from members who named me in their receiptShareWith list
+  const sharedReceipts = useMemo(() => {
+    if (!currentMemberId) return [];
+    return allReceipts
+      .filter(
+        (r) =>
+          r.requesterTeamMemberId &&
+          r.requesterTeamMemberId !== currentMemberId &&
+          memberById.get(r.requesterTeamMemberId)?.receiptShareWith?.includes(currentMemberId),
+      )
+      .sort((a, b) => (b.purchaseDate || "").localeCompare(a.purchaseDate || ""));
+  }, [allReceipts, memberById, currentMemberId]);
+
+  const sharedByMember = useMemo(() => {
+    const totals = new Map<string, { name: string; count: number; total: number }>();
+    for (const r of sharedReceipts) {
+      const cur = totals.get(r.requesterTeamMemberId) ?? {
+        name: r.requesterName || r.requesterEmail || "Unknown",
+        count: 0,
+        total: 0,
+      };
+      cur.count += 1;
+      cur.total += r.amount || 0;
+      totals.set(r.requesterTeamMemberId, cur);
+    }
+    return [...totals.values()].sort((a, b) => b.total - a.total);
+  }, [sharedReceipts]);
+
+  const saveReceiptSettings = async () => {
+    setSavingSettings(true);
+    try {
+      const s = await adamsFetchJson<{
+        receiptSyncEnabled: boolean;
+        receiptShareWith: string[];
+      }>("/api/me/receipt-sync", {
+        method: "PATCH",
+        body: JSON.stringify({ receiptSyncEnabled, receiptShareWith: shareWith }),
+      });
+      setReceiptSyncEnabled(s.receiptSyncEnabled);
+      setShareWith(s.receiptShareWith);
+      setSettingsOpen(false);
+      toast.success("Receipt settings saved");
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : "Failed to save settings");
+    } finally {
+      setSavingSettings(false);
+    }
+  };
+
+  const toggleShare = (id: string, on: boolean) =>
+    setShareWith((prev) => (on ? [...new Set([...prev, id])] : prev.filter((x) => x !== id)));
 
   const handleCreateOrder = async () => {
     if (!db || !formData.itemSummary.trim() || !formData.jobsite.trim()) {
@@ -541,6 +630,12 @@ export default function MyOrdersPage() {
           <TabsTrigger value="receipts">
             Receipts ({filteredReceipts.length})
           </TabsTrigger>
+          {(sharedReceipts.length > 0 || isSupervisor) && (
+            <TabsTrigger value="shared">
+              <Users className="mr-1.5 h-4 w-4" />
+              {isSupervisor ? "Team Receipts" : "Shared with me"} ({sharedReceipts.length})
+            </TabsTrigger>
+          )}
         </TabsList>
 
         <TabsContent value="orders">
@@ -656,6 +751,17 @@ export default function MyOrdersPage() {
                 </CardDescription>
               </div>
               <div className="flex flex-col sm:flex-row gap-2 sm:items-center">
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={() => setSettingsOpen(true)}
+                >
+                  <Settings2 className="mr-1.5 h-4 w-4" />
+                  Import &amp; sharing
+                  {receiptSyncEnabled && (
+                    <span className="ml-1.5 h-2 w-2 rounded-full bg-green-500" title="Mailbox import on" />
+                  )}
+                </Button>
                 <Select
                   value={receiptCategory}
                   onValueChange={setReceiptCategory}
@@ -968,6 +1074,93 @@ export default function MyOrdersPage() {
             </CardContent>
           </Card>
         </TabsContent>
+
+        <TabsContent value="shared" className="space-y-4">
+          {isSupervisor && sharedByMember.length > 0 && (
+            <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+              {sharedByMember.map((m) => (
+                <Card key={m.name}>
+                  <CardContent className="pt-4 pb-4">
+                    <p className="text-xs text-muted-foreground truncate">{m.name}</p>
+                    <p className="text-xl font-semibold">{fmtUsd(m.total)}</p>
+                    <p className="text-xs text-muted-foreground">
+                      {m.count} receipt{m.count === 1 ? "" : "s"} shared
+                    </p>
+                  </CardContent>
+                </Card>
+              ))}
+            </div>
+          )}
+          <Card>
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2">
+                <Users className="h-5 w-5 text-primary" />
+                {isSupervisor ? "Team Receipts" : "Shared with me"} ({sharedReceipts.length})
+              </CardTitle>
+              <CardDescription>
+                Receipts from team members who shared them with you
+                {isSupervisor ? " — aggregated across everyone sharing with you" : ""}.
+              </CardDescription>
+            </CardHeader>
+            <CardContent>
+              {sharedReceipts.length === 0 ? (
+                <p className="py-8 text-center text-sm text-muted-foreground">
+                  {isSupervisor
+                    ? "No team members are sharing receipts with you yet. They can add you under Receipts → Import & sharing."
+                    : "Nobody has shared receipts with you yet."}
+                </p>
+              ) : (
+                <Table>
+                  <TableHeader>
+                    <TableRow>
+                      <TableHead>Team Member</TableHead>
+                      <TableHead>Date</TableHead>
+                      <TableHead>Merchant</TableHead>
+                      <TableHead>Category</TableHead>
+                      <TableHead>Amount</TableHead>
+                      <TableHead>Jobsite</TableHead>
+                      <TableHead>Files</TableHead>
+                    </TableRow>
+                  </TableHeader>
+                  <TableBody>
+                    {sharedReceipts.map((r) => (
+                      <TableRow
+                        key={r.id}
+                        className="cursor-pointer hover:bg-muted/50"
+                        onClick={() => setReceiptDetail(r)}
+                      >
+                        <TableCell className="text-sm font-medium">
+                          {r.requesterName || r.requesterEmail || "—"}
+                        </TableCell>
+                        <TableCell className="text-xs">{r.purchaseDate || "—"}</TableCell>
+                        <TableCell className="font-medium">{r.merchant}</TableCell>
+                        <TableCell>
+                          <Badge variant="secondary" className="text-xs">
+                            {r.category}
+                          </Badge>
+                        </TableCell>
+                        <TableCell>{fmtUsd(r.amount)}</TableCell>
+                        <TableCell className="text-sm text-muted-foreground">
+                          {r.jobsite || "—"}
+                        </TableCell>
+                        <TableCell>
+                          {r.attachments?.length ? (
+                            <span className="inline-flex items-center gap-1 text-xs text-muted-foreground">
+                              <Paperclip className="h-3.5 w-3.5" />
+                              {r.attachments.length}
+                            </span>
+                          ) : (
+                            "—"
+                          )}
+                        </TableCell>
+                      </TableRow>
+                    ))}
+                  </TableBody>
+                </Table>
+              )}
+            </CardContent>
+          </Card>
+        </TabsContent>
       </Tabs>
 
       {/* Receipt detail dialog */}
@@ -1063,6 +1256,90 @@ export default function MyOrdersPage() {
               </p>
             </div>
           )}
+        </DialogContent>
+      </Dialog>
+
+      {/* Receipt import & sharing settings */}
+      <Dialog open={settingsOpen} onOpenChange={setSettingsOpen}>
+        <DialogContent className="sm:max-w-[480px]">
+          <DialogHeader>
+            <DialogTitle className="flex items-center gap-2">
+              <Settings2 className="h-5 w-5" />
+              Receipt import &amp; sharing
+            </DialogTitle>
+            <DialogDescription>
+              Control whether the scheduler scans your Outlook mailbox for
+              receipts, and who can see them.
+            </DialogDescription>
+          </DialogHeader>
+          <div className="space-y-5 py-2">
+            <label className="flex items-start gap-3">
+              <input
+                type="checkbox"
+                className="mt-1 h-4 w-4 rounded border"
+                checked={receiptSyncEnabled}
+                onChange={(e) => setReceiptSyncEnabled(e.target.checked)}
+              />
+              <span>
+                <span className="block text-sm font-medium">
+                  Import receipts from my Outlook inbox
+                </span>
+                <span className="block text-xs text-muted-foreground">
+                  The scheduler periodically scans your inbox for receipt,
+                  invoice, and order-confirmation emails, extracts the details,
+                  and files them under your receipts — including attachments.
+                </span>
+              </span>
+            </label>
+            <div>
+              <p className="text-sm font-medium mb-1">Share my receipts with</p>
+              <p className="text-xs text-muted-foreground mb-2">
+                Selected team members can view your receipts (e.g. your
+                supervisor for expense review).
+              </p>
+              <div className="max-h-56 overflow-y-auto rounded-md border p-2 space-y-1">
+                {members
+                  .filter((m) => m.id !== currentMemberId && m.status !== "inactive")
+                  .sort((a, b) =>
+                    `${a.firstName} ${a.lastName}`.localeCompare(
+                      `${b.firstName} ${b.lastName}`,
+                    ),
+                  )
+                  .map((m) => (
+                    <label
+                      key={m.id}
+                      className="flex items-center gap-2 rounded px-1.5 py-1 text-sm hover:bg-muted/60"
+                    >
+                      <input
+                        type="checkbox"
+                        className="h-3.5 w-3.5 rounded border"
+                        checked={shareWith.includes(m.id)}
+                        onChange={(e) => toggleShare(m.id, e.target.checked)}
+                      />
+                      <span>
+                        {`${m.firstName || ""} ${m.lastName || ""}`.trim() || m.emailPrimary}
+                      </span>
+                      {m.isSupervisor && (
+                        <Badge variant="outline" className="ml-auto text-[10px]">
+                          supervisor
+                        </Badge>
+                      )}
+                    </label>
+                  ))}
+              </div>
+            </div>
+          </div>
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setSettingsOpen(false)}>
+              Cancel
+            </Button>
+            <Button onClick={() => void saveReceiptSettings()} disabled={savingSettings}>
+              {savingSettings ? (
+                <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+              ) : null}
+              Save
+            </Button>
+          </DialogFooter>
         </DialogContent>
       </Dialog>
     </div>

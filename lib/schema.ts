@@ -815,6 +815,12 @@ export interface TeamMemberDoc {
   role: "superadmin" | "admin" | "team" | "affiliate" | "consultant" | "client";
   status: "active" | "inactive" | "pending" | "onboarding";
   eeCode?: string;
+  /** Admin-set: supervisor gets the aggregated team-receipts view (Orders → Receipts). */
+  isSupervisor?: boolean;
+  /** Opt-in: cron scans this member's Outlook mailbox for purchase receipts. */
+  receiptSyncEnabled?: boolean;
+  /** teamMemberIds this member shares their receipts with. */
+  receiptShareWith?: string[];
   // Legacy new-hire fields — the workbook now writes the `newHires` collection
   // (NewHireDoc) instead of member docs; kept for back-compat with existing data.
   onboardingSummary?: {
