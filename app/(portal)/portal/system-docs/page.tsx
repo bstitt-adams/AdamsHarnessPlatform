@@ -44,6 +44,8 @@ import {
   Laptop,
   Lightbulb,
   Brain,
+  MapPin,
+  QrCode,
 } from "lucide-react";
 
 interface FeatureDoc {
@@ -98,6 +100,8 @@ const systemDocumentation: FeatureDoc[] = [
       "View company equipment assigned to you (laptops, cell phones, iPads, vehicles, hotspots). Asset assignment and custom asset type controls are strictly restricted to Admins and SuperAdmins.",
     features: [
       "User-scoped view of assigned laptops, cell phones, iPads, vehicles, hotspots, and custom equipment",
+      "Click any row to open the Asset Detail view — device specs (manufacturer, model, serial, IMEI, carrier, plan), assignment history, purchase cost, warranty and lifecycle dates, and notes",
+      "Source column + detail 'Source of Information' section showing provenance: Jamf Pro / NinjaOne remote record (remote name, ID, link status, last sync result) or workbook import details (workbook, sheet, row)",
       "Summary count cards broken down by each tracked asset category",
       "Admin/SuperAdmin-only 'Assign Asset to User' modal to assign equipment, serial numbers, phone numbers, or VINs to any Team Member",
       "Admin/SuperAdmin-only 'Manage Tracked Asset Types' modal to add or remove equipment categories dynamically",
@@ -106,8 +110,9 @@ const systemDocumentation: FeatureDoc[] = [
     steps: [
       "1. Open 'My Mission Critical → My Assets' in the left sidebar to see all active equipment assigned to your profile.",
       "2. Use the search bar to filter your assigned equipment by model, serial number, phone number, or VIN.",
-      "3. (Admins / SuperAdmins Only) Click 'Assign Asset to User' in the top right, choose the Team Member, pick the Asset Type, enter the model and serial/VIN/phone identifier, and click 'Assign Asset'.",
-      "4. (Admins / SuperAdmins Only) Click 'Manage Tracked Asset Types' to add new equipment categories or 'Showing All Users' to audit company-wide assets.",
+      "3. Click any asset row to open the detail dialog — the Source section shows which system (Jamf Pro, NinjaOne, workbook import, or manual entry) the record came from and its last sync result.",
+      "4. (Admins / SuperAdmins Only) Click 'Assign Asset to User' in the top right, choose the Team Member, pick the Asset Type, enter the model and serial/VIN/phone identifier, and click 'Assign Asset'.",
+      "5. (Admins / SuperAdmins Only) Click 'Manage Tracked Asset Types' to add new equipment categories or 'Showing All Users' to audit company-wide assets.",
     ],
     relatedPages: ["/portal/my-assets"],
   },
@@ -146,6 +151,9 @@ const systemDocumentation: FeatureDoc[] = [
       "Modal to submit new material/equipment orders with jobsite, supplier, quantity, and needed-by date",
       "Auto-generated PO/Order numbers when not manually specified",
       "Real-time order status badges (Requested, Approved, Ordered, Shipped, Delivered)",
+      "Receipts tab — purchase receipts harvested from your own Outlook mailbox by the receipt-import cron job (opt-in via 'Import & sharing'): merchant, amount, category, payment method, and attached PDF/image stored inline",
+      "'Import & sharing' dialog — toggle mailbox import for yourself and pick which team members can see your receipts",
+      "'Shared with me' tab for share recipients; members flagged as Supervisors (admin checkbox on their Team Member record) get a 'Team Receipts' view aggregating every sharing member's receipts with per-member totals",
     ],
     steps: [
       "1. Open 'My Mission Critical → My Orders' in the left sidebar.",
@@ -153,8 +161,29 @@ const systemDocumentation: FeatureDoc[] = [
       "3. Enter the Material/Item Summary, Jobsite/Project name, optional PO #, Supplier/Vendor, Quantity, Needed By Date, and Delivery Notes.",
       "4. Click 'Submit Order' to log the request under your account.",
       "5. Use the search box to filter your orders by PO number, material, jobsite, or status.",
+      "6. Open the 'Receipts' tab and click 'Import & sharing' to enable mailbox scanning for yourself and choose who your receipts are shared with.",
     ],
     relatedPages: ["/portal/my-orders"],
+  },
+  {
+    id: "my-calendar",
+    title: "My Calendar (with Outlook Overlay)",
+    category: "My Mission Critical",
+    icon: Calendar,
+    description:
+      "Personal calendar of your platform tasks and to-dos, with an optional read-only overlay of your Microsoft 365 / Outlook calendar events.",
+    features: [
+      "Personal month view of tasks, reminders, and deadlines assigned to you",
+      "Connect Outlook CTA links your Microsoft 365 account (delegated Calendars.ReadWrite via the Adams Platform app registration)",
+      "Outlook events render as blue read-only chips alongside platform tasks — they never receive platform edits",
+      "Status bar shows connected account, event count, and a show/hide toggle for the overlay",
+    ],
+    steps: [
+      "1. Open 'My Mission Critical → My Calendar' (/portal/my-calendar).",
+      "2. If not yet connected, click 'Connect Outlook' and complete the Microsoft sign-in consent.",
+      "3. Outlook events appear automatically in blue; use the toggle in the status bar to hide or re-show them.",
+    ],
+    relatedPages: ["/portal/my-calendar"],
   },
   {
     id: "my-ideas",
@@ -263,6 +292,7 @@ const systemDocumentation: FeatureDoc[] = [
       "Multi-Repository Selector including 'All Active Repositories' global search mode",
       "Interactive Repository Chat with suggested starter prompts, cited source cards, and 'Ask About This Source' actions",
       "Automatic grounding for linked Telegram and Microsoft Teams users via Hermes",
+      "'company-knowledge' bot module — any Telegram/Teams user can ask questions like 'what's the vacation policy' and get answers with source citations from all active repositories (allUsers-flagged, not admin-only); company handbooks live in the company-handbooks repository",
     ],
     steps: [
       "1. Navigate to 'Project Management → AdamsBrain' (/portal/adams-brain).",
@@ -470,12 +500,36 @@ const systemDocumentation: FeatureDoc[] = [
     features: [
       "Create projects with timelines, status, and milestones",
       "Track active and at-risk project counts",
+      "Per-card overflow menu with Edit, 'Mark as Completed' (sets status completed + 100% progress, hidden when already completed), and Delete",
     ],
     steps: [
       "1. Open 'Adams Electric → Projects' (/portal/projects).",
       "2. Click 'New Project' to create a project or open an existing project to update milestones.",
+      "3. Click the ⋯ menu on a project card and choose 'Mark as Completed' to close it out without editing the full record.",
     ],
     relatedPages: ["/portal/projects"],
+  },
+  {
+    id: "jobsite-map",
+    title: "Jobsite Map Dashboard",
+    category: "Adams Electric",
+    icon: MapPin,
+    description:
+      "Interactive map of every Adams Electric location — offices, warehouses, prefab sites, healthcare offices, and active jobsites — with admin-managed geocoding.",
+    features: [
+      "Leaflet map with pins color-coded by location type (jobsite, office, warehouse, prefab, healthcare)",
+      "Click a pin for high-level details: name, type, status, address, site contact + phone, notes, coordinates",
+      "Searchable side list filtered by type; clicking a row flies the map to that location",
+      "Admin 'Add location' dialog with automatic OpenStreetMap geocoding on save; per-row edit, re-geocode, delete, and manual latitude/longitude entry",
+      "Locations also queryable from the Telegram/Teams bots via the 'jobsites' module",
+    ],
+    steps: [
+      "1. Open 'Solutions → Jobsite Map' (/portal/jobsite-map).",
+      "2. Click any map pin to see the location's high-level details, or click a row in the list to fly the map to it.",
+      "3. (Admins) Click 'Add location', fill in name/type/status/address/contact, and save — the address is geocoded automatically.",
+      "4. (Admins) If a pin is missing ('not mapped' badge), open the row's edit dialog and enter latitude/longitude manually or click the re-geocode crosshair.",
+    ],
+    relatedPages: ["/portal/jobsite-map"],
   },
   {
     id: "calendar",
@@ -610,6 +664,7 @@ const systemDocumentation: FeatureDoc[] = [
       "Company inventory with asset tags, serial numbers, status, condition, purchase cost, warranty, carrier, plan, IMEI, and assignment history",
       "Excel (.xlsx) and CSV spreadsheet import, downloadable template, flexible column-mapping wizard, validation, and upsert by asset tag, serial number, or identifier",
       "Direct Team Member assignment by ID, UID, and email with linked Assets profile tab",
+      "Jamf Pro / NinjaOne bidirectional sync — inbound sync auto-assigns devices to members by exact email, then strong fuzzy name match (nicknames, 'Last, First' order) only when unambiguous; admin-declared 'Also Known As' alternate names on the member record score highest and break ties decisively",
     ],
     steps: [
       "1. Open 'Admin → Asset Manager' (/portal/admin/asset-manager).",
@@ -650,14 +705,38 @@ const systemDocumentation: FeatureDoc[] = [
       "Full directory of Adams Electric team members and roles (SuperAdmin, Admin, Team, Affiliate, Consultant)",
       "One-click 'Sync Auth Users' linking Firebase Authentication UIDs to Team Member records by email",
       "One-click 'Create Auth User' modal that provisions both a Firebase Auth login and a linked Team Member document",
+      "'Also Known As' alternate names per member (e.g. 'Jeff Allen' for Jeffrey Allen) — used by Jamf/NinjaOne owner matching and other API lookups; a declared alias outranks heuristic name matches when duplicate records tie",
+      "'Supervisor' checkbox marks members who get the aggregated Team Receipts view on My Orders",
+      "Receipt import opt-in flags per member (receiptSyncEnabled / receiptShareWith) settable via the member's own My Orders settings",
     ],
     steps: [
       "1. Open 'Adams Electric → Team Members' (/portal/admin/team-members).",
       "2. To link existing Firebase Auth accounts to Team Member profiles, click 'Sync Auth Users' in the top right.",
       "3. To create a brand-new user who can log in immediately, click 'Create Auth User', enter First Name, Last Name, Email, Password, and Role, and click 'Create User'.",
-      "4. Click the edit pencil on any member row to update their role, title, or department assignments.",
+      "4. Click the edit pencil on any member row to update their role, title, department assignments, 'Also Known As' alternate names, or Supervisor flag.",
     ],
     relatedPages: ["/portal/admin/team-members"],
+  },
+  {
+    id: "hardhat-qr-admin",
+    title: "Hardhat QR Badges (Admin)",
+    category: "Admin",
+    icon: QrCode,
+    description:
+      "Issue, rotate, revoke, and print per-worker QR codes that open a mobile worker profile (certifications, emergency contact) when scanned on the jobsite.",
+    features: [
+      "Secure token lifecycle per team member — issue, rotate, and revoke with a full audit event log (printCount, lastPrintedAt)",
+      "Printable 5-inch-square badge page laid out for cutting and taping to a hardhat — worker name, company header, QR code, and scan instructions",
+      "Revoked codes refuse to print and prompt issuing a new code first",
+      "Codes resolve to a public /worker/[token] page — no sign-in required for a scan",
+    ],
+    steps: [
+      "1. Open 'Admin → Hardhat QR Codes' (/portal/admin/hardhat-qr).",
+      "2. Issue a code for a team member (or find their existing active code).",
+      "3. Click the printer icon on the code's row to open the badge page, then click 'Print badge' — prints at true 5″ on letter paper.",
+      "4. Rotate or revoke a code at any time; every action is recorded in the audit log.",
+    ],
+    relatedPages: ["/portal/admin/hardhat-qr"],
   },
   {
     id: "platform-development",

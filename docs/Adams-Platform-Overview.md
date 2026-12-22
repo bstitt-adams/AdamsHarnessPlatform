@@ -79,8 +79,9 @@ Every employee gets a personal dashboard scoped to them:
 |---|---|
 | **My Tasks / MindChuk Feed** | Brain-dump capture for tasks, notes, ideas, links, and photos with `#hashtags`, reminders, pinning, and feed/table views — "for minds that never turn off" |
 | **My Training & Certs** | Personal certification wallet — upload credential documents, track Active / Expiring Soon / Expired status, auto-synced to the company calendar |
-| **My Assets** | See assigned equipment — laptops, phones, iPads, vehicles, hotspots |
-| **My Orders** | Personal material and equipment order requests and delivery tracking |
+| **My Assets** | See assigned equipment — laptops, phones, iPads, vehicles, hotspots. Click any asset for full details (specs, assignment history, purchase/warranty dates) plus a **Source** view showing where the record came from — Jamf Pro/NinjaOne sync link status or the workbook it was imported from |
+| **My Calendar** | Personal tasks plus an **Outlook overlay** — connect Microsoft 365 once and Exchange events appear read-only alongside platform tasks |
+| **My Orders** | Personal material and equipment order requests and delivery tracking, plus a **Receipts** tab — the platform can scan a member's own mailbox for purchase receipts (opt-in), and members choose who their receipts are shared with |
 | **My Ideas** | Submit process-improvement ideas and launch personal AI solution interviews |
 
 ### 2. AI Process Discovery → Working Apps
@@ -116,10 +117,12 @@ Built on the `garrytan/gbrain` knowledge architecture:
 
 | Surface | Purpose |
 |---|---|
-| **Projects** | Full project workspace — team assignment with management-prioritized search, file attachments, milestones, items, budgets, customer/vendor linking |
+| **Projects** | Full project workspace — team assignment with management-prioritized search, file attachments, milestones, items, budgets, customer/vendor linking; cards support direct **Mark as Completed** |
+| **Jobsite Map** | Interactive map of offices, warehouses, prefab sites, and active jobsites — color-coded by type, click a pin for address/site-contact details; admins add or re-geocode locations inline |
 | **Command Center** | Cross-module operational view — tasks, rocks, meetings, and status in one place |
 | **Tasks & Meetings** | Traction-style to-dos and meeting tracking tied to accountability |
 | **Safety Request Box** | Field-to-office safety issue intake and tracking |
+| **Hardhat QR Codes** | Scannable QR badges linking to each worker's mobile profile (certs, emergency contact) — admins issue/rotate/revoke codes and print a cut-and-tape 5″ badge |
 | **Safety Calendars** | Bilingual (EN/ES) jobsite TV displays for Conover, Charlotte, Southern Virginia, Charleston, Greenville — PIN-protected |
 | **Vehicle Inspection** | Fleet inspection records |
 | **Order Tracking** | Company-wide material/equipment order visibility |
@@ -146,7 +149,7 @@ Built on the `garrytan/gbrain` knowledge architecture:
 
 ### 7. Workforce & Onboarding
 
-- **Team Members directory** — 200+ employee records with avatars, titles, departments, contact info, and auth account sync (Microsoft Entra SSO + Firebase)
+- **Team Members directory** — 200+ employee records with avatars, titles, departments, contact info, "Also Known As" alternate names (used to match Jamf/NinjaOne device owners like "Jeff Allen" → Jeffrey Allen), and auth account sync (Microsoft Entra SSO + Firebase)
 - **New-hire pipeline** (`/portal/new-hires`) — the 2026 NEW HIRES Excel tracker mirrored into `teamMembers` records: 400+ hires with live onboarding stage (pre-hire → onboarding → post-hire → complete), open checklist items, hire dates, and a per-hire checklist detail view. Syncs one-way from the workbook via manual upload, Sync Now, or a 5-minute cron job pulling through Microsoft Graph; sensitive steps (drug screen, background, MVR) live in an admin-only subcollection
 - **Availability & AI Workforce** — scheduling and agent-assistance surfaces
 - **Password management** — admins can trigger reset emails directly from member records
@@ -155,7 +158,8 @@ Built on the `garrytan/gbrain` knowledge architecture:
 
 - **Role masquerading** — admins preview the platform as any user or role without signing out
 - **Feature visibility controls** — toggle nav sections per role (SuperAdmin, Admin, Team Member, Affiliate, Consultant)
-- **Asset Manager** — equipment lifecycle with Jamf Pro / NinjaOne bidirectional sync
+- **Asset Manager** — equipment lifecycle with Jamf Pro / NinjaOne bidirectional sync; inbound sync auto-assigns devices to members by exact email or strong name match, with admin-declared alternate names breaking ties
+- **Email receipt import** — a scheduled job scans opted-in mailboxes (Microsoft Graph) for purchase receipts, extracts merchant/amount/category, stores the attachment, and dedupes per message; members flagged **supervisor** get an aggregated Team Receipts view
 - **Platform Development Tracker** — engineering hours, connected systems, weekly executive PDF reports
 - **Backups** — data export and restore tooling
 - **System Docs** — in-platform technical documentation

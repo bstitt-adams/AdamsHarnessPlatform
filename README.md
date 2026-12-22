@@ -35,18 +35,22 @@ Built around the [`garrytan/gbrain`](https://github.com/garrytan/gbrain) opinion
 - **In-App GBrain Page Authoring**: Author structured Markdown pages (`sop`, `faq`, `module_reference`, `entity`, `document`) with YAML frontmatter, **`## Compiled Truth`**, and append-only **`## Timeline & Evidence`**.
 - **GitHub GBrain Sync & `RESOLVER.md` Generation**: Compile all indexed sources into `garrytan/gbrain` folder layout with an auto-generated `RESOLVER.md` index and sync to GitHub or download as a bundle.
 - **Hermes Agent REST / MCP Endpoint (`/api/public/gbrain`)**: Exposes per-repository `X-API-Key` endpoints for querying and writing GBrain pages, and automatically grounds answers in Portal Q&A, **Telegram**, and **Microsoft Teams**.
+- **Bot knowledge module (`company-knowledge`)**: Telegram/Teams users can ask "what does the handbook say about X" — the bot maps the question to `queryAnyActiveBrain` and replies with a cited answer. Flagged `allUsers` so every Teams user can query it. (Company handbooks currently live in the `company-handbooks` repository — 300 indexed chunks.)
 
 ### 4. My Mission Critical (User-Scoped Workspace)
 Located at the top of the left portal navigation, automatically filtered to the signed-in user (or the currently masqueraded user):
 - **My Tasks & MindChuk Feed (`/portal/my-tasks` & `/portal/mindchuk-clone`)**: Implements **MindChuk — For Minds That Never Turn Off** (`https://mindchuk.com/`). Instant brain-dump capture for tasks, notes/thoughts, ideas, saved links (`https://...`), Base64 photo/file attachments, and scheduled reminders with auto-extracted `#hashtags`, interactive `#tag` filter cloud, Pinning, Convert-to-Task, Mark Done / Reopen / Delete, Feed vs. Table view toggle, and automatic sync to the **Adams Master Calendar**.
-- **My Assets (`/portal/my-assets`)**: View assigned equipment (`laptop`, `cell phone`, `ipad`, `vehicle`, `hotspot`, or custom asset types). **Admin / SuperAdmin-only Controls** allow assigning assets to any user and modifying the list of tracked asset types.
+- **My Assets (`/portal/my-assets`)**: View assigned equipment (`laptop`, `cell phone`, `ipad`, `vehicle`, `hotspot`, or custom asset types). Every row is clickable into a **detail dialog** covering device details (manufacturer, model, serial, IMEI, carrier, plan), assignment history, purchase & lifecycle dates, and a **Source of Information** section — Jamf Pro / NinjaOne remote record (name, ID, link status, last sync result) or workbook import provenance (workbook, sheet, row, label). A **Source column** shows the same provenance as badges inline. **Admin / SuperAdmin-only Controls** allow assigning assets to any user and modifying the list of tracked asset types.
 - **My Training and Certs (`/portal/my-training`)**: Upload training or certification attachment artifacts in **Base64 format** (`userTrainingCerts`) with credential metadata and a **required Expiration Date**, track `Active / Expiring Soon / Expired` status badges, preview/download artifacts inline, and automatically sync completion & expiration dates to the **Adams Master Calendar**.
-- **My Orders (`/portal/my-orders`)**: Personal material and equipment order requests and delivery tracking.
+- **My Calendar (`/portal/my-calendar`)**: Personal tasks + an **Outlook calendar overlay** — the member's Exchange `calendarView` via their stored delegated Graph token (`Calendars.ReadWrite`, auto-refresh; token lookup falls back across `firebaseUid`/`authUid`/`entraOid`). Outlook events render as blue read-only chips alongside platform tasks with a show/hide toggle; unconnected members get a Connect CTA through the OAuth flow.
+- **My Orders (`/portal/my-orders`)**: Personal material and equipment order requests and delivery tracking, plus a **Receipts** tab fed by the email receipt-import pipeline (see [Receipt Import](#receipt-import--mailbox--userreceipts) below) — each member can opt their own mailbox in and pick who their receipts are shared with; supervisors get an aggregated **Team Receipts** view.
 - **My Ideas (`/portal/my-ideas`)**: Submit process improvement ideas and track personal AI solution interviews.
 
 ### 5. Mission Critical Operations
 - **Multi-Site Bilingual Safety Calendar (`/safety-calendar` & `/calendar-admin`)**: English/Spanish jobsite safety office TV display calendars (Conover NC, Charlotte NC, Southern Virginia, Charleston SC, Greenville SC) with PIN protection.
 - **Adams University (`/academy` & `/portal/admin/academy`)**: Electrical construction training catalog, course management, workshops with registration + calendar invites, learner tracking, and branded completion certificates.
+- **Jobsite Map (`/portal/jobsite-map`)**: Leaflet map over the `officeLocations` collection with type-colored pins (jobsite/office/warehouse/prefab/healthcare), click-to-popup high-level info (address, site contact, status), searchable side list with fly-to, and admin add/edit/delete with server-side OSM Nominatim geocoding (manual lat/lng override). Also queryable from the bots (`jobsites` module).
+- **Hardhat QR Codes (`/portal/admin/hardhat-qr`)**: Per-member scannable badges linking to the mobile worker profile — issue/rotate/revoke tokens, audit-printed events, and a **printable 5″×5″ badge page** (`/portal/admin/hardhat-qr/print/[id]`) laid out for cutting and taping to a hardhat.
 - **Certification Tracker (`/portal/admin/academy/certificates`)**
 - **Vehicle Inspection (`/portal/vehicle-inspection`)**
 - **Safety Request Box (`/portal/safety-request-box`)**
@@ -57,7 +61,7 @@ Located at the top of the left portal navigation, automatically filtered to the 
 - **Live User & Role Masquerading**: Admins and SuperAdmins can preview the entire platform as any active Adams Electric Team Member or role (`SuperAdmin`, `Admin`, `Team Member`, `Affiliate`, `Consultant`) from the top header, sidebar footer, or **Settings → Feature Visibility** without signing out.
 - **Role-Based Feature Visibility (`/portal/settings?tab=visibility`)**: Toggle any sidebar section or admin menu item on or off per role.
 - **Left Navigation Quick Search**: Real-time filter input at the top of the left sidebar that searches across all navigation items and auto-expands matching sections.
-- **Team Members & Auth Sync (`/portal/admin/team-members`)**: One-click synchronization between auth accounts (Microsoft Entra SSO + Firebase Authentication) and `teamMembers` records — Entra sign-ins auto-link to the member record via `entraOid` backfill on first login — plus direct creation of new users + Team Member profiles.
+- **Team Members & Auth Sync (`/portal/admin/team-members`)**: One-click synchronization between auth accounts (Microsoft Entra SSO + Firebase Authentication) and `teamMembers` records — Entra sign-ins auto-link to the member record via `entraOid` backfill on first login — plus direct creation of new users + Team Member profiles. Each record supports **`alternateNames`** ("Also Known As") — admin-declared nicknames/alternate full names that make Jamf/NinjaOne owner matching decisive (see [Jamf Pro and NinjaOne Asset Integrations](#jamf-pro-and-ninjaone-asset-integrations)).
 - **New-Hire Pipeline (`/portal/new-hires`)**: Live view of the 2026 NEW HIRES workbook — every tracked hire as a `teamMembers` record with onboarding stage, open checklist items, and hire dates. Admins can upload the workbook manually, hit Sync Now (Graph pull), or rely on the 5-minute `new-hire-sync` cron job; PII checklist steps live in an admin-only subcollection. See [New-Hire Pipeline](#new-hire-pipeline--workbook--teammembers-sync).
 - **Platform Development Tracker (`/portal/admin/platform-development`)**: SuperAdmin module for logging platform engineering tasks, hours, connected systems, and AI capabilities, with on-demand and automated Friday 6:00 PM Base64 PDF executive reports stored in Postgres.
 - **Asset Manager (`/portal/admin/asset-manager`)**: Local equipment inventory and assignment lifecycle with OAuth-backed Jamf Pro and NinjaOne synchronization, provider CRUD capability tests, remote asset links, bidirectional sync, and actionable target-platform remediation errors.
@@ -93,7 +97,7 @@ The platform migrated from Firestore to **Azure PostgreSQL** without changing ap
 | `lib/db/serialize.ts` | Wire format — timestamps as `{"__ts": ms}` (keeps jsonb ordering correct), sentinels as `{"__op": ...}` |
 | `lib/db/server.ts` | `pgStore` — wheres → JSONB operators, `FOR UPDATE` transactions, deepMerge, `Filter.or` groups |
 | `lib/db/client-shim.ts` | Drop-in `firebase/firestore` replacement for browser code → routes through `/api/data/*` |
-| `lib/db/admin-shim.ts` | Drop-in `adminDb` replacement for server code → `pgStore` directly |
+| `lib/db/admin-shim.ts` | Drop-in `adminDb` replacement for server code → `pgStore` directly (incl. `getAll(...refs)` parallel doc-gets; missing docs → `exists === false`) |
 | `lib/db/access-rules.ts` | Server-side port of `firestore.rules` (default-deny, incl. subcollection patterns) |
 | `app/api/data/[...path]/route.ts` | Universal document gateway — enforces access rules on every client read/write |
 
@@ -113,7 +117,7 @@ node scripts/migrate-firestore-to-pg.mjs             # migrate
 node scripts/migrate-firestore-to-pg.mjs --verify    # reconcile counts
 ```
 
-Schema: `database/schema-documents.sql` (applied to `adams-platform-pg.postgres.database.azure.com`, PG 16, eastus2).
+Schema: `database/schema-documents.sql` (applied to `adams-platform-pg.postgres.database.azure.com`, PG 16, eastus2). Indexes: `documents_data_gin` (GIN on `data`), `documents_collection_id`, and `documents_collection_created_at` on `(collection, data->'createdAt' DESC, id)` — keeps `orderBy('createdAt')` list queries index-served as collections grow.
 
 ---
 
@@ -157,6 +161,20 @@ Pipeline UI (`/portal/new-hires`, featureKey `newHires` — admin-gated by defau
 
 ---
 
+## Receipt Import — Mailbox → `userReceipts`
+
+Per-employee opt-in pipeline that harvests purchase receipts from Outlook inboxes into `userReceipts` (surfaced on **My Orders → Receipts**).
+
+**Detection & extraction** (`app/api/cron/receipt-import/route.ts`): each run scans the last 36h of `inbox` for every `teamMembers` doc with `receiptSyncEnabled === true` (`?hours=N` overrides, capped at 30 days). Keyword heuristics (receipt, invoice, order confirmation, …) pick candidates, then the full message yields merchant (sender name/domain), amount (labelled-total regexes), category (fuel/meals/tools/materials/travel/office rules), payment method (card last-4, cash, check), optional jobsite match against active project names, and tags (`email-import`, category, sender domain, `YYYY-MM`). Image/PDF attachments are stored base64 (650 KB/file, 800 KB/message caps). Dedupe by `sourceMessageId` — safe to re-scan overlapping windows; backfill scripts can page the whole mailbox when needed.
+
+**Access** uses app-only client credentials — `GRAPH_TENANT_ID`/`GRAPH_CLIENT_ID`/`GRAPH_CLIENT_SECRET` with **`Mail.Read` application permission** (the `AdamsPlatform-ReceiptImport` app reg). `RECEIPT_IMPORT_FOLDER` overrides the folder; `RECEIPT_IMPORT_USER_EMAIL` forces a single mailbox (testing).
+
+**Sharing & supervisors** (`GET|PATCH /api/me/receipt-sync`): members toggle their own import and pick `receiptShareWith` member IDs — `teamMembers` is admin-write, so this self-service route scopes writes to the caller's own doc. A **"Shared with me"** tab appears for share recipients; members flagged `isSupervisor` (checkbox on the member record) get the **"Team Receipts"** aggregated view — every sharer's receipts in one table plus per-member totals. Supervisors share their own receipts onward through the same picker.
+
+**Scheduling**: registered as the `receipt-import` job in Cron Manager (4h cadence) — runs on the standard `Bearer CRON_SECRET` convention with run history.
+
+---
+
 ## Getting Started
 
 ### 1. Install Dependencies
@@ -192,7 +210,7 @@ NEXT_PUBLIC_DATA_BACKEND=postgres # client-side selector (baked into the bundle)
 NEXT_PUBLIC_ENTRA_TENANT_ID=140fce1c-c1c0-4115-9067-8ebe0b1fed62
 NEXT_PUBLIC_ENTRA_CLIENT_ID=6792a3d3-b6b2-4b93-b5fc-67cc5a82a125
 
-# Transactional email via Microsoft Graph (workshop confirmations, etc.)
+# Microsoft Graph — transactional email, receipt import (Mail.Read app), file sync (Files.Read.All app)
 GRAPH_CLIENT_ID=...
 GRAPH_CLIENT_SECRET=...
 GRAPH_TENANT_ID=140fce1c-...
@@ -390,6 +408,16 @@ NinjaOne managed devices are normally created by agent enrollment and are retire
 - Asset detail pages expose remote links, per-record push/pull, unlink, and a safe retirement action.
 - Sync runs and remediation errors are stored in `assetSyncRuns`; remote links are stored in `assetExternalLinks`.
 - Secrets stay server-side in `platformSecrets` or server environment variables and are never returned to the browser.
+
+### Remote-owner → team member matching (`lib/asset-integrations/member-match.ts`)
+
+Inbound sync assigns each remote device to a `teamMembers` record in three tiers:
+
+1. **Exact email** — `ownerEmail` equals `emailPrimary`/`emailSecondary` → `matched`.
+2. **Strong fuzzy name** — token + bigram similarity handling "Last, First" order, middle initials, suffixes, and a built-in nickname table (`jeff→jeffrey`, `bill→william`, …). Auto-links only when the top candidate is `strong` (score ≥ 0.85) **and** beats the runner-up by ≥ 0.15 — ties and near-misses stay `unmatched` and surface in the MDM search UI for review rather than guessing.
+3. **`alternateNames` (decisive)** — admins declare secondary names on the member record ("Also Known As" on the member form). An exact alternate-name hit scores **1.4**, an exact primary-name hit **1.2** — declared aliases always outrank heuristic ties (e.g. duplicate member records that both plausibly match "Jeff Allen").
+
+Optional Hermes AI rerank (`aiRecommendMembers`) reorders the top heuristic candidates when configured; the feature never depends on it.
 
 ---
 
