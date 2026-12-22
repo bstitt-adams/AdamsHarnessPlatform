@@ -358,7 +358,16 @@ export default function HardhatQrAdminPage() {
                       <Button variant="ghost" size="sm" onClick={() => void runAction(code.id, "rotate")} disabled={busy !== null || code.status === "revoked"} title="Rotate token">
                         <RotateCcw className="h-4 w-4" />
                       </Button>
-                      <Button variant="ghost" size="sm" onClick={() => void runAction(code.id, "printed")} disabled={busy !== null} title="Log print">
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        onClick={() => {
+                          void runAction(code.id, "printed");
+                          window.open(`/portal/admin/hardhat-qr/print/${code.id}`, "_blank");
+                        }}
+                        disabled={busy !== null}
+                        title="Print 5&quot; badge"
+                      >
                         <Printer className="h-4 w-4" />
                       </Button>
                       {code.status !== "revoked" && (
