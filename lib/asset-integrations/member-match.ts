@@ -129,8 +129,10 @@ function scoreMember(
   }
 
   const rTok = nameTokens(ownerName);
-  const mTok = nameTokens(name);
-  if (!rTok.length || !mTok.length) {
+  const nameVariants = [full, ...(m.alternateNames ?? [])]
+    .map((v) => v.trim())
+    .filter(Boolean);
+  if (!rTok.length || !nameVariants.length) {
     // No remote name → try email local-part vs member name/email
     if (ownerEmail) {
       const local = ownerEmail.split("@")[0].replace(/[^a-z]/g, "");
@@ -141,39 +143,53 @@ function scoreMember(
   }
 
   const rFirst = rTok[0], rLast = rTok[rTok.length - 1];
-  const mFirst = mTok[0], mLast = mTok[mTok.length - 1];
+  let score = 0, lastScore = 0, firstScore = 0, usedVariant = nameVariants[0];
+  for (const variant of nameVariants) {
+    const mTok = nameTokens(variant);
+    if (!mTok.length) continue;
+    const mFirst = mTok[0], mLast = mTok[mTok.length - 1];
 
-  // last name similarity is weighted heaviest — first names vary (nicknames, initials)
-  const lastScore = bigramDice(canon(rLast), canon(mLast));
-  const firstScore = Math.max(
-    bigramDice(canon(rFirst), canon(mFirst)),
-    // first-initial match (e.g. "B Stitt", "Brian S.")
-    rFirst[0] === mFirst[0] ? 0.6 : 0,
-    // swapped order ("Stitt Brian" vs "Brian Stitt")
-    bigramDice(canon(rFirst), canon(mLast)),
-    bigramDice(canon(rLast), canon(mFirst)),
-  );
-  const wholeScore = bigramDice(rTok.join(" "), mTok.join(" "));
+    // last name similarity is weighted heaviest — first names vary (nicknames, initials)
+    const l = bigramDice(canon(rLast), canon(mLast));
+    const f = Math.max(
+      bigramDice(canon(rFirst), canon(mFirst)),
+      // first-initial match (e.g. "B Stitt", "Brian S.")
+      rFirst[0] === mFirst[0] ? 0.6 : 0,
+      // swapped order ("Stitt Brian" vs "Brian Stitt")
+      bigramDice(canon(rFirst), canon(mLast)),
+      bigramDice(canon(rLast), canon(mFirst)),
+    );
+    const wholeScore = bigramDice(rTok.join(" "), mTok.join(" "));
+    let s = Math.max(wholeScore, l * 0.62 + f * 0.38);
 
-  let score = Math.max(wholeScore, lastScore * 0.62 + firstScore * 0.38);
-
-  // Email local-part boost: "bstitt@" ≈ "brian stitt" (firstInitial+last)
-  if (ownerEmail) {
-    const local = ownerEmail.split("@")[0].toLowerCase().replace(/[^a-z]/g, "");
-    const compact = (mFirst[0] ?? "") + mLast;
-    const compactRev = mLast + (mFirst[0] ?? "");
-    if (local === compact || local === compactRev) score = Math.max(score, 0.9);
-    else if (local && (local.startsWith(compact.slice(0, 5)) || compact.startsWith(local))) score = Math.max(score, 0.72);
+    // Email local-part boost: "bstitt@" ≈ "brian stitt" (firstInitial+last)
+    if (ownerEmail) {
+      const local = ownerEmail.split("@")[0].toLowerCase().replace(/[^a-z]/g, "");
+      const compact = (mFirst[0] ?? "") + mLast;
+      const compactRev = mLast + (mFirst[0] ?? "");
+      if (local === compact || local === compactRev) s = Math.max(s, 0.9);
+      else if (local && (local.startsWith(compact.slice(0, 5)) || compact.startsWith(local))) s = Math.max(s, 0.72);
+    }
+    // Exact full-name hits outrank heuristic scores; admin-declared alternate
+    // names outrank those too — a declared alias is decisive in ties like two
+    // members who both plausibly match "Jeff Allen".
+    const exactHit = nameTokens(variant).join(" ") === rTok.join(" ");
+    if (exactHit) s = Math.max(s, variant !== full ? 1.4 : 1.2);
+    if (s > score) { score = s; lastScore = l; firstScore = f; usedVariant = variant; }
   }
+  const matchedAlias = usedVariant !== nameVariants[0];
 
   if (score < 0.45) return null;
   const confidence: MatchConfidence = score >= 0.85 ? "strong" : "possible";
+  const vTok = nameTokens(usedVariant);
+  const vFirst = vTok[0] ?? "";
   const bits: string[] = [];
+  if (matchedAlias) bits.push(`alternate name "${usedVariant}"`);
   if (lastScore >= 0.9) bits.push("last name matches");
   else if (lastScore >= 0.6) bits.push("last name similar");
-  if (canon(rFirst) === canon(mFirst)) bits.push("first name matches");
+  if (canon(rFirst) === canon(vFirst)) bits.push("first name matches");
   else if (firstScore >= 0.6) bits.push("first name similar/initial");
-  if (rFirst !== mFirst && canon(rFirst) === canon(mFirst) && rFirst !== canon(rFirst)) bits.push("nickname variant");
+  if (rFirst !== vFirst && canon(rFirst) === canon(vFirst) && rFirst !== canon(rFirst)) bits.push("nickname variant");
   if (ownerEmail) bits.push("email local-part considered");
   return {
     memberId: m.id,

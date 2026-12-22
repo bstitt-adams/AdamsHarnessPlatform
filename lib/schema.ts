@@ -785,6 +785,8 @@ export interface TeamMemberDoc {
   middleName?: string;
   emailPrimary: string;
   emailSecondary?: string;
+  /** Alternate names/nicknames this person goes by (e.g. "Jeff Allen" for Jeffrey Allen) — used by MDM/API owner matching. */
+  alternateNames?: string[];
   mobile?: string;
   workPhone?: string;
   homePhone?: string;

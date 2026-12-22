@@ -112,6 +112,7 @@ export default function TeamMembersPage() {
     middleName: "",
     emailPrimary: "",
     emailSecondary: "",
+    alternateNames: [] as string[],
     mobile: "",
     workPhone: "",
     homePhone: "",
@@ -478,6 +479,7 @@ export default function TeamMembersPage() {
       middleName: member.middleName || "",
       emailPrimary: member.emailPrimary,
       emailSecondary: member.emailSecondary || "",
+      alternateNames: member.alternateNames || [],
       mobile: member.mobile || "",
       workPhone: member.workPhone || member.mobile || "",
       homePhone: member.homePhone || "",
@@ -546,6 +548,7 @@ export default function TeamMembersPage() {
       middleName: "",
       emailPrimary: "",
       emailSecondary: "",
+      alternateNames: [],
       mobile: "",
       workPhone: "",
       homePhone: "",
@@ -849,6 +852,18 @@ export default function TeamMembersPage() {
                       placeholder="john@gmail.com"
                     />
                   </div>
+                </div>
+                <div className="space-y-2">
+                  <Label htmlFor="alternateNames">Also Known As (comma-separated)</Label>
+                  <Input
+                    id="alternateNames"
+                    value={formData.alternateNames.join(", ")}
+                    onChange={(e) => setFormData({ ...formData, alternateNames: e.target.value.split(",").map((v) => v.trim()).filter(Boolean) })}
+                    placeholder="Jeff Allen, J. Allen — names used by Jamf/NinjaOne or other systems"
+                  />
+                  <p className="text-xs text-muted-foreground">
+                    Alternate first or full names external systems use for this person. Used to match devices/assets during sync.
+                  </p>
                 </div>
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                   <div className="space-y-2">
