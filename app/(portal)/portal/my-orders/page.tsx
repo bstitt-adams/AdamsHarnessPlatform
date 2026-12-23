@@ -263,13 +263,22 @@ export default function MyOrdersPage() {
   }, [allReceipts, memberById, currentMemberId]);
 
   const sharedByMember = useMemo(() => {
-    const totals = new Map<string, { name: string; count: number; total: number }>();
+    const totals = new Map<string, {
+      id: string; name: string; count: number; total: number;
+      months: Map<string, UserReceiptDoc[]>;
+    }>();
     for (const r of sharedReceipts) {
       const cur = totals.get(r.requesterTeamMemberId) ?? {
+        id: r.requesterTeamMemberId,
+        months: new Map<string, UserReceiptDoc[]>(),
         name: r.requesterName || r.requesterEmail || "Unknown",
         count: 0,
         total: 0,
       };
+      const month = r.purchaseDate?.match(/^\d{4}-(0[1-9]|1[0-2])\b/)?.[0] ?? "";
+      const rows = cur.months.get(month) ?? [];
+      rows.push(r);
+      cur.months.set(month, rows);
       cur.count += 1;
       cur.total += r.amount || 0;
       totals.set(r.requesterTeamMemberId, cur);
@@ -1079,7 +1088,7 @@ export default function MyOrdersPage() {
           {isSupervisor && sharedByMember.length > 0 && (
             <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
               {sharedByMember.map((m) => (
-                <Card key={m.name}>
+                <Card key={m.id}>
                   <CardContent className="pt-4 pb-4">
                     <p className="text-xs text-muted-foreground truncate">{m.name}</p>
                     <p className="text-xl font-semibold">{fmtUsd(m.total)}</p>
@@ -1110,53 +1119,83 @@ export default function MyOrdersPage() {
                     : "Nobody has shared receipts with you yet."}
                 </p>
               ) : (
-                <Table>
-                  <TableHeader>
-                    <TableRow>
-                      <TableHead>Team Member</TableHead>
-                      <TableHead>Date</TableHead>
-                      <TableHead>Merchant</TableHead>
-                      <TableHead>Category</TableHead>
-                      <TableHead>Amount</TableHead>
-                      <TableHead>Jobsite</TableHead>
-                      <TableHead>Files</TableHead>
-                    </TableRow>
-                  </TableHeader>
-                  <TableBody>
-                    {sharedReceipts.map((r) => (
-                      <TableRow
-                        key={r.id}
-                        className="cursor-pointer hover:bg-muted/50"
-                        onClick={() => setReceiptDetail(r)}
-                      >
-                        <TableCell className="text-sm font-medium">
-                          {r.requesterName || r.requesterEmail || "—"}
-                        </TableCell>
-                        <TableCell className="text-xs">{r.purchaseDate || "—"}</TableCell>
-                        <TableCell className="font-medium">{r.merchant}</TableCell>
-                        <TableCell>
-                          <Badge variant="secondary" className="text-xs">
-                            {r.category}
-                          </Badge>
-                        </TableCell>
-                        <TableCell>{fmtUsd(r.amount)}</TableCell>
-                        <TableCell className="text-sm text-muted-foreground">
-                          {r.jobsite || "—"}
-                        </TableCell>
-                        <TableCell>
-                          {r.attachments?.length ? (
-                            <span className="inline-flex items-center gap-1 text-xs text-muted-foreground">
-                              <Paperclip className="h-3.5 w-3.5" />
-                              {r.attachments.length}
-                            </span>
-                          ) : (
-                            "—"
-                          )}
-                        </TableCell>
-                      </TableRow>
+                sharedByMember.map((person) => (
+                  <details key={person.id} className="border-b py-3" open={sharedByMember.length === 1}>
+                    <summary className="cursor-pointer font-semibold">
+                      {person.name} · {person.count} receipts · {fmtUsd(person.total)}
+                    </summary>
+                    {[...person.months].map(([month, rows]) => (
+                      <section key={month} className="mt-4">
+                        <div className="flex flex-wrap items-center justify-between gap-2 rounded-md bg-muted p-3 text-sm font-medium">
+                          <span>
+                            {month
+                              ? new Date(`${month}-01T12:00:00`).toLocaleDateString("en-US", {
+                                  month: "long",
+                                  year: "numeric",
+                                })
+                              : "Undated"}
+                            {" · "}
+                            {rows.length} receipts ·{" "}
+                            {fmtUsd(rows.reduce((sum, r) => sum + (r.amount || 0), 0))}
+                          </span>
+                          {month &&
+                            (isSupervisor || profile.role === "admin" || profile.role === "superadmin") && (
+                              <Button size="sm" variant="outline" asChild>
+                                <a
+                                  href={`/portal/reports?person=${encodeURIComponent(person.id)}&month=${month}`}
+                                >
+                                  Generate expense report
+                                </a>
+                              </Button>
+                            )}
+                        </div>
+                        <Table>
+                          <TableHeader>
+                            <TableRow>
+                              <TableHead>Date</TableHead>
+                              <TableHead>Merchant</TableHead>
+                              <TableHead>Category</TableHead>
+                              <TableHead>Amount</TableHead>
+                              <TableHead>Jobsite</TableHead>
+                              <TableHead>Files</TableHead>
+                            </TableRow>
+                          </TableHeader>
+                          <TableBody>
+                            {rows.map((r) => (
+                              <TableRow
+                                key={r.id}
+                                className="cursor-pointer hover:bg-muted/50"
+                                onClick={() => setReceiptDetail(r)}
+                              >
+                                <TableCell className="text-xs">{r.purchaseDate || "—"}</TableCell>
+                                <TableCell className="font-medium">{r.merchant}</TableCell>
+                                <TableCell>
+                                  <Badge variant="secondary" className="text-xs">
+                                    {r.category}
+                                  </Badge>
+                                </TableCell>
+                                <TableCell>{fmtUsd(r.amount)}</TableCell>
+                                <TableCell className="text-sm text-muted-foreground">
+                                  {r.jobsite || "—"}
+                                </TableCell>
+                                <TableCell>
+                                  {r.attachments?.length ? (
+                                    <span className="inline-flex items-center gap-1 text-xs text-muted-foreground">
+                                      <Paperclip className="h-3.5 w-3.5" />
+                                      {r.attachments.length}
+                                    </span>
+                                  ) : (
+                                    "—"
+                                  )}
+                                </TableCell>
+                              </TableRow>
+                            ))}
+                          </TableBody>
+                        </Table>
+                      </section>
                     ))}
-                  </TableBody>
-                </Table>
+                  </details>
+                ))
               )}
             </CardContent>
           </Card>

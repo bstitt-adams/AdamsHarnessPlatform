@@ -234,6 +234,15 @@ export interface DocumentDoc extends Omit<AppDocument, "createdAt" | "uploadedBy
 
 /** Enhanced Platform Document for document management system */
 export interface PlatformDocumentDoc {
+  ownerTeamMemberId?: string;
+  ownerName?: string;
+  subjectMemberIds?: string[];
+  topicArea?: string;
+  reportMarkdown?: string;
+  shareToken?: string;
+  shareEnabled?: boolean;
+  shareTokenCreatedAt?: Timestamp;
+  shareRevokedAt?: Timestamp;
   id: string;
   name: string;
   description?: string;
@@ -293,7 +302,7 @@ export interface PlatformDocumentDoc {
 
   // Access control
   visibility: "private" | "team" | "organization" | "public";
-  sharedWith?: string[]; // User IDs
+  sharedWith?: string[]; // Team member IDs
 
   // Audit
   uploadedById: string;

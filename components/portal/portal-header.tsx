@@ -37,7 +37,7 @@ import {
 const quickActions = [
   { title: "New Opportunity", href: "/portal/opportunities/new", icon: Target },
   { title: "New Project", href: "/portal/projects/new", icon: FolderKanban },
-  { title: "Upload Document", href: "/portal/documents/new", icon: FileText },
+  { title: "Upload Document", href: "/portal/documents?upload=1", icon: FileText },
 ];
 
 const notifications = [

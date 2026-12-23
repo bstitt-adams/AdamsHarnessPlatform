@@ -162,6 +162,7 @@ const systemDocumentation: FeatureDoc[] = [
       "4. Click 'Submit Order' to log the request under your account.",
       "5. Use the search box to filter your orders by PO number, material, jobsite, or status.",
       "6. Open the 'Receipts' tab and click 'Import & sharing' to enable mailbox scanning for yourself and choose who your receipts are shared with.",
+      "7. Expand a person in Team Receipts to review monthly totals. Supervisors and admins can start a report for that person and month.",
     ],
     relatedPages: ["/portal/my-orders"],
   },
@@ -601,13 +602,17 @@ const systemDocumentation: FeatureDoc[] = [
     description:
       "Company document repository for SOPs, submittals, safety manuals, and project files.",
     features: [
-      "Upload, categorize, search, and download documents",
+      "Upload files up to 15 MB. Search by title, tag or report text; filter by owner or report subject, topic, type and local creation time.",
+      "Report Assistant: supervisors can report on their receipts, shared receipts and their own orders. Admins can report across active members. Order dates use creation time (UTC); receipt dates use purchase date.",
+      "Saved reports are snapshots. Sharing a report gives access to every row in it, not the underlying mailbox or attachments.",
     ],
     steps: [
       "1. Open 'Adams Electric → Documents' (/portal/documents).",
-      "2. Upload files or filter by category and tag.",
+      "2. Upload a file with a topic, or choose Create report. Select a person or month and ask for spend by category, merchant or jobsite. Review the totals, download a PDF or save privately.",
+      "3. Open a document, select Member access, save recipients and copy the internal link. Admins can also access private files.",
+      "4. For external delivery, enable and copy a public link only after reviewing the content. Anyone with the link can download it. Revoking it stops future access, not copies already downloaded.",
     ],
-    relatedPages: ["/portal/documents"],
+    relatedPages: ["/portal/documents", "/portal/reports", "/portal/my-orders"],
   },
   {
     id: "bug-tracker",

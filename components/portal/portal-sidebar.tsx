@@ -410,6 +410,12 @@ const adamsBusinessItems: { title: string; href: string; icon: React.ElementType
     featureKey: "documents",
   },
   {
+    title: "Report Assistant",
+    href: "/portal/reports",
+    icon: FileText,
+    featureKey: "documents",
+  },
+  {
     title: "Image Manager",
     href: "/portal/admin/images",
     icon: ImageIcon,
@@ -640,7 +646,8 @@ export function PortalSidebar() {
   };
 
   const visibleAdamsBusinessItems = adamsBusinessItems.filter(
-    (item) => canSeeFeature(item.featureKey) && matchesSearch(item.title)
+    (item) => canSeeFeature(item.featureKey) && matchesSearch(item.title) &&
+      (item.href !== "/portal/reports" || linkedTeamMember?.isSupervisor || ["admin", "superadmin"].includes(currentUserRole))
   );
   const showSuperAdminInAdams = showSuperAdminLink && matchesSearch("SuperAdmin Controls");
   const isAdamsBusinessOpen = normalizedSearch !== "" ? true : openSections.adamsBusiness;
