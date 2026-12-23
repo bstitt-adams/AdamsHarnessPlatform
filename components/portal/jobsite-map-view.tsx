@@ -107,7 +107,7 @@ export function JobsiteMapView({
     );
   }
   return (
-    <div className={`${heightClass} w-full rounded-lg overflow-hidden`}>
+    <div className={`${heightClass} w-full rounded-lg overflow-hidden relative z-0`}>
       <MapInner locations={locations} focusId={focusId} />
     </div>
   );

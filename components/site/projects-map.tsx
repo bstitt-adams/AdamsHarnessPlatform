@@ -35,7 +35,7 @@ export function ProjectsMap({ projects }: { projects: MapProject[] }) {
         const pts = projects.filter((p) => typeof p.lat === "number" && typeof p.lng === "number");
         const center: [number, number] = pts.length ? [pts[0].lat!, pts[0].lng!] : [35.7, -81.0]; // SE US fallback
         return (
-          <MapContainer center={center} zoom={pts.length > 1 ? 6 : 8} className="h-[520px] w-full rounded" scrollWheelZoom>
+          <MapContainer center={center} zoom={pts.length > 1 ? 6 : 8} className="h-[520px] w-full rounded z-0" scrollWheelZoom>
             <TileLayer
               attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
               url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
