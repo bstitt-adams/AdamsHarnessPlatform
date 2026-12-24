@@ -204,6 +204,10 @@ export const ACCESS_RULES: Record<string, AccessRule> = {
   backupSchedules: ADMIN_ONLY,
   backupStorageProviders: ADMIN_ONLY,
   platformSecrets: ADMIN_ONLY,
+  wearableDevices: ADMIN_ONLY,
+  wearablePairings: ADMIN_ONLY,
+  wearableDrafts: ADMIN_ONLY,
+  wearableEvents: ADMIN_ONLY,
   platformDevTasks: ADMIN_ONLY,
   platformDevReports: ADMIN_ONLY,
 

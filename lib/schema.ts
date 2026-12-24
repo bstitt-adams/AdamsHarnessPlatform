@@ -2547,6 +2547,11 @@ export const COLLECTIONS = {
   BRAIN_CHUNKS: "brainChunks",
   BRAIN_QUERIES: "brainQueries",
   SYSTEM_CHANGELOG: "systemChangelog",
+  // Wearables (smart-glasses agent console)
+  WEARABLE_DEVICES: "wearableDevices",
+  WEARABLE_PAIRINGS: "wearablePairings",
+  WEARABLE_DRAFTS: "wearableDrafts",
+  WEARABLE_EVENTS: "wearableEvents",
 } as const;
 
 // ============================================================================

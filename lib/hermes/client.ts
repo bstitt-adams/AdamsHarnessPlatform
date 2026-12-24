@@ -456,3 +456,89 @@ export async function getHermesRun(runId: string): Promise<{
     error: parsed.data.error,
   };
 }
+
+const runDetailSchema = z.object({
+  status: z.string(),
+  session_id: z.string().nullish(),
+  output: z.string().nullish(),
+  final_response: z.string().nullish(),
+  error: z.string().nullish(),
+  pending_controls: z
+    .array(
+      z.object({
+        prompt_id: z.string().optional(),
+        request_id: z.string().optional(),
+        execution_generation: z.number().optional(),
+      }).loose(),
+    )
+    .nullish(),
+});
+
+export type HermesRunDetail = {
+  /** Raw gateway status; wider than HermesRunStatus (e.g. "stopping", "interrupted"). */
+  status: string;
+  output?: string;
+  error?: string;
+  pendingControl?: { requestId: string; executionGeneration: number };
+};
+
+async function hermesRunCall(path: string, body?: unknown): Promise<unknown> {
+  const config = await resolveHermesConfig();
+  if (!config) throw new HermesError("not_configured", "Hermes is not configured.");
+  let response: Response;
+  try {
+    response = await fetch(hermesApiUrl(config, path), {
+      method: body === undefined ? "GET" : "POST",
+      headers: { Authorization: `Bearer ${config.apiKey}`, "Content-Type": "application/json" },
+      body: body === undefined ? undefined : JSON.stringify(body),
+      signal: AbortSignal.timeout(15_000),
+    });
+  } catch {
+    throw new HermesError("upstream", "Hermes run request failed or timed out.");
+  }
+  if (!response.ok) {
+    throw new HermesError("upstream", `Hermes run request failed (status ${response.status}).`);
+  }
+  return response.json().catch(() => {
+    throw new HermesError("invalid_response", "Hermes run returned non-JSON.");
+  });
+}
+
+/** Run state for UIs that need the output text and any pending approval. */
+export async function getHermesRunDetail(runId: string): Promise<HermesRunDetail> {
+  const parsed = runDetailSchema.safeParse(await hermesRunCall(`/v1/runs/${encodeURIComponent(runId)}`));
+  if (!parsed.success) throw new HermesError("invalid_response", "Hermes run status failed validation.");
+  const control = parsed.data.pending_controls?.find(
+    (c) => (c.request_id ?? c.prompt_id) && typeof c.execution_generation === "number",
+  );
+  return {
+    status: parsed.data.status,
+    output: parsed.data.output ?? parsed.data.final_response ?? undefined,
+    error: parsed.data.error ?? undefined,
+    ...(control
+      ? {
+          pendingControl: {
+            requestId: (control.request_id ?? control.prompt_id)!,
+            executionGeneration: control.execution_generation!,
+          },
+        }
+      : {}),
+  };
+}
+
+/** Answers the run's pending approval. The gateway rejects stale identities with 409. */
+export async function resolveHermesApproval(
+  runId: string,
+  control: { requestId: string; executionGeneration: number },
+  choice: "once" | "deny",
+): Promise<void> {
+  await hermesRunCall(`/v1/runs/${encodeURIComponent(runId)}/approval`, {
+    request_id: control.requestId,
+    execution_generation: control.executionGeneration,
+    choice,
+  });
+}
+
+export async function stopHermesRun(runId: string): Promise<void> {
+  await hermesRunCall(`/v1/runs/${encodeURIComponent(runId)}/stop`, {});
+}

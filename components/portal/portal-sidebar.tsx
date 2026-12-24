@@ -99,6 +99,7 @@ import {
   X,
   Laptop,
   QrCode,
+  Glasses,
   Lightbulb,
   Timer,
   UserPlus,
@@ -323,6 +324,12 @@ const adminItems: { title: string; href: string; icon: React.ElementType; badge?
     href: "/portal/admin/hardhat-qr",
     icon: QrCode,
     featureKey: "hardhatQr",
+  },
+  {
+    title: "Wearables",
+    href: "/portal/admin/wearables",
+    icon: Glasses,
+    featureKey: "wearables",
   },
   {
     title: "Time / Automations",
