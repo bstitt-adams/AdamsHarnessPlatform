@@ -1,5 +1,10 @@
 # Adams Electric field pilot: original Vuzix Blade
 
+See the [cross-device evaluation and buying plan](SMART_GLASSES_REPORT.md),
+[developer setup guide](SMART_GLASSES_DEVELOPER_GUIDE.md) and
+[combined printable report](Adams-Smart-Glasses.pdf). Use the original Blade
+for synthetic data only; put private access on a supported, managed host.
+
 **Decision requested:** authorize a bench pilot on one original Blade, not a fleet
 rollout. The first demonstration is a hardhat badge scan that displays a worker's
 recorded certification dates. It requires no Adams password on the glasses and no
