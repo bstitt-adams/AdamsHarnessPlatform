@@ -15,3 +15,5 @@ Dockerfile
 scripts/safety-import/data
 site-demo/
 scripts/site-import/
+prototypes/devin-hud/
+prototypes/adams-blade/

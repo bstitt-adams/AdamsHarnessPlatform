@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Adams / Devin HUD</title>
+<style>
+body{margin:0;background:linear-gradient(150deg,#122b39,#081018);color:#ebf3ee;font:17px 'Segoe UI',sans-serif;min-height:100vh;display:grid;place-items:center}
+main{width:min(90vw,620px);padding:28px 0}
+small{letter-spacing:.18em;font-weight:600;color:#9de5b1}
+h1{font:normal clamp(30px,6vw,48px) Georgia,serif;margin:16px 0 24px}
+button{display:block;background:black;color:#98ff91;border:1px solid #577a69;border-radius:12px;white-space:pre-wrap;width:100%;aspect-ratio:2;cursor:pointer;font:600 clamp(15px,3.6vw,26px)/1.65 Consolas,monospace}
+button:focus-visible{outline:3px solid white}p{color:#bacbd5;line-height:1.6}
+</style>
+<main>
+<small>ADAMS ELECTRIC / DEVELOPER TOOLS</small>
+<h1>Devin on your glasses</h1>
+<button id="card" aria-live="polite">Connecting...</button>
+<p>Tap the card to advance. Only the workstation can authorize a live request. Review pull requests, checks and deployments on your computer.</p>
+</main>
+<script src="./hud.js"></script>
+</html>

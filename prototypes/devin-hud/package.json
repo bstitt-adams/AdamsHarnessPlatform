@@ -1,0 +1,18 @@
+{
+  "name": "adams-devin-hud",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "esbuild g2.js --bundle --platform=browser --outfile=dist/app/hud.js && node -e \"require('fs').copyFileSync('index.html','dist/app/index.html')\"",
+    "start": "npm run build && node bridge.js",
+    "test": "node --test bridge.test.js",
+    "package:g2": "npm run build && evenhub pack app.json dist/app --sdk-ver 0.0.16 -o Adams-Devin.ehpk"
+  },
+  "dependencies": {
+    "@evenrealities/even_hub_sdk": "0.0.16"
+  },
+  "devDependencies": {
+    "@evenrealities/evenhub-cli": "0.3.1",
+    "esbuild": "0.25.12"
+  }
+}

@@ -1,0 +1,9 @@
+[
+  ["DRAFT", "Adams / Documents", "Add a Recent reports filter", "Tap to stage on PC"],
+  ["AWAITING REVIEW", "Prompt ready on PC", "No work started", "Tap to simulate approval"],
+  ["WORKING", "Devin is editing", "Documents filter", "Tap for next event"],
+  ["NEEDS INPUT", "Which time range?", "Answer on PC", "Tap to simulate response"],
+  ["PULL REQUEST", "PR #42 / checks pending", "Review diff on PC", "Tap for next event"],
+  ["CHECKS FAILED", "Date boundary test", "Not deployed", "Tap to simulate fix"],
+  ["REVIEW READY", "Checks passed / PR #42", "No merge or deployment", "Tap to restart"]
+]
