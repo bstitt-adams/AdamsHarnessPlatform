@@ -11,7 +11,19 @@ slow on the fixed-focus camera and ignores `barcode2_types`.
 | Menu | What it does |
 |---|---|
 | **Badge Scan** | Tap opens the in-app camera scanner (auto-decodes continuously, no capture tap) → validates the code → `GET {BASE_URL}/api/public/worker/{id}` → swipe LEFT/RIGHT through certification cards. Tap rescans; DPAD_UP injects the `demo-worker` fixture badge; BACK returns to the menu. |
-| **Devin HUD** | Polls `http://127.0.0.1:4186/card` every 5s over `adb reverse` (same bridge as `prototypes/devin-hud`). Tap advances the demo / stages the live draft. |
+| **Agents** | Remote console for Devin and Hermes on the platform's `/api/wearables/v1`. Lists sessions (`!` = needs you), pages a transcript (swipe), and tap opens actions: reply by voice, approve / deny / stop (Hermes), sleep (Devin). `+ NEW … TASK` dictates a prompt, shows it for review, and starts the session only after a confirming tap. |
+| **Quick Note** | Dictate a bug or idea; after review it is saved as a planned Platform Development task. |
+| **Pair** | Scan the one-time QR from Portal > Admin > Wearables to get a device token. Down = unpair. In the debug build, Up pairs with the bench fixture. |
+
+A background service polls the feed every 20 s while paired and raises a
+notification the first time an agent needs you. Dictation records 16 kHz mono
+WAV (60 s maximum) and the platform transcribes it; the Vuzix speech engine is
+paused while the microphone is in use.
+
+**Paired glasses can start paid agent sessions.** The device token sits in the
+app's private preferences on a debuggable build, and the Blade has no lock
+screen worth relying on. If the glasses are lost, revoke the device in
+Portal > Admin > Wearables.
 
 ## Build
 
@@ -40,7 +52,7 @@ Outputs (both signed with the debug key — installable, not for distribution):
 ```powershell
 # 1. Start the fixture bridge (repo root)
 cd prototypes\devin-hud
-npm ci; npm start          # serves /card and /api/public/worker/{id}
+npm ci; npm start          # serves /api/wearables/v1 and /api/public/worker/{id}
 
 # 2. Enable ADB on the Blade (Settings > System > About, swipe fwd x7, Dev Options)
 $adb = "$env:LOCALAPPDATA\Android\Sdk\platform-tools\adb.exe"
@@ -54,8 +66,8 @@ $adb = "$env:LOCALAPPDATA\Android\Sdk\platform-tools\adb.exe"
 
 Then on the glasses: **Adams Blade → Badge Scan → tap** → scan any QR containing
 `demo-worker` (print one, or display `demo-worker` as a QR/text on your monitor and
-scan that). `revoked` → revoked card; anything else → NOT FOUND. Devin HUD shows
-the same demo cards as the G2 simulator. Clean up after testing:
+scan that). `revoked` → revoked card; anything else → NOT FOUND. For Agents, open
+**Pair → Up** first; the fixture then serves three demo sessions. Clean up after testing:
 
 ```powershell
 & $adb reverse --remove tcp:4186

@@ -4,6 +4,7 @@ import android.os.Bundle;
 import android.view.KeyEvent;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 import org.json.JSONArray;
 import org.json.JSONObject;
 
@@ -77,7 +78,7 @@ public final class AgentsActivity extends CardActivity {
         for (int i = first; i < Math.min(count, first + WearablesApi.ROWS); i++) {
             String line;
             if (i < NEW.length) {
-                line = "+ NEW " + NEW[i].toUpperCase() + " TASK";
+                line = "+ NEW " + NEW[i].toUpperCase(Locale.ROOT) + " TASK";
             } else {
                 JSONObject s = sessions.optJSONObject(i - NEW.length);
                 line = (s.isNull("attention") ? "  " : "! ")
@@ -110,7 +111,7 @@ public final class AgentsActivity extends CardActivity {
             view = r.body;
             StringBuilder out = new StringBuilder();
             out.append(fit((agent.equals("devin") ? "D " : "H ") + view.optString("title"), WearablesApi.COLS)).append('\n');
-            out.append(fit(view.optString("status").replace('_', ' ').toUpperCase(), 22))
+            out.append(fit(view.optString("status").replace('_', ' ').toUpperCase(Locale.ROOT), 22))
                     .append("  ").append(view.optInt("page")).append('/').append(view.optInt("pages")).append("\n\n");
             JSONArray lines = view.optJSONArray("lines");
             for (int i = 0; lines != null && i < lines.length(); i++) out.append(lines.optString(i)).append('\n');
@@ -133,7 +134,7 @@ public final class AgentsActivity extends CardActivity {
         StringBuilder out = new StringBuilder(fit(view.optString("title"), WearablesApi.COLS)).append("\n\n");
         for (int i = 0; i < actions.size(); i++) {
             String a = actions.get(i);
-            String label = a.equals("reply") ? "REPLY BY VOICE" : a.equals("sleep") ? "SLEEP SESSION" : a.toUpperCase();
+            String label = a.equals("reply") ? "REPLY BY VOICE" : a.equals("sleep") ? "SLEEP SESSION" : a.toUpperCase(Locale.ROOT);
             out.append(i == actionSelected ? "> " : "  ").append(label).append('\n');
         }
         page(out.toString().trim());
@@ -173,7 +174,7 @@ public final class AgentsActivity extends CardActivity {
     // ----- new task ---------------------------------------------------------
 
     private void newTask(String target) {
-        dictate("NEW " + target.toUpperCase() + " TASK", text -> {
+        dictate("NEW " + target.toUpperCase(Locale.ROOT) + " TASK", text -> {
             busy = true;
             card("STAGING...");
             call(() -> WearablesApi.post(this, "/drafts" + QUERY,
@@ -186,7 +187,7 @@ public final class AgentsActivity extends CardActivity {
                 draftId = r.body.optString("id");
                 agent = target;
                 screen = Screen.CONFIRM;
-                StringBuilder out = new StringBuilder("START " + target.toUpperCase() + " TASK?\n\n");
+                StringBuilder out = new StringBuilder("START " + target.toUpperCase(Locale.ROOT) + " TASK?\n\n");
                 JSONArray lines = r.body.optJSONArray("lines");
                 for (int i = 0; lines != null && i < Math.min(lines.length(), WearablesApi.ROWS); i++) {
                     out.append(lines.optString(i)).append('\n');

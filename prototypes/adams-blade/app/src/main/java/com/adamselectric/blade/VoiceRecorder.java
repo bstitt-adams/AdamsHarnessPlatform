@@ -1,5 +1,6 @@
 package com.adamselectric.blade;
 
+import android.annotation.SuppressLint;
 import android.media.AudioFormat;
 import android.media.AudioRecord;
 import android.media.MediaRecorder;
@@ -19,7 +20,8 @@ final class VoiceRecorder {
     private Thread reader;
     private volatile boolean running;
 
-    /** False when the microphone is unavailable (e.g. another app holds it). */
+    /** False when the microphone is unavailable (e.g. another app holds it). The caller checks RECORD_AUDIO. */
+    @SuppressLint("MissingPermission")
     boolean start() {
         try {
             int min = AudioRecord.getMinBufferSize(

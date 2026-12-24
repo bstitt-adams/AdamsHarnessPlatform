@@ -87,8 +87,10 @@ abstract class CardActivity extends Activity {
         this.heading = heading;
         this.onText = onText;
         this.onCancel = onCancel;
+        boolean allowed = checkCallingOrSelfPermission(android.Manifest.permission.RECORD_AUDIO)
+                == android.content.pm.PackageManager.PERMISSION_GRANTED;
         recorder = new VoiceRecorder();
-        if (!recorder.start()) {
+        if (!allowed || !recorder.start()) {
             recorder = null;
             card("MIC UNAVAILABLE\n\nAnother app may be\nusing it");
             ui.postDelayed(onCancel, 2500);

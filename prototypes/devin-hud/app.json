@@ -1,10 +1,20 @@
 {
   "package_id": "com.adamselectric.devinhud",
-  "name": "Adams Dev HUD",
-  "version": "0.1.0",
+  "name": "Adams Agents",
+  "version": "0.2.0",
   "edition": "202601",
   "min_sdk_version": "0.0.16",
   "entrypoint": "index.html",
-  "permissions": [],
+  "permissions": [
+    {
+      "name": "network",
+      "desc": "Reads Devin and Hermes session status from the Adams Platform and sends your replies and dictated requests to it.",
+      "whitelist": ["https://adams-platform.delightfulground-f63f4c08.eastus2.azurecontainerapps.io"]
+    },
+    {
+      "name": "g2-microphone",
+      "desc": "Records your voice while you dictate a reply, a new task or a note. Audio is sent to the Adams Platform for transcription."
+    }
+  ],
   "supported_languages": ["en"]
 }
