@@ -10,10 +10,11 @@ import android.view.KeyEvent;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 
-/** DPAD-driven menu: Badge Scan or Devin HUD. */
+/** DPAD-driven menu: Badge Scan, Agents, Quick Note, Pair. */
 public final class MainActivity extends Activity {
-    private static final Class<?>[] MODES = {BadgeScanActivity.class, DevinHudActivity.class};
-    private static final String[] LABELS = {"BADGE SCAN", "DEVIN HUD"};
+    private static final Class<?>[] MODES = {
+            BadgeScanActivity.class, AgentsActivity.class, NoteActivity.class, PairActivity.class};
+    private static final String[] LABELS = {"BADGE SCAN", "AGENTS", "QUICK NOTE", "PAIR"};
     private final TextView[] items = new TextView[MODES.length];
     private int selected;
 
@@ -37,7 +38,7 @@ public final class MainActivity extends Activity {
             item.setText("  " + LABELS[i]);
             item.setTextSize(TypedValue.COMPLEX_UNIT_PX, 30);
             item.setGravity(Gravity.CENTER);
-            item.setPadding(12, 18, 12, 18);
+            item.setPadding(12, 8, 12, 8);
             items[i] = item;
             final int index = i;
             item.setOnClickListener(v -> launch(index));
@@ -53,6 +54,7 @@ public final class MainActivity extends Activity {
 
         setContentView(menu);
         highlight();
+        if (WearablesApi.paired(this)) startService(new Intent(this, AlertService.class));
     }
 
     private void highlight() {
@@ -69,7 +71,12 @@ public final class MainActivity extends Activity {
     @Override public boolean onKeyUp(int key, KeyEvent event) {
         switch (key) {
             case KeyEvent.KEYCODE_DPAD_UP:
+            case KeyEvent.KEYCODE_DPAD_LEFT:
+                selected = (selected + MODES.length - 1) % MODES.length;
+                highlight();
+                return true;
             case KeyEvent.KEYCODE_DPAD_DOWN:
+            case KeyEvent.KEYCODE_DPAD_RIGHT:
                 selected = (selected + 1) % MODES.length;
                 highlight();
                 return true;

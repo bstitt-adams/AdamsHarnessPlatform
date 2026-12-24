@@ -123,3 +123,63 @@ test("badge fixture mirrors the public worker API shape", async () => {
     http.close();
   }
 });
+
+test("wearables fixture: pairing, auth, paging, reply, approval and draft confirm", async () => {
+  const { DEMO_PAIR_CODE, DEMO_TOKEN } = await import("./wearables-fixture.js");
+  const http = server(makeBridge()).listen(0, "127.0.0.1");
+  await new Promise(r => http.once("listening", r));
+  const port = http.address().port;
+  const call = (method, path, body, token = DEMO_TOKEN) => new Promise((resolve, reject) => {
+    const req = request(
+      { host: "127.0.0.1", port, path: "/api/wearables/v1" + path, method,
+        headers: { host: "127.0.0.1:4186", ...(token ? { authorization: `Bearer ${token}` } : {}) } },
+      res => {
+        let text = "";
+        res.on("data", c => text += c);
+        res.on("end", () => resolve({ status: res.statusCode, body: JSON.parse(text) }));
+      },
+    );
+    req.on("error", reject);
+    req.end(body === undefined ? undefined : Buffer.isBuffer(body) ? body : JSON.stringify(body));
+  });
+  try {
+    assert.equal((await call("POST", "/pair", { code: "WRONG00000", kind: "blade" }, null)).status, 401);
+    const paired = await call("POST", "/pair", { code: `adams-pair:${DEMO_PAIR_CODE.toLowerCase()}`, kind: "blade" }, null);
+    assert.equal(paired.body.token, DEMO_TOKEN);
+    assert.equal((await call("GET", "/feed", undefined, null)).status, 401);
+    assert.equal((await call("GET", "/feed", undefined, "awd_wrong")).status, 401);
+
+    const feed = (await call("GET", "/feed")).body;
+    assert.deepEqual(feed.alerts.map(a => a.kind), ["needs_input", "pull_request", "needs_approval"]);
+    assert.ok(feed.sessions.every(s => !("messages" in s)));
+
+    const view = (await call("GET", "/sessions/devin/devin-demo1?cols=20&rows=3")).body;
+    assert.ok(view.pages > 1 && view.page === view.pages, "defaults to the newest page");
+    assert.ok(view.lines.length <= 3 && view.lines.every(l => l.length <= 20));
+    assert.equal((await call("GET", "/sessions/devin/devin-demo1?cols=20&rows=3&page=1")).body.lines[0], "YOU: Add a Recent");
+    assert.equal((await call("GET", "/sessions/devin/nope")).status, 404);
+
+    assert.equal((await call("POST", "/sessions/devin/devin-demo1/reply", { text: "x" })).status, 400);
+    assert.equal((await call("POST", "/sessions/devin/devin-demo1/reply", { text: "Seven days" })).status, 200);
+    assert.equal((await call("GET", "/sessions/devin/devin-demo1")).body.attention, null);
+
+    assert.equal((await call("POST", "/sessions/devin/devin-demo2/action", { action: "approve" })).status, 400);
+    assert.equal((await call("POST", "/sessions/hermes/hermes-demo1/action", { action: "approve" })).status, 200);
+    assert.equal((await call("GET", "/sessions/hermes/hermes-demo1")).body.status, "completed");
+
+    const wav = Buffer.concat([Buffer.from("RIFF0000WAVE"), Buffer.alloc(40)]);
+    assert.equal((await call("POST", "/transcribe", Buffer.from("not audio at all, definitely not a wav file here"))).status, 400);
+    const heard = (await call("POST", "/transcribe", wav)).body.text;
+    const draft = (await call("POST", "/drafts", { agent: "devin", text: heard })).body;
+    assert.equal(draft.status, "pending");
+    assert.equal((await call("GET", "/feed")).body.sessions.length, 3, "a draft starts nothing");
+    const first = (await call("POST", `/drafts/${draft.id}/confirm`)).body;
+    const again = (await call("POST", `/drafts/${draft.id}/confirm`)).body;
+    assert.equal(first.sessionId, again.sessionId, "confirm is idempotent");
+    assert.equal((await call("GET", "/feed")).body.sessions.length, 4);
+    assert.equal((await call("POST", "/drafts/missing/confirm")).status, 404);
+    assert.equal((await call("POST", "/notes", { text: "Check the badge scan timeout" })).status, 200);
+  } finally {
+    http.close();
+  }
+});

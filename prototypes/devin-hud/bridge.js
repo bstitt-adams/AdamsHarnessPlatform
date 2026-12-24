@@ -3,6 +3,7 @@ import { createServer } from "node:http";
 import { createInterface } from "node:readline/promises";
 import { pathToFileURL } from "node:url";
 import cards from "./cards.json" with { type: "json" };
+import { makeWearablesFixture } from "./wearables-fixture.js";
 
 const repo = "bstitt-adams/AdamsHarnessPlatform";
 const prompt = `In ${repo}, add a Recent reports shortcut in /portal/documents.
@@ -117,6 +118,7 @@ export function server(bridge, previewOrigin) {
   ) {
     throw new Error("HUD_PREVIEW_ORIGIN must be a bare HTTPS origin");
   }
+  const wearables = makeWearablesFixture();
   return createServer(async (req, res) => {
     res.setHeader("Cache-Control", "no-store");
     const host = req.headers.host;
@@ -132,6 +134,18 @@ export function server(bridge, previewOrigin) {
     if (req.url === "/card" && req.headers["x-adams-hud"] === "1" && ["GET", "POST"].includes(req.method)) {
       res.setHeader("Content-Type", "text/plain; charset=utf-8");
       res.end(bridge.card(req.method === "POST"));
+      return;
+    }
+    // Fixture for the platform wearables API (agent console on Blade and G2).
+    if (req.url.startsWith("/api/wearables/v1/")) {
+      const chunks = [];
+      let size = 0;
+      for await (const chunk of req) {
+        if ((size += chunk.length) > 2_000_000) return void res.writeHead(413).end();
+        chunks.push(chunk);
+      }
+      const [status, body] = wearables.route(req.method, req.url, req.headers, Buffer.concat(chunks));
+      res.writeHead(status, { "Content-Type": "application/json" }).end(JSON.stringify(body));
       return;
     }
     // Small generated portrait so the Blade card shows a real photo path.

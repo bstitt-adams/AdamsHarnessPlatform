@@ -106,6 +106,7 @@ public final class BadgeScanActivity extends Activity {
         busy = true;
         cards.clear();
         display.setText("LOOKING UP...\n\nBadge read");
+        android.util.Log.i("BadgeScan", "lookup code=" + code + " base=" + BuildConfig.BASE_URL);
         worker.execute(() -> {
             try {
                 HttpURLConnection c = (HttpURLConnection) new URL(
@@ -117,6 +118,7 @@ public final class BadgeScanActivity extends Activity {
                 c.setRequestMethod("GET");
                 c.setRequestProperty("User-Agent", "AdamsBlade/0.1 glasses");
                 int status = c.getResponseCode();
+                android.util.Log.i("BadgeScan", "lookup code=" + code + " http=" + status);
                 if (status == 200) {
                     String body = readBody(c);
                     String avatarUrl = new JSONObject(body)
