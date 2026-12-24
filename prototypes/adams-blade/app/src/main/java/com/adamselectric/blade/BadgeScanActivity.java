@@ -1,7 +1,6 @@
 package com.adamselectric.blade;
 
 import android.app.Activity;
-import android.content.Intent;
 import android.graphics.Color;
 import android.net.Uri;
 import android.os.Bundle;
@@ -10,8 +9,6 @@ import android.view.Gravity;
 import android.view.KeyEvent;
 import android.view.View;
 import android.widget.TextView;
-import com.vuzix.sdk.barcode.ScanResult2;
-import com.vuzix.sdk.barcode.ScannerIntent;
 import java.io.BufferedReader;
 import java.io.InputStreamReader;
 import java.net.HttpURLConnection;
@@ -30,11 +27,11 @@ import org.json.JSONObject;
  * The scanner activity owns the camera; this app requests no camera permission.
  */
 public final class BadgeScanActivity extends Activity {
-    private static final int REQUEST_SCAN = 17;
     private static final String RAW_CODE = "^[A-Za-z0-9_-]{1,200}$";
     private final ExecutorService worker = Executors.newSingleThreadExecutor();
     private final List<String> cards = new ArrayList<>();
     private TextView display;
+    private QrScannerView scanner;
     private int page;
     private boolean busy;
 
@@ -54,33 +51,24 @@ public final class BadgeScanActivity extends Activity {
 
     private void showReady() {
         cards.clear();
-        display.setText("BADGE SCAN\n\nTap to scan a\nhardhat QR code\n\nBack = menu");
+        display.setText("BADGE SCAN\n\nTap to scan a\nhardhat QR code\n\nUp = demo badge\nBack = menu");
     }
 
     private void startScan() {
         if (busy) return;
-        Intent scan = new Intent(ScannerIntent.ACTION);
-        if (scan.resolveActivity(getPackageManager()) == null) {
-            cards.clear();
-            display.setText("SCANNER MISSING\n\nVuzix scanner not\navailable on this\ndevice");
-            return;
+        if (scanner == null) {
+            scanner = new QrScannerView(this, null);
         }
         cards.clear();
-        display.setText("SCANNING...\n\nCenter the badge");
-        startActivityForResult(scan, REQUEST_SCAN);
+        scanner.start(text -> {
+            scanner.stopCamera();
+            setContentView(display);
+            handleScanText(text);
+        });
+        setContentView(scanner);
     }
 
-    @Override protected void onActivityResult(int request, int result, Intent data) {
-        if (request != REQUEST_SCAN) {
-            super.onActivityResult(request, result, data);
-            return;
-        }
-        if (result != RESULT_OK || data == null) {
-            showReady();
-            return;
-        }
-        ScanResult2 scan = data.getParcelableExtra(ScannerIntent.RESULT_EXTRA_SCAN_RESULT2);
-        String text = scan == null ? null : scan.getText();
+    private void handleScanText(String text) {
         String code = extractCodeId(text);
         if (code == null) {
             errorCard("BAD CODE", "Not an Adams badge", "Tap to rescan");
@@ -205,6 +193,9 @@ public final class BadgeScanActivity extends Activity {
             case KeyEvent.KEYCODE_ENTER:
                 startScan();
                 return true;
+            case KeyEvent.KEYCODE_DPAD_UP:
+                if (cards.isEmpty()) fetchWorker("demo-worker");
+                return true;
             case KeyEvent.KEYCODE_DPAD_LEFT:
             case KeyEvent.KEYCODE_DPAD_RIGHT:
                 if (!cards.isEmpty()) {
@@ -214,7 +205,14 @@ public final class BadgeScanActivity extends Activity {
                 }
                 return true;
             case KeyEvent.KEYCODE_BACK:
-                finish();
+                if (scanner != null) {
+                    scanner.stopCamera();
+                    scanner = null;
+                    setContentView(display);
+                    showReady();
+                } else {
+                    finish();
+                }
                 return true;
             default:
                 return super.onKeyUp(key, event);
@@ -222,6 +220,7 @@ public final class BadgeScanActivity extends Activity {
     }
 
     @Override protected void onPause() {
+        if (scanner != null) scanner.stopCamera();
         cards.clear();
         display.setText("");
         super.onPause();
