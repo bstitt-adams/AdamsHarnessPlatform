@@ -1,15 +1,16 @@
 # Adams Blade — Vuzix Blade field app
 
 Single APK for the original Vuzix Blade (Android 5.1.1, API 22, 480x480 HUD).
-Pure Java, programmatic UI, zero runtime dependencies beyond the vendored
-Vuzix `sdk-barcode.jar` (constants + `ScanResult2` only — the on-device Vuzix
-scanner does the actual camera work, so the app needs no CAMERA permission).
+Pure Java, programmatic UI. QR decoding runs in-app (ZXing `core`,
+`QRCodeReader` + `TRY_HARDER`) on a Camera1 preview with a targeting
+reticle — the bundled firmware scanner (ZXing 4.7.0 intent) proved too
+slow on the fixed-focus camera and ignores `barcode2_types`.
 
 ## Modes
 
 | Menu | What it does |
 |---|---|
-| **Badge Scan** | Tap fires the Vuzix scanner intent → validates the code → `GET {BASE_URL}/api/public/worker/{id}` → swipe LEFT/RIGHT through certification cards. Tap rescans; BACK returns to the menu. |
+| **Badge Scan** | Tap opens the in-app camera scanner (auto-decodes continuously, no capture tap) → validates the code → `GET {BASE_URL}/api/public/worker/{id}` → swipe LEFT/RIGHT through certification cards. Tap rescans; DPAD_UP injects the `demo-worker` fixture badge; BACK returns to the menu. |
 | **Devin HUD** | Polls `http://127.0.0.1:4186/card` every 5s over `adb reverse` (same bridge as `prototypes/devin-hud`). Tap advances the demo / stages the live draft. |
 
 ## Build
