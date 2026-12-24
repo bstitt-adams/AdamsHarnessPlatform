@@ -77,20 +77,23 @@ public final class BadgeScanActivity extends Activity {
         fetchWorker(code);
     }
 
-    /** Raw code id, or id from https://{configured-host}/worker/{id}. */
+    /**
+     * Raw code id, or id from any {scheme}://{host}/worker/{id} badge URL.
+     * The host is not restricted: printed badges embed whatever origin the
+     * admin happened to print from, and only the path's id is ever used —
+     * the lookup always goes to BuildConfig.BASE_URL, never the scanned URL.
+     */
     private String extractCodeId(String text) {
         if (text == null) return null;
         String value = text.trim();
         if (value.matches(RAW_CODE)) return value;
         try {
             Uri uri = Uri.parse(value);
-            Uri base = Uri.parse(BuildConfig.BASE_URL);
-            String host = uri.getHost();
+            String scheme = uri.getScheme();
             String path = uri.getPath() == null ? "" : uri.getPath();
-            if (host != null && host.equalsIgnoreCase(base.getHost())
+            if (("http".equalsIgnoreCase(scheme) || "https".equalsIgnoreCase(scheme))
                     && path.matches("^/worker/[A-Za-z0-9_-]{1,200}/?$")) {
-                String id = path.replaceAll("^/worker/", "").replaceAll("/$", "");
-                return id;
+                return path.replaceAll("^/worker/", "").replaceAll("/$", "");
             }
         } catch (Exception ignored) { }
         return null;
@@ -109,6 +112,7 @@ public final class BadgeScanActivity extends Activity {
                 c.setConnectTimeout(2500);
                 c.setReadTimeout(3000);
                 c.setRequestMethod("GET");
+                c.setRequestProperty("User-Agent", "AdamsBlade/0.1 glasses");
                 int status = c.getResponseCode();
                 if (status == 200) {
                     showWorker(readBody(c));
