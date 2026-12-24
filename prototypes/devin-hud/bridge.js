@@ -134,6 +134,14 @@ export function server(bridge, previewOrigin) {
       res.end(bridge.card(req.method === "POST"));
       return;
     }
+    // Small generated portrait so the Blade card shows a real photo path.
+    if (req.url === "/avatar.png" && req.method === "GET") {
+      res.setHeader("Content-Type", "image/png");
+      res.end(Buffer.from(
+        "iVBORw0KGgoAAAANSUhEUgAAAGAAAABgCAYAAADimHc4AAAA60lEQVR42u3cMRWAQAxEwdOCJyzgCZNYAAtQZUmm+AZ2Oi6PtfbzVmFGAABAAAAIAAABACAAAAQAgAAAEAAAAgBAAAAIAIDqtuN6HYCC0X+J0X38eITuw8dDTBo/EmHa+HEIE8ePQgAAoGT8GITJ40cgAAAAYPL45QgAAAAAAAAAAAAAAAAAAAAAAN+CAAAA4EXMi5g3YQAA3AW5jHMZ5zbUdbTr6C6fHOLgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADw51x/zhUAAAIAQAAACAAAAQAgAAAEAIC+9wBCsLaQlgscpQAAAABJRU5ErkJggg==",
+        "base64"));
+      return;
+    }
     // Synthetic hardhat-badge fixture for the Blade app (same shape as the real
     // public worker API). Lets the scan->card loop run over USB with no prod calls.
     const scan = req.url.split("?")[0].match(/^\/api\/public\/worker\/([A-Za-z0-9_-]{1,200})\/?$/);
@@ -153,7 +161,7 @@ export function server(bridge, previewOrigin) {
             company: "Adams Electric",
             workforceDepartment: "Field Operations",
             businessUnits: [],
-            avatar: "",
+            avatar: "/avatar.png",
           },
           certifications: [
             { id: "c1", title: "OSHA 10", category: "Safety", issuingOrganization: "OSHA",

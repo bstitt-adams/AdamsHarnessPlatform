@@ -32,6 +32,7 @@ public final class BadgeScanActivity extends Activity {
     private final List<String> cards = new ArrayList<>();
     private TextView display;
     private QrScannerView scanner;
+    private android.graphics.Bitmap avatar;
     private int page;
     private boolean busy;
 
@@ -51,6 +52,8 @@ public final class BadgeScanActivity extends Activity {
 
     private void showReady() {
         cards.clear();
+        avatar = null;
+        display.setCompoundDrawables(null, null, null, null);
         display.setText("BADGE SCAN\n\nTap to scan a\nhardhat QR code\n\nUp = demo badge\nBack = menu");
     }
 
@@ -115,7 +118,11 @@ public final class BadgeScanActivity extends Activity {
                 c.setRequestProperty("User-Agent", "AdamsBlade/0.1 glasses");
                 int status = c.getResponseCode();
                 if (status == 200) {
-                    showWorker(readBody(c));
+                    String body = readBody(c);
+                    String avatarUrl = new JSONObject(body)
+                            .getJSONObject("worker").optString("avatar", "");
+                    avatar = downloadAvatar(avatarUrl);
+                    showWorker(body);
                 } else if (status == 400) {
                     errorCard("BAD CODE", "Invalid worker code", "Tap to rescan");
                 } else if (status == 404) {
@@ -134,6 +141,28 @@ public final class BadgeScanActivity extends Activity {
                 busy = false;
             }
         });
+    }
+
+    /** Absolute http(s) or BASE_URL-relative avatar URL -> Bitmap, or null. */
+    private android.graphics.Bitmap downloadAvatar(String url) {
+        try {
+            if (url == null || url.isEmpty()) return null;
+            if (!url.startsWith("http")) {
+                Uri base = Uri.parse(BuildConfig.BASE_URL);
+                url = base.getScheme() + "://" + base.getAuthority()
+                        + (url.startsWith("/") ? url : "/" + url);
+            }
+            HttpURLConnection c = (HttpURLConnection) new URL(url).openConnection();
+            c.setConnectTimeout(2500);
+            c.setReadTimeout(3000);
+            c.setRequestProperty("User-Agent", "AdamsBlade/0.1 glasses");
+            android.graphics.Bitmap bmp =
+                    android.graphics.BitmapFactory.decodeStream(c.getInputStream());
+            c.disconnect();
+            return bmp;
+        } catch (Exception e) {
+            return null;
+        }
     }
 
     private String readBody(HttpURLConnection c) throws Exception {
@@ -189,6 +218,17 @@ public final class BadgeScanActivity extends Activity {
         String text = cards.get(page);
         if (cards.size() > 1) text += "\n\n< " + (page + 1) + "/" + cards.size() + " >";
         display.setText(text);
+        if (page == 0 && avatar != null) {
+            int side = (int) (display.getWidth() * 0.4);
+            if (side <= 0) side = 190;
+            android.graphics.drawable.BitmapDrawable pic =
+                    new android.graphics.drawable.BitmapDrawable(getResources(), avatar);
+            pic.setBounds(0, 0, side, side);
+            display.setCompoundDrawables(null, pic, null, null);
+            display.setCompoundDrawablePadding(18);
+        } else {
+            display.setCompoundDrawables(null, null, null, null);
+        }
     }
 
     @Override public boolean onKeyUp(int key, KeyEvent event) {
