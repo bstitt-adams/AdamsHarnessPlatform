@@ -1,5 +1,6 @@
 # Devin on Even G2
-n> The authority model below (glasses only stage a request) is superseded by [WEARABLES_AGENT_CONSOLE.md](WEARABLES_AGENT_CONSOLE.md), where paired glasses can reply to agents and start work.
+
+> The authority model below (glasses only stage a request) is superseded by [WEARABLES_AGENT_CONSOLE.md](WEARABLES_AGENT_CONSOLE.md), where paired glasses can reply to agents and start work.
 
 ## A second screen for Brian Stitt
 
