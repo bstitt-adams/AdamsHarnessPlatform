@@ -201,6 +201,12 @@ const myMissionCriticalItems: { title: string; href: string; icon: React.Element
     icon: Lightbulb,
     featureKey: "myIdeas",
   },
+  {
+    title: "Bug Tracker",
+    href: "/portal/bug-tracker",
+    icon: Bug,
+    featureKey: "bugTracker",
+  },
 ];
 
 // Mission Critical
@@ -348,12 +354,6 @@ const adminItems: { title: string; href: string; icon: React.ElementType; badge?
 
 // Adams Electric
 const adamsBusinessItems: { title: string; href: string; icon: React.ElementType; badge?: string; featureKey: FeatureKey }[] = [
-  {
-    title: "Bug Tracker",
-    href: "/portal/bug-tracker",
-    icon: Bug,
-    featureKey: "bugTracker",
-  },
   {
     title: "System Documentation",
     href: "/portal/system-docs",

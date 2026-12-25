@@ -29,7 +29,7 @@ export const SIDEBAR_FEATURES = {
   linkedinContent: { label: "LinkedIn Content", section: "work", href: "/portal/linkedin-content" },
   aiWorkforce: { label: "AI Workforce", section: "work", href: "/portal/ai-workforce" },
   proposals: { label: "Proposal Creator", section: "work", href: "/portal/proposals" },
-  bugTracker: { label: "Bug Tracker", section: "work", href: "/portal/bug-tracker" },
+  bugTracker: { label: "Bug Tracker", section: "myMissionCritical", href: "/portal/bug-tracker" },
   adamsTools: { label: "Adams Tools", section: "work", href: "/portal/adams-tools" },
   systemDocs: { label: "System Documentation", section: "work", href: "/portal/system-docs" },
   solutions: { label: "Solutions", section: "work", href: "/portal/solutions" },
