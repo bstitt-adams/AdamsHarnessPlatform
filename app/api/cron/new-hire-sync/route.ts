@@ -2,6 +2,7 @@ import { NextRequest } from "next/server";
 import { adminDb } from "@/lib/firebase-admin";
 import { fetchWorkbook } from "@/lib/new-hires/fetch";
 import { syncHires, workbookDigest } from "@/lib/new-hires/sync";
+import { syncBusinessCards } from "@/lib/business-cards/store";
 
 /**
  * GET /api/cron/new-hire-sync — Cron Manager entry point.
@@ -28,7 +29,12 @@ export async function GET(request: NextRequest) {
   try {
     const bytes = await fetchWorkbook();
     const stats = await syncHires(bytes);
-    return Response.json({ ok: true, digest: workbookDigest(bytes), stats });
+    // Same workbook, BC tab: keep digital business cards in step with HR's list.
+    // A problem on that tab must not fail the new-hire sync.
+    const businessCards = await syncBusinessCards(bytes).catch((e) => ({
+      error: e instanceof Error ? e.message : "Business card sync failed",
+    }));
+    return Response.json({ ok: true, digest: workbookDigest(bytes), stats, businessCards });
   } catch (e) {
     const msg = e instanceof Error ? e.message : "Sync failed";
     // A 403 here almost always means Files.Read.All consent hasn't been granted

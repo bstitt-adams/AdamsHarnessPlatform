@@ -208,6 +208,9 @@ export const ACCESS_RULES: Record<string, AccessRule> = {
   wearablePairings: ADMIN_ONLY,
   wearableDrafts: ADMIN_ONLY,
   wearableEvents: ADMIN_ONLY,
+  // Served only through /api/public/card, /api/me/business-card and /api/admin/business-cards.
+  businessCards: ADMIN_ONLY,
+  businessCardLeads: ADMIN_ONLY,
   platformDevTasks: ADMIN_ONLY,
   platformDevReports: ADMIN_ONLY,
 

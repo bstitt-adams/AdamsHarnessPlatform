@@ -2555,6 +2555,9 @@ export const COLLECTIONS = {
   WEARABLE_PAIRINGS: "wearablePairings",
   WEARABLE_DRAFTS: "wearableDrafts",
   WEARABLE_EVENTS: "wearableEvents",
+  // Digital business cards
+  BUSINESS_CARDS: "businessCards",
+  BUSINESS_CARD_LEADS: "businessCardLeads",
 } as const;
 
 // ============================================================================

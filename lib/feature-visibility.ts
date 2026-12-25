@@ -65,6 +65,7 @@ export const SIDEBAR_FEATURES = {
   interviewPrds: { label: "Interview Requirements (AI)", section: "admin", href: "/portal/admin/interviews" },
   hardhatQr: { label: "Hardhat QR Codes", section: "admin", href: "/portal/admin/hardhat-qr" },
   wearables: { label: "Wearables", section: "admin", href: "/portal/admin/wearables" },
+  businessCardsAdmin: { label: "Business Cards", section: "admin", href: "/portal/admin/business-cards" },
   adamsBrainAdmin: { label: "AdamsBrain Admin", section: "admin", href: "/portal/admin/adams-brain" },
   platformDevelopment: { label: "Platform Development", section: "admin", href: "/portal/admin/platform-development" },
   assetManager: { label: "Asset Manager", section: "admin", href: "/portal/admin/asset-manager" },
@@ -94,6 +95,7 @@ export const SIDEBAR_FEATURES = {
   myTrainingAndCerts: { label: "My Training and Certs", section: "myMissionCritical", href: "/portal/my-training" },
   myOrders: { label: "My Orders", section: "myMissionCritical", href: "/portal/my-orders" },
   myIdeas: { label: "My Ideas", section: "myMissionCritical", href: "/portal/my-ideas" },
+  myBusinessCard: { label: "My Business Card", section: "myMissionCritical", href: "/portal/my-card" },
 } as const;
 
 export type FeatureKey = keyof typeof SIDEBAR_FEATURES;
@@ -158,6 +160,7 @@ export const DEFAULT_ROLE_VISIBILITY: Record<UserRole, {
       assetSearch: false,
       hardhatQr: false,
       wearables: false,
+      businessCardsAdmin: false,
       timeAutomations: false,
       cronManager: false,
       superadminControls: false,
@@ -217,6 +220,7 @@ export const DEFAULT_ROLE_VISIBILITY: Record<UserRole, {
       assetSearch: false,
       hardhatQr: false,
       wearables: false,
+      businessCardsAdmin: false,
       timeAutomations: false,
       cronManager: false,
       superadminControls: false,
@@ -236,6 +240,7 @@ export const DEFAULT_ROLE_VISIBILITY: Record<UserRole, {
       myTrainingAndCerts: true,
       myOrders: true,
       myIdeas: true,
+      myBusinessCard: false,
     },
     sections: {
       navigation: true,
@@ -307,6 +312,7 @@ export const DEFAULT_ROLE_VISIBILITY: Record<UserRole, {
       assetSearch: false,
       hardhatQr: false,
       wearables: false,
+      businessCardsAdmin: false,
       timeAutomations: false,
       cronManager: false,
       superadminControls: false,
@@ -326,6 +332,7 @@ export const DEFAULT_ROLE_VISIBILITY: Record<UserRole, {
       myTrainingAndCerts: true,
       myOrders: true,
       myIdeas: true,
+      myBusinessCard: false,
     },
     sections: {
       navigation: true,

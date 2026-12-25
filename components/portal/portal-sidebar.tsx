@@ -100,6 +100,7 @@ import {
   Laptop,
   QrCode,
   Glasses,
+  IdCard,
   Lightbulb,
   Timer,
   UserPlus,
@@ -200,6 +201,12 @@ const myMissionCriticalItems: { title: string; href: string; icon: React.Element
     href: "/portal/my-ideas",
     icon: Lightbulb,
     featureKey: "myIdeas",
+  },
+  {
+    title: "My Business Card",
+    href: "/portal/my-card",
+    icon: IdCard,
+    featureKey: "myBusinessCard",
   },
   {
     title: "Bug Tracker",
@@ -336,6 +343,12 @@ const adminItems: { title: string; href: string; icon: React.ElementType; badge?
     href: "/portal/admin/wearables",
     icon: Glasses,
     featureKey: "wearables",
+  },
+  {
+    title: "Business Cards",
+    href: "/portal/admin/business-cards",
+    icon: IdCard,
+    featureKey: "businessCardsAdmin",
   },
   {
     title: "Time / Automations",
