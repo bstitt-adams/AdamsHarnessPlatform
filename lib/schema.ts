@@ -1475,6 +1475,9 @@ export interface UserReceiptDoc {
   tags: string[];
   attachments: ReceiptAttachment[];
   importedFrom?: "email" | "manual";
+  /** ISO time the platform last emailed the owner a copy, and where it went. */
+  emailedAt?: string;
+  emailedTo?: string;
   sourceMessageId?: string;
   sourceEmailFrom?: string;
   sourceEmailSubject?: string;

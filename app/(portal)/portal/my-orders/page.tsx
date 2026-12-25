@@ -17,6 +17,16 @@ import {
   type UserReceiptDoc,
 } from "@/lib/schema";
 import { adamsFetchJson } from "@/lib/adams-harness/client-api";
+import { compressPhoto } from "@/lib/receipts/compress-photo";
+import {
+  MAX_ATTACHMENT_BYTES,
+  MAX_RECEIPT_PHOTOS,
+  MAX_TOTAL_ATTACHMENT_BYTES,
+  PAYMENT_METHODS,
+  RECEIPT_CATEGORIES,
+  findLikelyDuplicate,
+  type ScannedReceipt,
+} from "@/lib/receipts/receipt-rules";
 import { useUserProfile } from "@/contexts/user-profile-context";
 import {
   Card,
@@ -71,30 +81,10 @@ import {
   X,
   Settings2,
   Users,
+  Camera,
+  Mail,
+  TriangleAlert,
 } from "lucide-react";
-
-const RECEIPT_CATEGORIES = [
-  "Materials",
-  "Tools",
-  "Fuel",
-  "Meals",
-  "Travel/Lodging",
-  "Safety Equipment",
-  "Office Supplies",
-  "Training",
-  "Other",
-];
-
-const PAYMENT_METHODS = [
-  "Company Card",
-  "Personal Card",
-  "Cash",
-  "Check",
-  "Other",
-];
-
-const MAX_ATTACHMENT_BYTES = 650 * 1024;
-const MAX_TOTAL_ATTACHMENT_BYTES = 800 * 1024;
 
 const fmtUsd = (n: number) =>
   new Intl.NumberFormat("en-US", { style: "currency", currency: "USD" }).format(
@@ -145,6 +135,8 @@ export default function MyOrdersPage() {
   const [receiptAttachments, setReceiptAttachments] = useState<
     ReceiptAttachment[]
   >([]);
+  const [scanning, setScanning] = useState(false);
+  const [emailingId, setEmailingId] = useState<string | null>(null);
 
   // Receipt import + sharing
   const [allReceipts, setAllReceipts] = useState<UserReceiptDoc[]>([]);
@@ -356,40 +348,108 @@ export default function MyOrdersPage() {
     }
   };
 
-  const handleReceiptFiles = (files: FileList | null) => {
-    if (!files || files.length === 0) return;
-    const existingBytes = receiptAttachments.reduce(
-      (s, a) => s + Math.round((a.dataBase64.length * 3) / 4),
-      0,
-    );
-    Array.from(files).forEach((file) => {
-      if (file.size > MAX_ATTACHMENT_BYTES) {
-        toast.error(`${file.name} is over 650 KB — too large for inline storage`);
-        return;
-      }
-      const reader = new FileReader();
-      reader.onload = () => {
-        if (typeof reader.result !== "string") return;
-        setReceiptAttachments((prev) => {
-          const nextBytes =
-            prev.reduce((s, a) => s + Math.round((a.dataBase64.length * 3) / 4), 0) +
-            file.size;
-          if (existingBytes + nextBytes > MAX_TOTAL_ATTACHMENT_BYTES) {
-            toast.error("Total attachments exceed ~800 KB per receipt");
-            return prev;
-          }
-          return [
-            ...prev,
-            {
-              name: file.name,
-              mimeType: file.type || "application/octet-stream",
-              dataBase64: reader.result as string,
-            },
-          ];
-        });
+  const attachmentBytes = (list: ReceiptAttachment[]) =>
+    list.reduce((s, a) => s + Math.round((a.dataBase64.length * 3) / 4), 0);
+
+  /** Fills blank fields from a photo; never replaces text the employee typed. */
+  const applyScan = (fields: ScannedReceipt) => {
+    setReceiptForm((prev) => {
+      // Category and payment have defaults, so only a form nobody has started on takes them.
+      const untouched = !prev.merchant && !prev.amount;
+      return {
+        ...prev,
+        merchant: prev.merchant || fields.merchant || "",
+        amount: prev.amount || (fields.amount !== undefined ? String(fields.amount) : ""),
+        purchaseDate: prev.purchaseDate || fields.purchaseDate || "",
+        orderNumber: prev.orderNumber || fields.orderNumber || "",
+        category: untouched && fields.category ? fields.category : prev.category,
+        paymentMethod: untouched && fields.paymentMethod ? fields.paymentMethod : prev.paymentMethod,
       };
-      reader.readAsDataURL(file);
     });
+  };
+
+  const handleReceiptFiles = async (files: FileList | null) => {
+    if (!files || files.length === 0) return;
+    const next = [...receiptAttachments];
+    let addedPhoto = false;
+    for (const file of Array.from(files)) {
+      try {
+        let attachment: ReceiptAttachment;
+        if (file.type.startsWith("image/")) {
+          const photos = next.filter((a) => a.mimeType.startsWith("image/")).length;
+          if (photos >= MAX_RECEIPT_PHOTOS) {
+            toast.error(`Up to ${MAX_RECEIPT_PHOTOS} photos per receipt`);
+            continue;
+          }
+          // Phone photos are several MB; shrink them instead of rejecting them.
+          attachment = {
+            name: `receipt-page-${photos + 1}.jpg`,
+            mimeType: "image/jpeg",
+            dataBase64: await compressPhoto(file),
+          };
+        } else {
+          if (file.size > MAX_ATTACHMENT_BYTES) {
+            toast.error(`${file.name} is over 650 KB — too large for inline storage`);
+            continue;
+          }
+          attachment = {
+            name: file.name,
+            mimeType: file.type || "application/octet-stream",
+            dataBase64: await new Promise<string>((resolve, reject) => {
+              const reader = new FileReader();
+              reader.onload = () => resolve(reader.result as string);
+              reader.onerror = () => reject(new Error(`Could not read ${file.name}`));
+              reader.readAsDataURL(file);
+            }),
+          };
+        }
+        if (attachmentBytes([...next, attachment]) > MAX_TOTAL_ATTACHMENT_BYTES) {
+          toast.error("Total attachments exceed ~800 KB per receipt");
+          continue;
+        }
+        next.push(attachment);
+        addedPhoto ||= attachment.mimeType === "image/jpeg";
+      } catch (err) {
+        toast.error(err instanceof Error ? err.message : `Could not add ${file.name}`);
+      }
+    }
+    setReceiptAttachments(next);
+    if (!addedPhoto) return;
+
+    setScanning(true);
+    try {
+      const { fields } = await adamsFetchJson<{ fields: ScannedReceipt }>("/api/me/receipts/scan", {
+        method: "POST",
+        body: JSON.stringify({
+          images: next.filter((a) => a.mimeType === "image/jpeg").map((a) => a.dataBase64),
+        }),
+      });
+      if (Object.keys(fields).length === 0) throw new Error("nothing read");
+      applyScan(fields);
+      toast.success("Details read from the photo. Check them before saving.");
+    } catch {
+      toast.message("Could not read the receipt. Enter the details by hand.");
+    } finally {
+      setScanning(false);
+    }
+  };
+
+  /** Emails the owner a copy. The scanner skips these, so no duplicate is imported. */
+  const emailReceiptCopy = async (id: string) => {
+    setEmailingId(id);
+    try {
+      const sent = await adamsFetchJson<{ emailedAt: string; emailedTo: string }>(
+        `/api/me/receipts/${id}/email`,
+        { method: "POST" },
+      );
+      toast.success(`Copy emailed to ${sent.emailedTo}`);
+      setReceiptDetail((prev) => (prev?.id === id ? { ...prev, ...sent } : prev));
+      await loadReceipts();
+    } catch {
+      toast.error("The receipt is saved, but the email copy was not sent. Open the receipt to resend it.");
+    } finally {
+      setEmailingId(null);
+    }
   };
 
   const handleCreateReceipt = async () => {
@@ -410,7 +470,7 @@ export default function MyOrdersPage() {
         .split(/[,\s]+/)
         .map((t) => t.trim().toLowerCase())
         .filter(Boolean);
-      await addDoc(collection(db, COLLECTIONS.USER_RECEIPTS), {
+      const saved = await addDoc(collection(db, COLLECTIONS.USER_RECEIPTS), {
         requesterTeamMemberId: currentMemberId || currentUid,
         requesterName: viewedName,
         requesterEmail: currentEmail,
@@ -425,6 +485,7 @@ export default function MyOrdersPage() {
         notes: receiptForm.notes.trim(),
         tags,
         attachments: receiptAttachments,
+        importedFrom: "manual",
         createdAt: Timestamp.now(),
         updatedAt: Timestamp.now(),
       });
@@ -443,6 +504,9 @@ export default function MyOrdersPage() {
       setReceiptAttachments([]);
       setReceiptDialogOpen(false);
       await loadReceipts();
+      // The Postgres shim returns a path-only reference; Firestore returns an id.
+      const savedId = saved.id || saved.path.split("/").pop();
+      if (savedId) void emailReceiptCopy(savedId);
     } catch {
       toast.error("Failed to save receipt");
     } finally {
@@ -462,6 +526,17 @@ export default function MyOrdersPage() {
         o.status.toLowerCase().includes(q)
     );
   }, [orders, search]);
+
+  // Same total on the same day as a receipt already on file, e.g. one the email scanner imported.
+  const likelyDuplicate = useMemo(
+    () =>
+      findLikelyDuplicate(receipts, {
+        merchant: receiptForm.merchant,
+        amount: Number(receiptForm.amount),
+        purchaseDate: receiptForm.purchaseDate,
+      }),
+    [receipts, receiptForm.merchant, receiptForm.amount, receiptForm.purchaseDate],
+  );
 
   const filteredReceipts = useMemo(() => {
     const q = receiptSearch.trim().toLowerCase();
@@ -814,6 +889,31 @@ export default function MyOrdersPage() {
                       </DialogDescription>
                     </DialogHeader>
                     <div className="grid gap-4 py-2">
+                      <div className="flex flex-wrap items-center gap-3 rounded-md border border-dashed p-3">
+                        <label className="cursor-pointer inline-flex items-center gap-2 rounded-md bg-primary px-3 py-2 text-sm font-medium text-primary-foreground hover:bg-primary/90">
+                          <Camera className="h-4 w-4" />
+                          Take photo
+                          <input
+                            type="file"
+                            accept="image/*"
+                            capture="environment"
+                            className="hidden"
+                            onChange={(e) => {
+                              void handleReceiptFiles(e.target.files);
+                              e.target.value = "";
+                            }}
+                          />
+                        </label>
+                        <p className="text-sm text-muted-foreground" role="status">
+                          {scanning ? (
+                            <span className="inline-flex items-center gap-2">
+                              <Loader2 className="h-4 w-4 animate-spin" /> Reading the receipt…
+                            </span>
+                          ) : (
+                            `Up to ${MAX_RECEIPT_PHOTOS} pages. The details below fill in from the photo.`
+                          )}
+                        </p>
+                      </div>
                       <div className="grid grid-cols-2 gap-4">
                         <div className="space-y-1.5">
                           <Label>Merchant / Vendor *</Label>
@@ -961,7 +1061,7 @@ export default function MyOrdersPage() {
                         />
                       </div>
                       <div className="space-y-1.5">
-                        <Label>Attachments (photo / PDF, ≤650 KB each)</Label>
+                        <Label>Attachments (photos are resized; PDFs ≤650 KB)</Label>
                         <label className="cursor-pointer inline-flex items-center gap-2 rounded-md border px-3 py-2 text-sm hover:bg-muted">
                           <Paperclip className="h-4 w-4 text-primary" />
                           Attach files
@@ -971,7 +1071,7 @@ export default function MyOrdersPage() {
                             accept="image/*,.pdf"
                             className="hidden"
                             onChange={(e) => {
-                              handleReceiptFiles(e.target.files);
+                              void handleReceiptFiles(e.target.files);
                               e.target.value = "";
                             }}
                           />
@@ -1001,6 +1101,25 @@ export default function MyOrdersPage() {
                         )}
                       </div>
                     </div>
+                    {likelyDuplicate && (
+                      <div
+                        role="alert"
+                        className="flex items-start gap-2 rounded-md border border-amber-500/50 bg-amber-500/10 p-3 text-sm"
+                      >
+                        <TriangleAlert className="mt-0.5 h-4 w-4 shrink-0 text-amber-600" />
+                        <span>
+                          {likelyDuplicate.confident ? "This looks like a receipt already on file: " : "A receipt with the same total and date is already on file: "}
+                          <b>
+                            {likelyDuplicate.receipt.merchant} {fmtUsd(likelyDuplicate.receipt.amount)}
+                          </b>{" "}
+                          on {likelyDuplicate.receipt.purchaseDate}
+                          {likelyDuplicate.receipt.importedFrom === "email" ? " (imported from email)" : ""}.
+                        </span>
+                      </div>
+                    )}
+                    <p className="text-xs text-muted-foreground">
+                      A copy is emailed to you when you save.
+                    </p>
                     <DialogFooter>
                       <Button
                         variant="outline"
@@ -1010,12 +1129,12 @@ export default function MyOrdersPage() {
                       </Button>
                       <Button
                         onClick={() => void handleCreateReceipt()}
-                        disabled={savingReceipt}
+                        disabled={savingReceipt || scanning}
                       >
                         {savingReceipt ? (
                           <Loader2 className="mr-2 h-4 w-4 animate-spin" />
                         ) : null}
-                        Save Receipt
+                        {likelyDuplicate ? "Save anyway" : "Save Receipt"}
                       </Button>
                     </DialogFooter>
                   </DialogContent>
@@ -1292,7 +1411,25 @@ export default function MyOrdersPage() {
               )}
               <p className="text-xs text-muted-foreground">
                 Logged by {receiptDetail.requesterName}
+                {receiptDetail.emailedAt
+                  ? ` · Copy emailed to ${receiptDetail.emailedTo} on ${new Date(receiptDetail.emailedAt).toLocaleDateString("en-US")}`
+                  : ""}
               </p>
+              {receipts.some((r) => r.id === receiptDetail.id) && (
+                <Button
+                  variant="outline"
+                  size="sm"
+                  disabled={emailingId === receiptDetail.id}
+                  onClick={() => void emailReceiptCopy(receiptDetail.id)}
+                >
+                  {emailingId === receiptDetail.id ? (
+                    <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                  ) : (
+                    <Mail className="mr-2 h-4 w-4" />
+                  )}
+                  {receiptDetail.emailedAt ? "Email me another copy" : "Email me a copy"}
+                </Button>
+              )}
             </div>
           )}
         </DialogContent>

@@ -2,6 +2,8 @@ import { NextRequest } from "next/server";
 import { adminDb } from "@/lib/firebase-admin";
 import { COLLECTIONS, type ReceiptAttachment } from "@/lib/schema";
 import { MicrosoftGraphClient } from "@/lib/microsoft-graph";
+import { EMAIL_ACCOUNTS } from "@/lib/email-service";
+import { isPlatformReceiptEmail } from "@/lib/receipts/receipt-rules";
 
 /**
  * GET /api/cron/receipt-import
@@ -229,6 +231,7 @@ export async function GET(request: NextRequest) {
         candidates: 0,
         imported: 0,
         skippedDuplicate: 0,
+        skippedPlatformCopy: 0,
       };
       const errors: string[] = [];
       const listRes = await graph.getUserEmails(
@@ -246,6 +249,16 @@ export async function GET(request: NextRequest) {
         (stats.scanned as number)++;
         if (!msg.id || seenMessageIds.has(msg.id)) {
           if (msg.id) (stats.skippedDuplicate as number)++;
+          continue;
+        }
+        // A copy the platform emailed for a receipt it already holds: importing it would duplicate that receipt.
+        if (
+          isPlatformReceiptEmail(
+            { subject: msg.subject, preview: msg.bodyPreview, from: msg.from?.emailAddress?.address },
+            EMAIL_ACCOUNTS.adams.email,
+          )
+        ) {
+          (stats.skippedPlatformCopy as number)++;
           continue;
         }
         if (!looksLikeReceipt(msg.subject || "", msg.bodyPreview || "", !!msg.hasAttachments)) {

@@ -32,6 +32,8 @@ export interface EmailMessage {
   html?: string;
   attachments?: EmailAttachment[];
   replyTo?: string;
+  /** Extra message headers, e.g. a marker other platform jobs key on. */
+  headers?: Record<string, string>;
 }
 
 export interface EmailAttachment {
@@ -115,6 +117,7 @@ export async function sendEmail(
       text: message.text,
       html: message.html,
       replyTo: message.replyTo,
+      headers: message.headers,
     };
 
     if (message.cc) {
